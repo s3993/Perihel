@@ -1,0 +1,428 @@
+# ============================================================================
+#  PERIHEL – Kern-Vorlagen (button-card)  ·  by Let-IT-Worxx  ·  MIT
+#  Nicht bearbeiten – Einstellungen gehören in config.yaml.
+#  Do not edit – settings belong in config.yaml.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# Grundlage: Glas-Karte mit Zugriff auf die Config
+# ---------------------------------------------------------------------------
+pl_base:
+  template: [perihel_config, pl_ph]
+  tap_action:
+    action: none
+  hold_action:
+    action: none
+  styles:
+    card:
+      - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+      - -webkit-backdrop-filter: blur(16px) saturate(140%)
+      - backdrop-filter: blur(16px) saturate(140%)
+      - border: 1px solid rgba(255,138,31,.75)
+      - border-radius: 14px
+      - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)
+      - color: '#f2f6fb'
+      - font-family: '''Segoe UI'', Roboto, Arial, sans-serif'
+
+pl_html:
+  template: pl_base
+  show_name: false
+  show_icon: false
+  show_state: false
+  styles:
+    card:
+      - padding: 14px 16px
+    grid:
+      - grid-template-areas: '"ui"'
+      - grid-template-columns: 1fr
+    custom_fields:
+      ui:
+        - width: 100%
+        - text-align: left
+
+# ---------------------------------------------------------------------------
+# Abschnitts-Überschrift mit Leuchtlinie
+#   name: über  variables.key  (Übersetzungsschlüssel) oder direkt  name:
+# ---------------------------------------------------------------------------
+pl_head:
+  template: [perihel_config, pl_ph]
+  show_icon: true
+  show_name: true
+  variables:
+    key: ''
+  name: '[[[ return variables.key ? PH.t(variables.key, variables.lang) : "" ]]]'
+  tap_action:
+    action: none
+  hold_action:
+    action: none
+  custom_fields:
+    line: '&nbsp;'
+  styles:
+    card:
+      - background: none
+      - border: none
+      - box-shadow: none
+      - padding: 8px 2px 2px
+    grid:
+      - grid-template-areas: '"i n line"'
+      - grid-template-columns: 28px auto 1fr
+      - column-gap: 10px
+    icon:
+      - width: 22px
+      - color: '#ffb547'
+      - filter: drop-shadow(0 0 6px rgba(255,138,31,.8))
+    name:
+      - justify-self: start
+      - font-size: 17px
+      - font-weight: 600
+      - color: '#f2f6fb'
+      - font-family: '''Segoe UI'', Roboto, Arial, sans-serif'
+      - text-shadow: 0 1px 3px rgba(0,0,0,.8)
+    custom_fields:
+      line:
+        - align-self: center
+        - width: 100%
+        - height: 1px
+        - font-size: 0
+        - overflow: hidden
+        - background: linear-gradient(90deg, rgba(255,138,31,.85), rgba(255,138,31,0))
+        - box-shadow: 0 0 6px rgba(255,138,31,.6)
+
+# ---------------------------------------------------------------------------
+# Link-Kachel (Startseite): Symbol, Titel, Zeile 1, Zeile 2, Pfeil
+#   variables.link = Schlüssel aus config → dashboards (leer = ausgeblendet)
+#   variables.show = false blendet die Kachel aus (z. B. Modul deaktiviert)
+# ---------------------------------------------------------------------------
+pl_link:
+  template: pl_base
+  show_icon: true
+  show_name: true
+  show_state: false
+  update_timer: 15000
+  variables:
+    col: '#ffb547'
+    key: ''
+    link: ''
+    show: true
+    l1: ''
+    l2: ''
+    alert: false
+  name: '[[[ return variables.key ? PH.t(variables.key, variables.lang) : "" ]]]'
+  tap_action:
+    action: navigate
+    navigation_path: '[[[ return (variables.dashboards || {})[variables.link] || "" ]]]'
+  custom_fields:
+    l1: '[[[ return variables.l1 ]]]'
+    l2: '[[[ return variables.l2 ]]]'
+    go: ›
+  styles:
+    grid:
+      - grid-template-areas: '"i n go" "i l1 go" "i l2 go"'
+      - grid-template-columns: 60px minmax(0, 1fr) 18px
+      - grid-template-rows: auto auto auto
+      - column-gap: 14px
+    card:
+      - padding: 16px 14px 16px 16px
+      - min-height: 112px
+      - cursor: pointer
+      - transition: transform .25s ease, box-shadow .25s ease
+      - border: '[[[ return variables.alert ? "1px solid rgba(255,75,58,.9)" : "1px solid rgba(255,138,31,.75)" ]]]'
+      - animation: '[[[ return variables.alert ? "plAlert 2.4s ease-in-out infinite" : "none" ]]]'
+    img_cell:
+      - justify-self: start
+      - align-self: center
+      - width: 56px
+      - height: 56px
+      - border-radius: 50%
+      - background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%)
+      - border: '[[[ return "2px solid " + variables.col ]]]'
+      - box-shadow: '[[[ return "0 0 16px " + variables.col + ", 0 4px 12px rgba(0,0,0,.55)" ]]]'
+      - animation: plFloat 4.5s ease-in-out infinite
+    icon:
+      - width: 28px
+      - color: '[[[ return variables.col ]]]'
+      - filter: '[[[ return "drop-shadow(0 0 5px " + variables.col + ")" ]]]'
+    name:
+      - justify-self: start
+      - align-self: end
+      - font-size: 16px
+      - font-weight: 600
+      - color: '#f2f6fb'
+      - white-space: nowrap
+      - overflow: hidden
+      - text-overflow: ellipsis
+      - max-width: 100%
+    custom_fields:
+      l1:
+        - justify-self: start
+        - font-size: 19px
+        - font-weight: 700
+        - line-height: 1.3
+        - white-space: nowrap
+        - overflow: hidden
+        - text-overflow: ellipsis
+        - max-width: 100%
+      l2:
+        - justify-self: start
+        - align-self: start
+        - font-size: 12.5px
+        - font-weight: 600
+        - color: '[[[ return variables.alert ? "#ff7a6b" : variables.col ]]]'
+        - white-space: nowrap
+        - overflow: hidden
+        - text-overflow: ellipsis
+        - max-width: 100%
+      go:
+        - font-size: 26px
+        - color: rgba(255,181,71,.7)
+        - align-self: center
+  extra_styles: |-
+    [[[
+      const hide = variables.show === false || !(variables.dashboards || {})[variables.link];
+      return (hide ? ':host { display: none !important; }\n' : '') + `
+      @keyframes plFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+      @keyframes plAlert { 0%, 100% { box-shadow: 0 0 12px rgba(255,75,58,.35); } 50% { box-shadow: 0 0 26px rgba(255,75,58,.75); } }
+      ha-card:hover { transform: translateY(-2px) scale(1.01); box-shadow: 0 0 24px rgba(255,138,31,.55) !important; }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }`;
+    ]]]
+
+# ---------------------------------------------------------------------------
+# Kopfzeile: Perihel-Logo (+ by Let-IT-Worxx), Begrüßung, Personen, Uhr, Wetter
+# ---------------------------------------------------------------------------
+pl_header:
+  template: [perihel_config, pl_ph]
+  show_name: false
+  show_icon: false
+  update_timer: 30000
+  tap_action:
+    action: none
+  custom_fields:
+    ui: |-
+      [[[
+        const L = variables.lang, T = (k) => PH.t(k, L), loc = PH.loc(L), tz = variables.timezone || undefined;
+        const now = new Date();
+        const h = Number(new Intl.DateTimeFormat('de-DE', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).formatToParts(now).find((x) => x.type === 'hour').value);
+        const greet = T(h < 5 ? 'night' : h < 11 ? 'morning' : h < 14 ? 'noon' : h < 18 ? 'day' : h < 22 ? 'evening' : 'night');
+        const time = now.toLocaleTimeString(loc, { timeZone: tz, hour: '2-digit', minute: '2-digit' });
+        const date = now.toLocaleDateString(loc, { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' });
+        const P = variables.people || [];
+        const ppl = P.map((p) => `<span class="av ${PH.home(states, p.trackers) ? 'in' : ''}" style="--pc:${p.color || '#3dffb5'}" title="${p.name}">${(p.name || '?')[0]}</span>`).join('');
+        const nHome = P.filter((p) => PH.home(states, p.trackers)).length;
+        const w = states[variables.weather];
+        const wi = { 'sunny': 'mdi:weather-sunny', 'clear-night': 'mdi:weather-night', 'partlycloudy': 'mdi:weather-partly-cloudy', 'cloudy': 'mdi:weather-cloudy', 'rainy': 'mdi:weather-rainy', 'pouring': 'mdi:weather-pouring', 'snowy': 'mdi:weather-snowy', 'snowy-rainy': 'mdi:weather-snowy-rainy', 'fog': 'mdi:weather-fog', 'windy': 'mdi:weather-windy', 'windy-variant': 'mdi:weather-windy-variant', 'lightning': 'mdi:weather-lightning', 'lightning-rainy': 'mdi:weather-lightning-rainy', 'hail': 'mdi:weather-hail', 'exceptional': 'mdi:weather-lightning' };
+        const ok = w && !['unknown', 'unavailable'].includes(w.state);
+        const t = ok ? Math.round(Number(w.attributes.temperature)) + ' ' + (w.attributes.temperature_unit || '°C') : '–';
+        const home = (variables.dashboards || {}).start || '';
+        return `
+          <div class="hd">
+            <div class="logo" ${home ? `onclick="history.pushState(null,'','${home}');window.dispatchEvent(new CustomEvent('location-changed'))"` : ''}>
+              <div class="bl">
+                <img class="ph" src="/local/perihel/perihel-logo.svg?v=1" alt="Perihel">
+                <div class="by"><span>by</span><img class="lw" src="/local/perihel/letitworxx-logo.svg?v=1" alt="Let-IT-Worxx"></div>
+              </div>
+            </div>
+            <div class="mid">
+              <div class="gr">${greet}!</div>
+              ${P.length ? `<div class="fam">${ppl}<span class="fn">${nHome} ${T('of')} ${P.length} ${T('at_home')}</span></div>` : ''}
+            </div>
+            <div class="meta">
+              <div class="clock"><span class="time">${time}</span><span class="date">${date}</span></div>
+              ${variables.weather ? `<div class="wx"><ha-icon icon="${ok ? (wi[w.state] || 'mdi:weather-cloudy') : 'mdi:weather-cloudy-alert'}"></ha-icon><div><div class="temp">${t}</div><div class="wl">${ok ? T('w.' + w.state) : T('weather_na')}</div></div></div>` : ''}
+            </div>
+          </div>`;
+      ]]]
+  styles:
+    card:
+      - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+      - -webkit-backdrop-filter: blur(16px) saturate(140%)
+      - backdrop-filter: blur(16px) saturate(140%)
+      - border: 1px solid rgba(255,138,31,.75)
+      - border-radius: 14px
+      - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07)
+      - padding: 14px 20px
+      - color: '#f2f6fb'
+      - font-family: '''Segoe UI'', Roboto, Arial, sans-serif'
+    grid:
+      - grid-template-areas: '"ui"'
+      - grid-template-columns: 1fr
+    custom_fields:
+      ui:
+        - width: 100%
+  extra_styles: |
+    .hd { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .logo { display: flex; align-items: center; cursor: pointer; }
+    .bl { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .bl img.ph { display: block; height: 64px; width: auto; }
+    .by { display: flex; align-items: center; gap: 8px; margin-right: 6px; }
+    .by span { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #c9d6e8; opacity: .7; }
+    .by img.lw { display: block; height: 28px; width: auto; }
+    .mid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .gr { font-size: 24px; font-weight: 700; }
+    .fam { display: flex; align-items: center; gap: 6px; }
+    .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700;
+          color: #6b7a90; border: 2px solid rgba(140,160,190,.35); background: rgba(5,9,18,.8); }
+    .av.in { color: #eafff6; border-color: var(--pc); box-shadow: 0 0 10px var(--pc); animation: phIn 3s ease-in-out infinite; }
+    @keyframes phIn { 50% { box-shadow: 0 0 18px var(--pc); } }
+    .fn { margin-left: 6px; font-size: 13px; color: #c9d6e8; }
+    .meta { display: flex; align-items: center; gap: 20px; }
+    .clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+    .time { font-size: 30px; font-weight: 700; }
+    .date { font-size: 13px; color: #c9d6e8; }
+    .wx { display: flex; align-items: center; gap: 10px; padding-left: 20px; border-left: 1px solid rgba(255,255,255,.25); text-align: left; }
+    .wx ha-icon { --mdc-icon-size: 40px; color: #ffc23d; filter: drop-shadow(0 0 8px #ff9d2e); }
+    .temp { font-size: 22px; font-weight: 600; }
+    .wl { font-size: 13px; color: #c9d6e8; }
+    @media (max-width: 760px) {
+      .hd { justify-content: center; }
+      .bl img.ph { height: 44px; } .by img.lw { height: 20px; }
+      .mid { order: 3; width: 100%; }
+      .time { font-size: 24px; } .wx { padding-left: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+# ---------------------------------------------------------------------------
+# Hinweis-Chips: Warnungen aus allen Modulen
+# ---------------------------------------------------------------------------
+pl_alerts:
+  template: [perihel_config, pl_ph]
+  show_name: false
+  show_icon: false
+  update_timer: 30000
+  tap_action:
+    action: none
+  custom_fields:
+    ui: |-
+      [[[
+        const L = variables.lang, T = (k) => PH.t(k, L), D = variables.dashboards || {};
+        const A = [];
+        const add = (lvl, icon, txt, nav) => A.push({ lvl, icon, txt, nav: nav || '' });
+        const on = (id) => !!id && states[id]?.state === 'on';
+        const ids = Object.keys(states);
+        (variables.weather_warnings || []).forEach((id) => { if (on(id)) add('crit', 'mdi:alert', states[id].attributes.headline || states[id].attributes.event || T('weather_warning'), D.weather); });
+        const net = variables.network || {};
+        if (net.enabled && net.wan && states[net.wan]?.state === 'off') add('crit', 'mdi:web-off', T('internet_offline'), D.network);
+        const wm = new RegExp((variables.windows || {}).match || 'window|fenster', 'i');
+        const bp = new RegExp((variables.batteries || {}).pattern || '(_battery|_battery_level|_batterie)$');
+        const win = ids.filter((id) => id.startsWith('binary_sensor.') && wm.test(id) && !bp.test(id) && on(id))
+                       .map((id) => (states[id].attributes.friendly_name || id).replace(/^Fensterkontakt_?/i, '').replace(/_/g, ' '));
+        if (win.length) add('warn', 'mdi:window-open-variant', (win.length === 1 ? T('window_open') + ': ' : win.length + ' ' + T('windows_open') + ': ') + win.join(', '), D.heating);
+        const o = variables.oil || {};
+        if (o.enabled && on(o.low)) add('crit', 'mdi:oil', T('oil_low'), D.oil);
+        if (o.enabled && on(o.unusual)) add('warn', 'mdi:chart-line-variant', T('oil_unusual'), D.oil);
+        const c = variables.cistern || {};
+        if (c.enabled && on(c.low)) add('warn', 'mdi:water-alert', T('cistern_low'), D.garden);
+        if (c.enabled && c.percent && ['unavailable', 'unknown'].includes(states[c.percent]?.state)) add('info', 'mdi:lan-disconnect', T('cistern_offline'), D.garden);
+        const k = variables.kitchen || {};
+        if (k.enabled && on(k.freezer_door)) add('crit', 'mdi:fridge-alert', T('freezer_door'), D.kitchen);
+        if (k.enabled && on(k.freezer_warm)) add('crit', 'mdi:thermometer-alert', T('freezer_warm'), D.kitchen);
+        const b = variables.batteries || {};
+        if (b.enabled !== false) {
+          const ex = b.exclude ? new RegExp(b.exclude) : null;
+          const low = ids.filter((id) => id.startsWith('sensor.') && bp.test(id) && !(ex && ex.test(id.slice(7)))).filter((id) => { const v = Number(states[id].state); return !isNaN(v) && v < 20; });
+          const lowB = ids.filter((id) => id.startsWith('binary_sensor.') && bp.test(id) && on(id));
+          const n = low.length + lowB.length;
+          if (n) add('warn', 'mdi:battery-alert-variant-outline', n + ' ' + T(n === 1 ? 'battery_low_1' : 'battery_low_n'), D.batteries);
+        }
+        const toner = ((variables.printer || {}).toner || []).filter((id) => { const v = Number(states[id]?.state); return !isNaN(v) && v <= 5; });
+        if (toner.length) add('info', 'mdi:printer-alert', T('toner_empty') + ': ' + toner.map((id) => (states[id].attributes.friendly_name || id).replace(/.*(Black|Cyan|Magenta|Yellow).*/i, '$1')).join(', '), D.network);
+        const go = (p) => p ? ` onclick="history.pushState(null,'','${p}');window.dispatchEvent(new CustomEvent('location-changed'))"` : '';
+        if (!A.length) return `<div class="chips"><span class="chip ok"><ha-icon icon="mdi:check-circle"></ha-icon>${T('all_ok')}</span></div>`;
+        const order = { crit: 0, warn: 1, info: 2 };
+        A.sort((a, b2) => order[a.lvl] - order[b2.lvl]);
+        return `<div class="chips">${A.map((a) => `<span class="chip ${a.lvl}${a.nav ? ' lk' : ''}"${go(a.nav)}><ha-icon icon="${a.icon}"></ha-icon>${a.txt}</span>`).join('')}</div>`;
+      ]]]
+  styles:
+    card:
+      - background: none
+      - border: none
+      - box-shadow: none
+      - padding: 0
+    grid:
+      - grid-template-areas: '"ui"'
+      - grid-template-columns: 1fr
+    custom_fields:
+      ui:
+        - width: 100%
+  extra_styles: |
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+            color: #f2f6fb; font-family: 'Segoe UI', Roboto, Arial, sans-serif; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    .chip.lk { cursor: pointer; }
+    .chip ha-icon { --mdc-icon-size: 18px; }
+    .chip.crit { background: rgba(120,16,10,.6); border: 1px solid #ff4b3a; box-shadow: 0 0 14px rgba(255,75,58,.5); animation: phCrit 1.8s ease-in-out infinite; }
+    .chip.crit ha-icon { color: #ff7a6b; }
+    .chip.warn { background: rgba(110,60,5,.55); border: 1px solid #ffaa14; box-shadow: 0 0 12px rgba(255,170,20,.35); }
+    .chip.warn ha-icon { color: #ffc65a; }
+    .chip.info { background: rgba(20,30,46,.6); border: 1px solid rgba(160,180,210,.5); }
+    .chip.info ha-icon { color: #c9d6e8; }
+    .chip.ok { background: linear-gradient(110deg, rgba(8,48,34,.7) 0%, rgba(14,80,55,.6) 40%, rgba(61,255,181,.3) 50%, rgba(14,80,55,.6) 60%, rgba(8,48,34,.7) 100%);
+               background-size: 250% 100%; animation: phShim 5s linear infinite; border: 1px solid rgba(61,255,181,.8); box-shadow: 0 0 14px rgba(61,255,181,.35); }
+    .chip.ok ha-icon { color: #3dffb5; }
+    @keyframes phCrit { 50% { box-shadow: 0 0 24px rgba(255,75,58,.85); } }
+    @keyframes phShim { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+# ---------------------------------------------------------------------------
+# Störungsbanner der Solaranlage (nur sichtbar, wenn energy.problem = on)
+# ---------------------------------------------------------------------------
+pl_problem:
+  template: [perihel_config, pl_ph]
+  show_icon: false
+  show_name: false
+  show_state: false
+  update_timer: 30000
+  tap_action:
+    action: more-info
+    entity: '[[[ return (variables.energy || {}).problem || "" ]]]'
+  custom_fields:
+    w: |-
+      [[[
+        const L = variables.lang, T = (k) => PH.t(k, L);
+        const id = (variables.energy || {}).problem;
+        const e = id && states[id];
+        if (!e || e.state !== 'on') return '';
+        const a = e.attributes || {};
+        const err = a.stufe === 'fehler' || a.level === 'error';
+        const list = Array.isArray(a.meldungen) ? a.meldungen : Array.isArray(a.messages) ? a.messages : [];
+        const c = err ? '#ff4b3a' : '#ffaa14';
+        return `<div class="sw" style="--c:${c}">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm0 5.5 7.5 12.5h-15L12 7.5zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg></div>
+          <div class="tx"><b>${T(err ? 'solar_error' : 'solar_hint')}</b>
+            <ul>${list.map((m) => `<li>${m}</li>`).join('') || `<li>${T('see_attributes')}</li>`}</ul></div>
+          <div class="go">${T('details')} ›</div></div>`;
+      ]]]
+  styles:
+    card:
+      - padding: 0
+      - background: none
+      - border: none
+      - box-shadow: none
+      - overflow: visible
+    grid:
+      - grid-template-areas: '"w"'
+      - grid-template-columns: 1fr
+    custom_fields:
+      w:
+        - width: 100%
+  extra_styles: |-
+    [[[
+      const id = (variables.energy || {}).problem;
+      const hide = !id || states[id]?.state !== 'on';
+      return (hide ? ':host { display: none !important; }\n' : '') + `
+      .sw { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; text-align: left;
+        font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f2f6fb;
+        background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, rgba(10,14,22,.92)), rgba(10,14,22,.88));
+        border: 1.5px solid var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent), inset 0 0 18px color-mix(in srgb, var(--c) 18%, transparent);
+        animation: swPulse 2.2s ease-in-out infinite; }
+      .ic { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+        background: color-mix(in srgb, var(--c) 18%, #0a0e16); border: 2px solid var(--c); animation: swBlink 1.1s ease-in-out infinite; }
+      .ic svg { width: 26px; height: 26px; fill: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
+      .tx { flex: 1; min-width: 0; }
+      .tx b { display: block; font-size: 17px; color: var(--c); text-shadow: 0 0 10px var(--c); }
+      .tx ul { margin: 4px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.45; color: #e6edf6; }
+      .go { flex: none; font-size: 13px; font-weight: 700; color: var(--c); opacity: .85; }
+      @keyframes swPulse { 50% { box-shadow: 0 0 26px color-mix(in srgb, var(--c) 85%, transparent), inset 0 0 22px color-mix(in srgb, var(--c) 30%, transparent); } }
+      @keyframes swBlink { 50% { box-shadow: 0 0 16px var(--c); } }
+      @media (max-width: 520px) { .go { display: none; } .tx b { font-size: 15px; } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }`;
+    ]]]
