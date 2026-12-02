@@ -15,7 +15,7 @@ Kein Suchen in hunderten Zeilen YAML.
 
 ## Vorschau
 
-> Beispieldaten an einem Wintertag um 14:20 Uhr. Mit deinen Entitäten sieht es genauso aus – nur mit deinen Werten.
+> Beispieldaten an einem Wintertag um 14:20 Uhr.
 
 ### Startseite
 <p align="center"><img src="docs/screenshots/start-de.jpg" alt="Perihel Startseite" width="100%"></p>
