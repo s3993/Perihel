@@ -1,0 +1,53 @@
+# PERIHEL – Theme  ·  by Let-IT-Worxx  ·  MIT
+# Dunkles Glas mit Orange-Akzent. Profil → Design → "Perihel" wählen.
+Perihel:
+  # Grundfarben
+  primary-color: '#ff8a1f'
+  accent-color: '#ffb547'
+  primary-background-color: '#050a12'
+  secondary-background-color: '#0b1220'
+  primary-text-color: '#f2f6fb'
+  secondary-text-color: '#c9d6e8'
+  disabled-text-color: '#6b7a90'
+  divider-color: 'rgba(255,255,255,.12)'
+  # Karten (Glas)
+  card-background-color: 'rgba(14,20,32,.62)'
+  ha-card-background: 'linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))'
+  ha-card-border-color: 'rgba(255,138,31,.75)'
+  ha-card-border-width: 1px
+  ha-card-border-radius: 14px
+  ha-card-box-shadow: '0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07)'
+  # Hintergrund aller Dashboards (eigenes Bild: url("/local/mein_bild.jpg"))
+  lovelace-background: 'linear-gradient(180deg, rgba(5,10,18,.35), rgba(5,10,18,.55)) fixed, center / cover no-repeat fixed url("/local/perihel/perihel-bg.svg"), #050a12'
+  # Kopfzeile & Seitenleiste
+  app-header-background-color: 'rgba(5,10,18,.85)'
+  app-header-text-color: '#f2f6fb'
+  sidebar-background-color: '#070d18'
+  sidebar-text-color: '#c9d6e8'
+  sidebar-icon-color: '#ffb547'
+  sidebar-selected-icon-color: '#ff8a1f'
+  sidebar-selected-text-color: '#ff8a1f'
+  # Symbole & Zustände
+  state-icon-color: '#ffb547'
+  paper-item-icon-color: '#ffb547'
+  state-on-color: '#ffb547'
+  state-active-color: '#ff8a1f'
+  # Eingaben, Menüs, Dialoge
+  input-fill-color: 'rgba(255,255,255,.07)'
+  input-ink-color: '#f2f6fb'
+  input-label-ink-color: '#c9d6e8'
+  input-idle-line-color: 'rgba(255,138,31,.55)'
+  input-hover-line-color: '#ffb547'
+  mdc-theme-surface: '#121a28'
+  mdc-theme-on-surface: '#f2f6fb'
+  mdc-theme-primary: '#ff8a1f'
+  paper-listbox-background-color: '#121a28'
+  dialog-backdrop-filter: blur(6px)
+  # Diagramme
+  energy-solar-color: '#ffb547'
+  energy-battery-in-color: '#3dffb5'
+  energy-battery-out-color: '#2fe0a0'
+  energy-grid-consumption-color: '#b89aff'
+  energy-grid-return-color: '#42cfff'
+  modes:
+    dark: {}

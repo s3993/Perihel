@@ -1,0 +1,324 @@
+# ============================================================================
+#  PERIHEL – Energiefluss (Startseite)  ·  by Let-IT-Worxx  ·  MIT
+#  Entitäten kommen aus config.yaml → energy / ev
+# ============================================================================
+pl_flow:
+  template: pl_html
+  update_timer: 5000
+  tap_action:
+    action: navigate
+    navigation_path: '[[[ return (variables.dashboards || {}).energy || "" ]]]'
+  styles:
+    card:
+      - padding: 12px 14px 10px
+      - cursor: pointer
+  custom_fields:
+    ui: |-
+      [[[
+        const E = variables.energy || {}, V = variables.ev || {}, L = variables.lang, T = (k) => PH.t(k, L), EV = !!V.enabled;
+        const n = (id) => { const s = states[id]; const v = parseFloat(s?.state); return !s || isNaN(v) ? null : v; };
+        const kw = (id) => { const v = n(id); if (v === null) return null; const u = states[id]?.attributes?.unit_of_measurement; return u === 'kW' ? v : v / 1000; };
+        const de = (v, d = 2) => (v ?? 0).toLocaleString(PH.loc(L), { minimumFractionDigits: d, maximumFractionDigits: d });
+        const pv = Math.max(0, kw(E.pv_power) ?? 0), house = Math.max(0, kw(E.house_power) ?? 0);
+        const bp = kw(E.battery_power); const chg = bp !== null ? Math.max(0, -bp) : Math.max(0, kw(E.battery_charge_power) ?? 0), dis = bp !== null ? Math.max(0, bp) : Math.max(0, kw(E.battery_discharge_power) ?? 0);
+        const grid = kw(E.grid_power) ?? 0, car = Math.max(0, (EV ? kw(V.charger_power) : 0) ?? 0), soc = n(E.battery_soc);
+        const TH = 0.03, now = Date.now();
+        const GTH = (Number(E.grid_threshold_w) || 30) / 1000;
+        const imp = grid > GTH ? grid : 0, exp = grid < -GTH ? -grid : 0;
+        const aut = house > TH ? Math.max(0, Math.min(100, (1 - imp / house) * 100)) : null;
+        const C = { pv: '#ffb547', house: '#42cfff', bat: '#3dffb5', grid: '#b89aff', car: '#2ee6e6' };
+        const CORE = { pv: '#ffe2a8', bat: '#c4ffe9', grid: '#e4d8ff', car: '#c8fbfb' };
+        // Teilflüsse (kW): PV verteilt auf Batterie, Netz und Haus; Netz/Batterie laufen übers Haus
+        const pvBat = Math.min(pv, chg);
+        const pvGrid = Math.min(Math.max(0, pv - pvBat), exp);
+        const pvHouse = pv > TH ? Math.max(0, pv - pvBat - pvGrid) : 0;
+        const gridBat = Math.max(0, chg - pvBat);     // Netz lädt Batterie
+        const batGrid = Math.max(0, exp - pvGrid);    // Batterie speist ein
+        const batRev = gridBat > dis;
+        const gridRev = batGrid > TH && batGrid >= imp;
+        const F = { pvBat, pvHouse, pvGrid, batHouse: batRev ? gridBat : dis, batRev, gridHouse: gridRev ? batGrid : imp, gridRev, houseCar: car };
+        const socCol = soc === null ? '#6b7a90' : soc <= 20 ? '#ff4b3a' : soc < 50 ? '#ffaa14' : '#3dffb5';
+        const lvl = soc === null ? 0 : Math.max(0, Math.min(100, soc)) / 100;
+        const cA = n(V.soc), cB = n(V.soc_alt);
+        const carSoc = cA === null && cB === null ? null : Math.max(0, Math.min(100, Math.max(cA ?? 0, cB ?? 0)));
+        const carCol = carSoc === null ? '#6b7a90' : carSoc <= 20 ? '#ff4b3a' : carSoc < 50 ? '#ffaa14' : '#3dffb5';
+        const carSeg = carSoc === null ? 0 : Math.max(carSoc > 0 ? 1 : 0, Math.round(carSoc / 20));
+        // Tageswerte unter den Kreisen
+        const kwhT = (v) => v === null ? '–' : de(v, v >= 100 ? 0 : 1) + ' kWh';
+        const pvT = n(E.pv_today), impT = n(E.grid_import_today), expT = n(E.grid_export_today);
+        const cT = n(E.consumption_today);
+        const houseT = cT === null ? null : Math.max(0, cT - (expT ?? 0) + (impT ?? 0));
+        const capB = n(E.battery_capacity);
+        const restB = n(E.battery_energy) ?? (soc !== null && capB !== null ? soc / 100 * capB : null);
+        const batT = n(E.battery_charged_today), carT = n(V.energy_today);
+        const DAY = {
+          pv: [[T('today'), kwhT(pvT)]],
+          house: [[T('today'), kwhT(houseT)]],
+          bat: [[T('rest'), kwhT(restB) + (capB ? ' ' + T('of') + ' ' + de(capB, 1) : '')], [T('charged_today'), kwhT(batT)]],
+          grid: [[T('import_today'), kwhT(impT)], [T('grid_export'), kwhT(expT)]],
+          car: [[T('charged_today'), kwhT(carT)]]
+        };
+        const I = {
+          pv: `<g class="ray"><circle cx="18.5" cy="5" r="2.6" fill="#ffc861"/><path d="M18.5 .6v1.3M18.5 8.1v1.3M14.1 5h1.3M21.6 5h1.3M15.4 1.9l.9.9M20.7 7.2l.9.9M15.4 8.1l.9-.9M20.7 2.8l.9-.9" stroke="#ffc861" stroke-width=".8" stroke-linecap="round"/></g>
+               <path d="M2.5 17l3-8.5h12.5l-3 8.5z" fill="#1d4f9c" stroke="#9cc8ff" stroke-width=".9"/><path d="M4 12.7h12.6M7.6 8.5l-1.7 8.5M11.4 8.5l-1.3 8.5M15 8.5l-.9 8.5" stroke="#9cc8ff" stroke-width=".6"/>
+               <path d="M10.5 17v3.5M7.5 21h6" stroke="#c9d6e8" stroke-width="1.3" stroke-linecap="round"/>`,
+          house: `<path d="M3 11.5L12 4l9 7.5" fill="none" stroke="#cfe9ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+               <path d="M5.5 10v10h13V10" fill="rgba(66,207,255,.22)" stroke="#cfe9ff" stroke-width="1.3"/><rect x="10" y="14" width="4" height="6" fill="#ffb547"/>
+               <rect class="win" x="7" y="12" width="2.4" height="2.4" fill="#ffd98a"/><rect class="win w2" x="14.6" y="12" width="2.4" height="2.4" fill="#ffd98a"/>`,
+          bat: `<rect x="7" y="4" width="10" height="17" rx="2" fill="none" stroke="#d8fff1" stroke-width="1.3"/><rect x="10" y="2" width="4" height="2" rx=".6" fill="#d8fff1"/>
+               <rect x="8.4" y="${(5.4 + 14.2 * (1 - lvl)).toFixed(2)}" width="7.2" height="${(14.2 * lvl).toFixed(2)}" rx="1" fill="${socCol}" class="lv"/>
+               ${chg > TH ? '<path class="bolt" d="M12.8 7.5l-3 5.2h2.4l-1 4.3 3.2-5.6h-2.4z" fill="#fff"/>' : ''}`,
+          grid: `<g fill="none" stroke="#e6dcff" stroke-width="1.2" stroke-linejoin="round"><path d="M12 2L7 22M12 2l5 20M5 7h14M6.5 12h11M9 7l6 5M15 7l-6 5M8 17l8 5M16 17l-8 5M7.5 17h9"/></g>
+               <path class="wire" d="M1.5 7c1.2 2.2 2.4 2.2 3.5 0M19 7c1.2 2.2 2.4 2.2 3.5 0" stroke="#b89aff" stroke-width="1" fill="none"/>`,
+        };
+        const carIc = (cls) => `<defs><linearGradient id="caBody${cls}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9fbff"/><stop offset=".18" stop-color="#5fe3f0"/><stop offset=".45" stop-color="#11a7c4"/><stop offset=".7" stop-color="#086a8c"/><stop offset="1" stop-color="#03324a"/></linearGradient><linearGradient id="caGlass${cls}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfefff"/><stop offset=".35" stop-color="#3b6f96"/><stop offset=".7" stop-color="#0c2236"/><stop offset="1" stop-color="#05101b"/></linearGradient><radialGradient id="caRim${cls}" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b9c6d3"/><stop offset=".8" stop-color="#5d6b7a"/><stop offset="1" stop-color="#2a333d"/></radialGradient><radialGradient id="caLamp${cls}"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#e9fdff"/><stop offset="1" stop-color="#7ff6ff" stop-opacity="0"/></radialGradient><radialGradient id="caGround${cls}"><stop offset="0" stop-color="#2ee6e6" stop-opacity=".55"/><stop offset="1" stop-color="#2ee6e6" stop-opacity="0"/></radialGradient><clipPath id="caClip${cls}"><path d="M-37 9 C-37 2 -34 -1 -27 -2 L-19 -3.5 C-14 -12 -7 -15.5 3 -15.5 C12 -15.5 17 -12.5 22 -5.5 C30 -4.5 36 -2.5 37.5 2.5 L37.5 9 C37.5 12 35.5 13 33.5 13 L-34 13 C-36 13 -37 12 -37 9 Z"/></clipPath></defs><g transform="translate(12.5 12) scale(.38)"><g class="body"><ellipse cx="0" cy="22" rx="40" ry="4.5" fill="url(#caGround${cls})"/><ellipse cx="0" cy="21.5" rx="34" ry="2.2" fill="#000" opacity=".6"/><path class="ca-body" d="M-37 9 C-37 2 -34 -1 -27 -2 L-19 -3.5 C-14 -12 -7 -15.5 3 -15.5 C12 -15.5 17 -12.5 22 -5.5 C30 -4.5 36 -2.5 37.5 2.5 L37.5 9 C37.5 12 35.5 13 33.5 13 L-34 13 C-36 13 -37 12 -37 9 Z" fill="url(#caBody${cls})"/><g clip-path="url(#caClip${cls})"><path d="M-40 12 H40 V16 H-40Z" fill="#021c2a" opacity=".8"/><path d="M-37 2 C-10 0 15 -0.5 38 2" stroke="#ffffff" stroke-width="1.6" opacity=".55" fill="none"/><path d="M-34 6.5 H36" stroke="#9ff6ff" stroke-width=".6" opacity=".55"/><rect class="ca-shine" x="-60" y="-24" width="9" height="44" fill="#fff" opacity=".35" transform="skewX(-22)"/></g><path d="M-19 -3.5 C-14 -12 -7 -15.5 3 -15.5 C12 -15.5 17 -12.5 22 -5.5" stroke="#eaffff" stroke-width="1" fill="none" opacity=".9"/><path d="M-15.5 -4.6 C-11.5 -11 -6 -13 0.4 -13.2 V-4.8 Z" fill="url(#caGlass${cls})"/><path d="M3 -13.2 C10 -13 14 -11 18.2 -5.1 L3 -4.8 Z" fill="url(#caGlass${cls})"/><path d="M-12.5 -5.5 L-9 -10.8 L-5.5 -5.5 Z" fill="#fff" opacity=".22"/><path d="M1.7 -13.6 V-4.7" stroke="#04131f" stroke-width="1.8"/><path d="M-4 -1.5 H1" stroke="#cfefff" stroke-width="1.1" stroke-linecap="round" opacity=".8"/><path class="ca-drl" d="M30.5 -2.2 C33.5 -1.6 35.5 -0.4 36.4 1.6" stroke="#e9fdff" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle class="ca-lamp" cx="35" cy="1" r="5" fill="url(#caLamp${cls})"/><rect x="-37.2" y="-0.5" width="2.6" height="4.2" rx="1" fill="#ff3b4e"/><circle class="ca-port" cx="-27.5" cy="-0.5" r="2.1" fill="#04131f" stroke="#7ff6ff" stroke-width=".9"/><circle cx="-21" cy="13" r="9" fill="#05080c"/><circle cx="-21" cy="13" r="7.6" fill="#0b0f14" stroke="#1f2a35" stroke-width=".8"/><circle cx="-21" cy="13" r="5" fill="url(#caRim${cls})"/><path d="M-21 13 L-21.00 8.70" stroke="#3a4552" stroke-width="1.3" stroke-linecap="round"/><path d="M-21 13 L-16.91 11.67" stroke="#3a4552" stroke-width="1.3" stroke-linecap="round"/><path d="M-21 13 L-18.47 16.48" stroke="#3a4552" stroke-width="1.3" stroke-linecap="round"/><path d="M-21 13 L-23.53 16.48" stroke="#3a4552" stroke-width="1.3" stroke-linecap="round"/><path d="M-21 13 L-25.09 11.67" stroke="#3a4552" stroke-width="1.3" stroke-linecap="round"/><circle cx="-21" cy="13" r="1.4" fill="#e6edf4"/><path d="M-26.5 9.5 A6.6 6.6 0 0 1 -18 6.8" stroke="#fff" stroke-width=".7" opacity=".5" fill="none"/><circle cx="23" cy="13" r="9" fill="#05080c"/><circle cx="23" cy="13" r="7.6" fill="#0b0f14" stroke="#1f2a35" stroke-width=".8"/><circle cx="23" cy="13" r="5" fill="url(#caRim${cls})"/><path d="M23 13 L23.00 8.70" stroke="#3a4552" stroke-width="1.3" stroke-linecap="round"/><path d="M23 13 L27.09 11.67" stroke="#3a4552" stroke-width="1.3" stroke-linecap="round"/><path d="M23 13 L25.53 16.48" stroke="#3a4552" stroke-width="1.3" stroke-linecap="round"/><path d="M23 13 L20.47 16.48" stroke="#3a4552" stroke-width="1.3" stroke-linecap="round"/><path d="M23 13 L18.91 11.67" stroke="#3a4552" stroke-width="1.3" stroke-linecap="round"/><circle cx="23" cy="13" r="1.4" fill="#e6edf4"/><path d="M17.5 9.5 A6.6 6.6 0 0 1 26 6.8" stroke="#fff" stroke-width=".7" opacity=".5" fill="none"/></g>${car > TH ? `<path d="M-27.5 -0.5 C-36 -1 -42 6 -44 18" stroke="#0b1620" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M-27.5 -0.5 C-36 -1 -42 6 -44 18" stroke="#2ee6e6" stroke-width="1" fill="none" stroke-linecap="round" opacity=".9"/><circle r="1.5" fill="#fff" class="ca-dot"><animateMotion path="M-44 18 C-42 6 -36 -1 -27.5 -0.5" dur="1.2s" begin="-0.0s" repeatCount="indefinite"/></circle><circle r="1.5" fill="#fff" class="ca-dot"><animateMotion path="M-44 18 C-42 6 -36 -1 -27.5 -0.5" dur="1.2s" begin="-0.4s" repeatCount="indefinite"/></circle><circle r="1.5" fill="#fff" class="ca-dot"><animateMotion path="M-44 18 C-42 6 -36 -1 -27.5 -0.5" dur="1.2s" begin="-0.8s" repeatCount="indefinite"/></circle><path class="ca-bolt" d="M23 -31 L17.5 -22.5 H21 L18.5 -15.5 L25 -24.5 H21.3 Z" fill="#fff6c2"/>` : ''}${carSoc !== null || car > TH ? `<g class="ca-bar"><rect x="-10" y="-27" width="24" height="8" rx="2" fill="#04131f" stroke="${carSoc === null ? '#7ff6ff' : carCol}" stroke-width=".8"/><rect x="14.3" y="-24.5" width="1.6" height="3" rx=".5" fill="${carSoc === null ? '#7ff6ff' : carCol}"/>${[0, 1, 2, 3, 4].map((i) => carSoc === null ? `<rect class="ca-seg" x="${(-8 + i * 4.4).toFixed(1)}" y="-25" width="3.4" height="4" rx=".8" style="animation-delay:${(i * .22).toFixed(2)}s"/>` : `<rect class="${car > TH && i === Math.min(4, carSeg) ? 'ca-next' : ''}" x="${(-8 + i * 4.4).toFixed(1)}" y="-25" width="3.4" height="4" rx=".8" fill="${carCol}" fill-opacity="${i < carSeg ? 1 : .15}"/>`).join('')}</g>` : ''}</g>`;
+        const build = (L, cls) => {
+          const k = L.k, N = L.n;
+          const arc = (x, y, r, frac) => {
+            if (frac >= .995) return `M${x} ${y - r} A${r} ${r} 0 1 1 ${x} ${y + r} A${r} ${r} 0 1 1 ${x} ${y - r}`;
+            const f = Math.max(0, frac), a = f * 2 * Math.PI;
+            return `M${x} ${y - r} A${r} ${r} 0 ${f > .5 ? 1 : 0} 1 ${(x + r * Math.sin(a)).toFixed(1)} ${(y - r * Math.cos(a)).toFixed(1)}`;
+          };
+          const node = (id, val, sub, active, frac) => {
+            const [x, y, pos] = N[id], hs = id === 'house', r = hs ? L.rh : L.r, c = C[id];
+            const iz = hs ? r * .72 : r * 1.1, ty = hs ? y - r * .38 : y;
+            const ex = DAY[id] || [];
+            const dl = (lx, ly, an, fs) => ex.map(([a, b], i) => `<text class="d" x="${lx}" y="${ly + i * (fs + 3.5 * k)}" text-anchor="${an}" font-size="${fs}"><tspan class="dk">${a} </tspan><tspan class="dv" fill="${c}">${b}</tspan></text>`).join('');
+            let lbl;
+            if (pos === 'in') lbl = `<text class="v" x="${x}" y="${y + r * .26}" text-anchor="middle" font-size="${19 * k}">${val}</text><text class="s" x="${x}" y="${y + r * .26 + 15 * k}" text-anchor="middle" font-size="${11 * k}" fill="${c}">${sub}</text>${dl(x, y + r * .26 + 30 * k, 'middle', 11 * k)}`;
+            else {
+              const g = r + 16 * k, fs = 11.5 * k, eh = ex.length * (fs + 3.5 * k);
+              const lx = pos === 'r' ? x + g : pos === 'l' ? x - g : x;
+              const ly = pos === 't' ? y - g - 20 * k - eh : pos === 'b' ? y + g + 14 * k : y - 3 * k - eh / 2;
+              const an = pos === 'r' ? 'start' : pos === 'l' ? 'end' : 'middle';
+              lbl = `<text class="v" x="${lx}" y="${ly}" text-anchor="${an}" font-size="${18 * k}">${val}</text><text class="s" x="${lx}" y="${ly + 17 * k}" text-anchor="${an}" font-size="${12 * k}" fill="${c}">${sub}</text>${dl(lx, ly + 33 * k, an, fs)}`;
+            }
+            const gr = r + 9 * k;
+            const gauge = frac === null || frac === undefined ? '' : `<circle cx="${x}" cy="${y}" r="${gr}" fill="none" stroke="${c}" stroke-opacity=".16" stroke-width="${4 * k}"/><path d="${arc(x, y, gr, frac)}" fill="none" stroke="${c}" stroke-width="${4 * k}" stroke-linecap="round"/><path d="${arc(x, y, gr, frac)}" fill="none" stroke="${c}" stroke-opacity=".28" stroke-width="${10 * k}" stroke-linecap="round"/>`;
+            return `<g class="nd ${id} ${active ? 'on' : ''}" style="--c:${c}">
+              ${hs ? `<circle class="aura" cx="${x}" cy="${y}" r="${r * 2.1}" fill="url(#au${cls})"/><circle class="orb o1" cx="${x}" cy="${y}" r="${r + 24 * k}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="${1.2 * k}" stroke-dasharray="${2 * k} ${10 * k}"/><circle class="orb o2" cx="${x}" cy="${y}" r="${r + 36 * k}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="${1 * k}" stroke-dasharray="${14 * k} ${22 * k}"/>` : ''}
+              <circle class="halo" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="${2 * k}"/>
+              ${frac === null || frac === undefined ? `<circle class="ring" cx="${x}" cy="${y}" r="${gr}" fill="none" stroke="${c}" stroke-width="${1.6 * k}" stroke-dasharray="${6 * k} ${8 * k}"/>` : gauge}
+              <circle cx="${x}" cy="${y}" r="${r + 1.5 * k}" fill="${c}" fill-opacity="${active ? .22 : .06}"/>
+              <circle cx="${x}" cy="${y}" r="${r}" fill="url(#g${cls})" stroke="${c}" stroke-opacity="${active ? 1 : .45}" stroke-width="${2.6 * k}"/>
+              <ellipse cx="${x}" cy="${y - r * .52}" rx="${r * .62}" ry="${r * .3}" fill="#fff" fill-opacity=".07"/>
+              <svg x="${x - iz / 2}" y="${ty - iz / 2}" width="${iz}" height="${iz}" viewBox="0 0 24 24" overflow="visible" class="ic">${id === 'car' ? carIc(cls) : I[id]}</svg>
+              ${lbl}</g>`;
+          };
+          const segs = [
+            ['pvBat', 'pv', F.pvBat, false],
+            ['pvGrid', 'pv', F.pvGrid, false],
+            ['pvHouse', 'pv', F.pvHouse, false],
+            ['batHouse', 'bat', F.batHouse, F.batRev],
+            ['gridHouse', 'grid', F.gridHouse, F.gridRev],
+            ...(EV ? [['houseCar', 'car', F.houseCar, false]] : [])
+          ].map(([id, col, val, rev]) => ({ id, c: C[col], h: CORE[col], val, rev, on: val > TH, s: L.p[id] }));
+          const lines = segs.map((x) => `<path d="${x.s.d}" stroke="rgba(190,210,235,.2)" stroke-width="${2 * k}" stroke-dasharray="${1.5 * k} ${7 * k}"/>`).join('')
+            + segs.filter((x) => x.on).map((x) => {
+              const dur = Math.max(1.1, 3.6 - Math.min(x.val, 8) * 0.3);
+              const cnt = Math.min(4, 1 + Math.floor(x.val / 1.5));
+              const ph = (now / 1000) % dur;
+              const w = (2.2 + Math.min(x.val, 8) * .22) * k;
+              let pt = '';
+              for (let i = 0; i < cnt; i++) {
+                pt += `<g><circle r="${6.5 * k}" fill="${x.c}" fill-opacity=".28"/><circle r="${3.4 * k}" fill="${x.c}" fill-opacity=".7"/><circle r="${1.8 * k}" fill="#fff"/><animateMotion path="${x.s.d}" dur="${dur.toFixed(2)}s" begin="${(-(ph + i * dur / cnt)).toFixed(2)}s" repeatCount="indefinite"${x.rev ? ' keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : ''}/></g>`;
+              }
+              return `<g class="ln">
+                <path d="${x.s.d}" stroke="${x.c}" stroke-opacity=".16" stroke-width="${w * 4.2}"/>
+                <path d="${x.s.d}" stroke="${x.c}" stroke-opacity=".9" stroke-width="${w}"/>
+                <path class="st${x.rev ? ' rev' : ''}" style="animation-duration:${(dur / 3).toFixed(2)}s" d="${x.s.d}" pathLength="120" stroke="${x.h}" stroke-width="${w * .55}" stroke-dasharray="4 8"/>
+                ${pt}</g>`;
+            }).join('');
+          const pills = segs.filter((x) => x.on && x.s.t).map((x) => {
+            const [tx, ty] = x.s.t, pw = 74 * k, ph2 = 22 * k;
+            return `<g><rect x="${tx - pw / 2}" y="${ty - ph2 / 2}" width="${pw}" height="${ph2}" rx="${ph2 / 2}" fill="#070c16" fill-opacity=".92" stroke="${x.c}" stroke-opacity=".85" stroke-width="${1.2 * k}"/><text class="pl" x="${tx}" y="${ty + 4.2 * k}" text-anchor="middle" font-size="${12 * k}" fill="${x.h}">${de(x.val)} kW</text></g>`;
+          }).join('');
+          const batSub = (soc === null ? '' : de(soc, 0) + ' % · ') + T(chg > TH ? 'charging' : dis > TH ? 'discharging' : 'ready');
+          const gridSub = T(imp ? 'grid_import' : exp ? 'grid_export' : 'grid_neutral');
+          const peak = Number(E.pv_peak_kw) || 20;
+          return `<svg class="fl ${cls}" viewBox="${L.vb}" xmlns="http://www.w3.org/2000/svg">
+            <defs><radialGradient id="g${cls}" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#31445f"/><stop offset=".7" stop-color="#0a111d"/><stop offset="1" stop-color="#05080f"/></radialGradient>
+            <radialGradient id="au${cls}"><stop offset="0" stop-color="${C.house}" stop-opacity=".34"/><stop offset=".55" stop-color="${C.house}" stop-opacity=".08"/><stop offset="1" stop-color="${C.house}" stop-opacity="0"/></radialGradient></defs>
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">${lines}</g>
+            ${node('pv', de(pv) + ' kW', T('pv_generation'), pv > TH, pv / peak)}
+            ${node('bat', de(chg || dis) + ' kW', batSub, chg > TH || dis > TH, soc === null ? 0 : soc / 100)}
+            ${node('grid', de(imp || exp) + ' kW', gridSub, imp > 0 || exp > 0, null)}
+            ${EV ? node('car', de(car) + ' kW', (carSoc === null ? '' : de(carSoc, 0) + ' % · ') + (car > TH ? T('ev_charging') : (V.name || T('ev'))), car > TH, carSoc === null ? null : carSoc / 100) : ''}
+            ${node('house', de(house) + ' kW', T('house_consumption'), house > TH, aut === null ? null : aut / 100)}
+            ${pills}
+          </svg>`;
+        };
+        const WIDE = { vb: '0 -22 760 582', k: 1, r: 42, rh: 66,
+          n: { pv: [380, 104, 't'], house: [380, 300, 'in'], bat: [108, 300, 'b'], grid: [652, 300, 'b'], car: [380, 494, 'r'] },
+          p: {
+            pvBat:     { d: 'M380 104 C250 104 108 140 108 300', t: [195, 142] },
+            pvGrid:    { d: 'M380 104 C510 104 652 140 652 300', t: [565, 142] },
+            pvHouse:   { d: 'M380 104 L380 300', t: [380, 190] },
+            batHouse:  { d: 'M108 300 L380 300', t: [232, 300] },
+            gridHouse: { d: 'M652 300 L380 300', t: [528, 300] },
+            houseCar:  { d: 'M380 300 L380 494', t: [380, 412] }
+          } };
+        const NARROW = { vb: '0 -26 420 700', k: 1.12, r: 40, rh: 62,
+          n: { pv: [92, 118, 't'], grid: [328, 118, 't'], house: [210, 320, 'in'], bat: [92, 522, 'b'], car: [328, 522, 'b'] },
+          p: {
+            pvBat:     { d: 'M92 118 C30 240 30 400 92 522', t: [50, 320] },
+            pvGrid:    { d: 'M92 118 C170 78 250 78 328 118', t: [210, 90] },
+            pvHouse:   { d: 'M92 118 C100 220 150 280 210 320', t: [128, 232] },
+            batHouse:  { d: 'M92 522 C100 420 150 360 210 320', t: [128, 410] },
+            gridHouse: { d: 'M328 118 C320 220 270 280 210 320', t: [292, 232] },
+            houseCar:  { d: 'M210 320 C270 360 320 420 328 522', t: [292, 410] }
+          } };
+        const msg = [];
+        if (pv > TH) msg.push(T('pv_delivers') + ' ' + de(pv, 1) + ' kW');
+        if (chg > TH) msg.push(T('bat_charging')); else if (dis > TH) msg.push(T('bat_supplies'));
+        if (exp) msg.push(de(exp, 1) + ' kW ' + T('grid_export')); else if (imp) msg.push(de(imp, 1) + ' kW ' + T('grid_import'));
+        if (car > TH) msg.push(T('ev_charging') + ' · ' + de(car, 1) + ' kW' + (carSoc === null ? '' : ' (' + de(carSoc, 0) + ' %)'));
+        if (!msg.length) msg.push(T('all_quiet'));
+        const ac = aut === null ? '#6b7a90' : aut >= 80 ? '#3dffb5' : aut >= 40 ? '#ffb547' : '#ff7a6b';
+        return `<div class="lf"><span class="lb"><i></i>${T('live')}</span>${build(WIDE, 'w')}${build(NARROW, 'n')}
+          <div class="hb"><div class="hr"><span class="hk">${T('autarky_now')}</span><span class="hv" style="color:${ac}">${aut === null ? '–' : de(aut, 0) + ' %'}</span></div>
+          <div class="bar"><i style="width:${aut === null ? 0 : aut.toFixed(0)}%;background:linear-gradient(90deg, ${ac}55, ${ac});box-shadow:0 0 10px ${ac}"></i></div>
+          <div class="hm">${msg.join(' · ')}</div></div></div>`;
+      ]]]
+
+  extra_styles: >
+    .lf { position: relative; font-family: 'Segoe UI', Roboto, Arial,
+    sans-serif; container-type: inline-size; }
+
+    .lb { position: absolute; left: 2px; top: 2px; z-index: 1; display:
+    inline-flex; align-items: center; gap: 6px; padding: 1px 8px;
+    border-radius: 6px; font-size: 10.5px; font-weight: 700; letter-spacing:
+    .08em; color: #ff9d4a; border: 1px solid rgba(255,138,31,.7); background:
+    rgba(255,138,31,.12); }
+
+    .lb i { width: 7px; height: 7px; border-radius: 50%; background: #ff8a1f;
+    box-shadow: 0 0 6px #ff8a1f; animation: lfBlink 1.6s ease-in-out infinite;
+    }
+
+    .fl { width: 100%; height: auto; display: block; overflow: visible; }
+
+    .fl.n { display: none; }
+
+    @container (max-width: 520px) { .fl.w { display: none; }
+
+    .fl.n { display: block; }
+
+    .lb { left: 50%; transform: translateX(-50%); } }
+
+    .fl text { font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+
+    .ln .st { animation: hfRun 1s linear infinite; }
+
+    .ln .st.rev { animation-direction: reverse; }
+
+    @keyframes hfRun { from { stroke-dashoffset: 0; } to { stroke-dashoffset:
+    -12; } }
+
+    .pl { font-weight: 700; }
+
+    .nd .halo, .nd .ring, .nd .ray, .nd .orb, .nd .aura { transform-box:
+    fill-box; transform-origin: center; }
+
+    .nd .halo { opacity: 0; }
+
+    .nd.on .halo { animation: lfHalo 2.6s ease-out infinite; }
+
+    .nd .ring { opacity: .2; }
+
+    .nd.on .ring { opacity: .75; animation: lfSpin 14s linear infinite; }
+
+    .nd .aura { opacity: .55; }
+
+    .nd.on .aura { animation: hfAura 3.6s ease-in-out infinite; }
+
+    .nd .o1 { animation: lfSpin 26s linear infinite; }
+
+    .nd .o2 { animation: lfSpin 40s linear infinite reverse; }
+
+    .nd .v { fill: #fff; font-weight: 700; paint-order: stroke; stroke:
+    rgba(4,8,16,.85); stroke-width: 3px; stroke-linejoin: round; }
+
+    .nd .s { font-weight: 600; paint-order: stroke; stroke: rgba(4,8,16,.85);
+    stroke-width: 3px; stroke-linejoin: round; }
+
+    .nd .d { paint-order: stroke; stroke: rgba(4,8,16,.85); stroke-width: 3px;
+    stroke-linejoin: round; }
+
+    .nd .d .dk { fill: #9fb0c8; font-weight: 500; }
+
+    .nd .d .dv { font-weight: 700; fill-opacity: .9; }
+
+    .nd.pv.on .ray { animation: lfSpin 10s linear infinite; }
+
+    .nd.house.on .win { animation: lfBlink 3.2s ease-in-out infinite; }
+
+    .nd.house.on .w2 { animation-delay: 1.6s; }
+
+    .nd.grid.on .wire { animation: lfBlink 1.2s ease-in-out infinite; }
+
+    .nd.car.on .body { animation: lfBob 1.8s ease-in-out infinite; }
+
+    .ca-lamp { opacity: .35; }
+
+    .nd.car.on .ca-lamp { opacity: 1; animation: caLamp 2.4s ease-in-out
+    infinite; }
+
+    .nd.car.on .ca-port { fill: #2ee6e6; animation: caLamp 1.2s ease-in-out
+    infinite; }
+
+    .ca-shine { animation: caShine 5s ease-in-out infinite; }
+
+    .ca-seg { fill: #2ee6e6; opacity: .15; animation: caSeg 1.6s linear
+    infinite; }
+
+    .ca-bolt { animation: lfBlink 1.3s ease-in-out infinite; }
+
+    .ca-next { fill-opacity: 1; animation: caSeg 1.6s linear infinite; }
+
+    @keyframes caLamp { 50% { opacity: .55; } }
+
+    @keyframes caShine { 0%, 55% { transform: skewX(-22deg) translateX(0); }
+    100% { transform: skewX(-22deg) translateX(120px); } }
+
+    @keyframes caSeg { 0%, 12% { opacity: .15; } 28%, 82% { opacity: 1; } 100%
+    { opacity: .15; } }
+
+    .nd.bat.on .lv { animation: lfGlow 2s ease-in-out infinite; }
+
+    .bolt { animation: lfBlink 1s ease-in-out infinite; }
+
+    .hb { margin-top: 6px; padding: 0 4px 2px; }
+
+    .hr { display: flex; align-items: baseline; justify-content:
+    space-between; }
+
+    .hk { font-size: 13px; font-weight: 600; color: #c9d6e8; letter-spacing:
+    .02em; }
+
+    .hv { font-size: 20px; font-weight: 700; }
+
+    .bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.1);
+    overflow: hidden; margin: 5px 0 7px; }
+
+    .bar i { display: block; height: 100%; border-radius: 4px; transition:
+    width .8s ease; }
+
+    .hm { font-size: 12.5px; font-weight: 600; color: #9fb0c8; white-space:
+    nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    @keyframes hfAura { 0%, 100% { transform: scale(1); opacity: .5; } 50% {
+    transform: scale(1.12); opacity: .9; } }
+
+    @keyframes lfHalo { 0% { transform: scale(1); opacity: .6; } 100% {
+    transform: scale(1.45); opacity: 0; } }
+
+    @keyframes lfSpin { to { transform: rotate(360deg); } }
+
+    @keyframes lfBlink { 50% { opacity: .3; } }
+
+    @keyframes lfBob { 50% { transform: translateY(-.6px); } }
+
+    @keyframes lfGlow { 50% { opacity: .65; } }
+
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important;
+    } }

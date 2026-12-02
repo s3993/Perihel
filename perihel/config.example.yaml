@@ -1,0 +1,166 @@
+# ============================================================================
+#  PERIHEL – deine Einstellungen  ·  your settings
+# ----------------------------------------------------------------------------
+#  1. Diese Datei kopieren nach:   /config/perihel/templates/config.yaml
+#     Copy this file to:           /config/perihel/templates/config.yaml
+#  2. Unten deine Entitäten eintragen (Entwicklerwerkzeuge → Zustände).
+#     Enter your entities below (Developer tools → States).
+#  3. Dashboard neu laden. Fertig.  ·  Reload the dashboard. Done.
+#
+#  Leere Werte ('') blenden die passende Anzeige einfach aus.
+#  Empty values ('') simply hide the related display.
+#  Module mit  enabled: false  verschwinden komplett.
+#  Modules with  enabled: false  disappear completely.
+# ============================================================================
+perihel_config:
+  variables:
+    # --- Allgemein · General ---------------------------------------------
+    lang: auto            # auto = Sprache deines HA-Profils · de · en
+    timezone: Europe/Berlin
+
+    # Wetter-Entität · weather entity
+    weather: weather.home
+    # Unwetterwarnungen (z. B. DWD) – binary_sensors, optional
+    weather_warnings: []
+    # - binary_sensor.dwd_warning_1
+
+    # --- Personen · People ------------------------------------------------
+    # Mehrere Tracker pro Person sind möglich (App + WLAN/Router).
+    people:
+      - name: Alex
+        color: '#3dffb5'
+        trackers: [device_tracker.alex_phone]
+      - name: Sam
+        color: '#ff5e7a'
+        trackers: [device_tracker.sam_phone]
+
+    # --- Energie · Energy ---------------------------------------------------
+    # Leistungen in W oder kW (wird automatisch erkannt).
+    energy:
+      pv_power: sensor.pv_power                     # PV-Leistung
+      house_power: sensor.house_power               # Hausverbrauch
+      grid_power: sensor.grid_power                 # Netz: + Bezug / − Einspeisung
+      battery_power: ''                             # Akku: + Entladen / − Laden (oder die zwei folgenden)
+      battery_charge_power: sensor.battery_charge_power
+      battery_discharge_power: sensor.battery_discharge_power
+      battery_soc: sensor.battery_level             # Akku-Ladestand %
+      battery_energy: ''                            # gespeicherte kWh (optional)
+      battery_capacity: ''                          # Kapazität kWh (optional)
+      pv_today: sensor.pv_energy_today              # kWh heute
+      consumption_today: ''                         # kWh heute
+      grid_import_today: sensor.grid_import_today
+      grid_export_today: sensor.grid_export_today
+      battery_charged_today: ''
+      pv_peak_kw: 10                                # Anlagen-Spitzenleistung kWp
+      grid_threshold_w: 50                          # darunter gilt das Netz als "neutral"
+      problem: ''                                   # binary_sensor für Störungen (Attribute: stufe, meldungen)
+
+    # --- Preise · Prices (input_number, optional) ---------------------------
+    prices:
+      power: input_number.strompreis                # €/kWh
+      feed_in: input_number.einspeiseverguetung     # €/kWh
+      oil: input_number.heizoelpreis                # €/L
+      water: input_number.wasserpreis               # €/m³
+
+    # --- Module · Modules -----------------------------------------------------
+    ev:
+      enabled: false
+      name: ''                                      # leer = "E-Auto" / "EV"
+      soc: sensor.car_battery                       # Ladestand %
+      soc_alt: ''                                   # zweiter Ladestand-Sensor (der höhere gewinnt)
+      range: sensor.car_range                       # km
+      charger_power: sensor.wallbox_power           # Wallbox-Leistung
+      energy_today: ''                              # kWh heute geladen
+      charging: ''                                  # binary_sensor lädt
+      plugged: ''                                   # binary_sensor Kabel steckt
+      ignition: ''                                  # binary_sensor Zündung
+      lock: ''                                      # lock-Entität
+      location: ''                                  # device_tracker
+      time_to_charge: ''                            # Minuten bis voll
+
+    oil:
+      enabled: false
+      percent: sensor.oil_tank_percent
+      liters: sensor.oil_tank_liters
+      days_left: ''
+      low: ''                                       # binary_sensor "knapp"
+      unusual: ''                                   # binary_sensor "ungewöhnlicher Verbrauch"
+
+    cistern:
+      enabled: false
+      percent: sensor.cistern_percent
+      liters: ''
+      low: ''
+
+    vacuum:
+      enabled: false
+      name: ''                                      # leer = "Saugroboter"
+      entity: vacuum.robot
+      battery: sensor.robot_battery
+      status: ''                                    # optional: übersetzter Status-Sensor
+      area: ''                                      # zuletzt gereinigte Fläche m²
+
+    network:
+      enabled: false
+      wan: binary_sensor.router_wan_status          # Internet an/aus
+      download: sensor.router_download              # kB/s
+      upload: sensor.router_upload
+
+    heating:
+      enabled: false
+      temperatures: []                              # Raumtemperaturen für den Mittelwert
+      valves: []                                    # Ventil-Öffnung in %
+
+    lights:
+      enabled: false
+      entities: []
+      subtitle: ''                                  # z. B. "Wohnzimmer · Küche · Flure"
+
+    kitchen:
+      enabled: false
+      appliances: []                                # Betriebszustand-Sensoren (Spülmaschine, Backofen …)
+      appliance_names: []                           # passende Anzeigenamen
+      power: ''                                     # Steckdose der Spülmaschine (W)
+      freezer_temp: ''
+      freezer_door: ''
+      freezer_warm: ''
+      room_temp: ''
+
+    media:
+      enabled: false
+      players: []
+      subtitle: ''
+
+    batteries:
+      enabled: true
+      # Sensoren, deren ID so endet, zählen als Gerätebatterie:
+      pattern: '(_battery|_battery_level|_batterie)$'
+      # ... außer diese (Regex auf die ID ohne "sensor."):
+      exclude: '^(battery_|inverter_)'
+
+    windows:
+      # Fenster werden automatisch gefunden: binary_sensors, deren ID das Wort enthält
+      match: 'window|fenster'
+
+    printer:
+      toner: []                                     # Toner-Sensoren in %
+
+    # Ziele der Kacheln/Navigation. Leer ('') = Kachel wird ausgeblendet.
+    # Link targets of tiles/navigation. Empty ('') = tile is hidden.
+    dashboards:
+      start: /perihel-start
+      energy: /perihel-energie
+      ev: /perihel-eauto
+      oil: /perihel-oel
+      garden: /perihel-garten
+      network: /perihel-netzwerk
+      heating: /perihel-heizung
+      lights: /perihel-lampen
+      kitchen: /perihel-kueche
+      media: /perihel-medien
+      presence: /perihel-anwesenheit
+      batteries: /perihel-batterien
+      vacuum: /perihel-sauger
+      weather: /perihel-wetter
+      sensors: /perihel-sensoren
+      settings: /perihel-config

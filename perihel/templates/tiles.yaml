@@ -1,0 +1,259 @@
+# ============================================================================
+#  PERIHEL – Link-Kacheln der Startseite  ·  by Let-IT-Worxx  ·  MIT
+#  Jede Kachel liest ihre Entitäten aus config.yaml und blendet sich aus,
+#  wenn das Modul deaktiviert ist oder kein Ziel-Dashboard eingetragen ist.
+# ============================================================================
+
+pl_tile_energy:
+  template: pl_link
+  icon: mdi:solar-power-variant
+  variables:
+    key: energy
+    link: energy
+    col: '#ffb547'
+    l1: |-
+      [[[ const E = variables.energy || {}, L = variables.lang;
+          const v = PH.num(states, E.pv_power); if (v === null) return PH.t('offline', L);
+          const kw = states[E.pv_power]?.attributes?.unit_of_measurement === 'kW' ? v : v / 1000;
+          return 'PV ' + PH.fmt(kw, 2, L) + ' kW'; ]]]
+    l2: |-
+      [[[ const E = variables.energy || {}, L = variables.lang;
+          const s = PH.num(states, E.battery_soc), h = PH.num(states, E.house_power);
+          const hk = h === null ? null : (states[E.house_power]?.attributes?.unit_of_measurement === 'kW' ? h : h / 1000);
+          return [s === null ? '' : PH.t('battery', L) + ' ' + Math.round(s) + ' %', hk === null ? '' : PH.t('house', L) + ' ' + PH.fmt(hk, 2, L) + ' kW'].filter(Boolean).join(' · '); ]]]
+
+pl_tile_ev:
+  template: pl_link
+  icon: mdi:car-electric
+  name: '[[[ return (variables.ev || {}).name || PH.t("ev", variables.lang) ]]]'
+  variables:
+    link: ev
+    col: '#2ee6e6'
+    show: '[[[ return !!(variables.ev || {}).enabled ]]]'
+    alert: |-
+      [[[ const V = variables.ev || {}; const on = (id) => !!id && states[id]?.state === 'on';
+          const v = Math.max(PH.num(states, V.soc) ?? 0, PH.num(states, V.soc_alt) ?? 0);
+          const tz = variables.timezone || undefined;
+          const h = Number(new Intl.DateTimeFormat('de-DE', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).find((x) => x.type === 'hour').value);
+          return (v > 0 && v < 20 && !on(V.plugged)) || (!!V.lock && states[V.lock]?.state === 'unlocked' && !on(V.ignition) && (!V.location || states[V.location]?.state === 'home') && h >= 21); ]]]
+    l1: |-
+      [[[ const V = variables.ev || {}, L = variables.lang;
+          const v = Math.max(PH.num(states, V.soc) ?? 0, PH.num(states, V.soc_alt) ?? 0);
+          const r = PH.num(states, V.range);
+          return (v ? Math.round(v) + ' %' : PH.t('battery', L) + ' –') + (r === null ? '' : ' · ' + Math.round(r) + ' km'); ]]]
+    l2: |-
+      [[[ const V = variables.ev || {}, L = variables.lang, T = (k) => PH.t(k, L);
+          const on = (id) => !!id && states[id]?.state === 'on';
+          const w = PH.num(states, V.charger_power) || 0;
+          const kw = PH.fmt(w > 100 ? w / 1000 : w, 1, L);
+          const t = PH.num(states, V.time_to_charge);
+          const tt = t !== null && t > 0 ? ' · ' + T('full_in') + ' ' + (t >= 60 ? Math.floor(t / 60) + ' h ' + String(Math.round(t % 60)).padStart(2, '0') : Math.round(t) + ' min') : '';
+          if (w > 100 || on(V.charging)) return T('ev_charging_with') + ' ' + kw + ' kW' + tt;
+          if (on(V.ignition)) return T('ev_driving');
+          const l = V.lock ? states[V.lock]?.state : null, p = V.location ? states[V.location]?.state : null;
+          return [on(V.plugged) ? T('ev_plugged') : '', l === 'locked' ? T('ev_locked') : l === 'unlocked' ? T('ev_unlocked') : '', p === 'home' ? T('at_home') : p === 'not_home' ? T('away') : ''].filter(Boolean).join(' · '); ]]]
+
+pl_tile_oil:
+  template: pl_link
+  icon: mdi:oil
+  variables:
+    key: oil
+    link: oil
+    col: '#ff9d2e'
+    show: '[[[ return !!(variables.oil || {}).enabled ]]]'
+    alert: '[[[ const o = variables.oil || {}; return !!o.low && states[o.low]?.state === "on"; ]]]'
+    l1: |-
+      [[[ const o = variables.oil || {}, L = variables.lang;
+          const p = PH.num(states, o.percent), l = PH.num(states, o.liters);
+          return p === null ? PH.t('offline', L) : Math.round(p) + ' %' + (l === null ? '' : ' · ' + PH.fmt(l, 0, L) + ' L'); ]]]
+    l2: |-
+      [[[ const o = variables.oil || {}, L = variables.lang;
+          const t = PH.num(states, o.days_left);
+          return t === null || t <= 0 ? '' : PH.t('lasts_approx', L) + ' ' + PH.fmt(t, 0, L) + ' ' + PH.t('days_n', L); ]]]
+
+pl_tile_garden:
+  template: pl_link
+  icon: mdi:flower
+  variables:
+    key: garden
+    link: garden
+    col: '#2fe0a0'
+    alert: '[[[ const c = variables.cistern || {}; return !!c.enabled && !!c.low && states[c.low]?.state === "on"; ]]]'
+    l1: |-
+      [[[ const c = variables.cistern || {}, L = variables.lang, T = (k) => PH.t(k, L);
+          if (!c.enabled) { const w = states[variables.weather]; return w ? T('w.' + w.state) : ''; }
+          const p = PH.num(states, c.percent);
+          return p === null ? T('cistern') + ' ' + T('offline') : T('cistern') + ' ' + Math.round(p) + ' %'; ]]]
+    l2: |-
+      [[[ const w = states[variables.weather], L = variables.lang; if (!w) return '';
+          const a = w.attributes || {};
+          return PH.t('outside', L) + ' ' + Math.round(Number(a.temperature)) + ' ' + (a.temperature_unit || '°C') + ' · ' + PH.t('wind', L) + ' ' + Math.round(Number(a.wind_speed) || 0) + ' ' + (a.wind_speed_unit || 'km/h'); ]]]
+
+pl_tile_network:
+  template: pl_link
+  icon: mdi:router-network
+  variables:
+    key: network
+    link: network
+    col: '#42cfff'
+    show: '[[[ return !!(variables.network || {}).enabled ]]]'
+    alert: '[[[ const n = variables.network || {}; return !!n.wan && states[n.wan]?.state === "off"; ]]]'
+    l1: '[[[ const n = variables.network || {}; return PH.t(states[n.wan]?.state === "off" ? "internet_offline" : "internet_online", variables.lang); ]]]'
+    l2: |-
+      [[[ const n = variables.network || {}, L = variables.lang;
+          return '↓ ' + PH.fmt(PH.num(states, n.download) || 0, 0, L) + ' kB/s · ↑ ' + PH.fmt(PH.num(states, n.upload) || 0, 0, L) + ' kB/s'; ]]]
+
+pl_tile_heating:
+  template: pl_link
+  icon: mdi:radiator
+  variables:
+    key: heating
+    link: heating
+    col: '#ff7a3d'
+    show: '[[[ return !!(variables.heating || {}).enabled ]]]'
+    l1: |-
+      [[[ const H = variables.heating || {}, L = variables.lang;
+          const v = (H.temperatures || []).map((id) => PH.num(states, id)).filter((x) => x !== null);
+          return v.length ? 'Ø ' + PH.fmt(v.reduce((a, b) => a + b, 0) / v.length, 1, L) + ' °C ' + PH.t('inside', L) : '–'; ]]]
+    l2: |-
+      [[[ const H = variables.heating || {}, L = variables.lang, T = (k) => PH.t(k, L);
+          const n = (H.valves || []).filter((id) => (PH.num(states, id) || 0) > 0).length;
+          const wm = new RegExp((variables.windows || {}).match || 'window|fenster', 'i');
+          const bp = new RegExp((variables.batteries || {}).pattern || '(_battery|_battery_level|_batterie)$');
+          const w = Object.keys(states).filter((id) => id.startsWith('binary_sensor.') && wm.test(id) && !bp.test(id) && states[id].state === 'on').length;
+          return (n ? n + ' ' + T(n === 1 ? 'valve_open' : 'valves_open') : T('all_valves_closed')) + (w ? ' · ' + w + ' ' + T(w === 1 ? 'window_open_n1' : 'windows_open') : ''); ]]]
+
+pl_tile_lights:
+  template: pl_link
+  icon: mdi:lightbulb-group
+  variables:
+    key: lights
+    link: lights
+    col: '#ffd36b'
+    show: '[[[ return !!(variables.lights || {}).enabled ]]]'
+    l1: |-
+      [[[ const Li = variables.lights || {}, T = (k) => PH.t(k, variables.lang);
+          const n = (Li.entities || []).filter((id) => states[id]?.state === 'on').length;
+          return n ? n + ' ' + T(n === 1 ? 'light_on' : 'lights_on') : T('all_lights_off'); ]]]
+    l2: '[[[ return (variables.lights || {}).subtitle || "" ]]]'
+
+pl_tile_kitchen:
+  template: pl_link
+  icon: mdi:chef-hat
+  variables:
+    key: kitchen
+    link: kitchen
+    col: '#ff5e7a'
+    show: '[[[ return !!(variables.kitchen || {}).enabled ]]]'
+    alert: '[[[ const k = variables.kitchen || {}; return [k.freezer_door, k.freezer_warm].some((id) => !!id && states[id]?.state === "on"); ]]]'
+    l1: |-
+      [[[ const k = variables.kitchen || {}, L = variables.lang, T = (x) => PH.t(x, L);
+          const run = (id) => ['run', 'running', 'pause', 'paused', 'delayedstart'].includes((states[id]?.state || '').toLowerCase().replace(/[_ ]/g, ''));
+          const names = k.appliance_names || [];
+          const r = (k.appliances || []).map((id, i) => run(id) ? (names[i] || states[id]?.attributes?.friendly_name || id) : null).filter(Boolean);
+          const pw = PH.num(states, k.power);
+          const w = r.length === 1 && pw !== null && pw > 5 ? ' · ' + (pw >= 1000 ? PH.fmt(pw / 1000, 1, L) + ' kW' : Math.round(pw) + ' W') : '';
+          return r.length ? r.join(' + ') + ' ' + T('running') + w : T('all_ready'); ]]]
+    l2: |-
+      [[[ const k = variables.kitchen || {}, L = variables.lang, T = (x) => PH.t(x, L);
+          const f = k.freezer_temp ? (states[k.freezer_temp]?.state || '–').replace(/c$/i, ' °C') : '';
+          const t = PH.num(states, k.room_temp);
+          return [f ? T('freezer') + ' ' + f : '', t === null ? '' : T('kitchen_temp') + ' ' + PH.fmt(t, 1, L) + ' °C'].filter(Boolean).join(' · '); ]]]
+
+pl_tile_media:
+  template: pl_link
+  icon: mdi:television-play
+  variables:
+    key: media
+    link: media
+    col: '#b89aff'
+    show: '[[[ return !!(variables.media || {}).enabled ]]]'
+    l1: |-
+      [[[ const M = (variables.media || {}).players || [], T = (k) => PH.t(k, variables.lang);
+          const a = M.filter((id) => ['playing', 'on'].includes(states[id]?.state));
+          return a.length ? a.length + ' ' + T('active') : T('quiet'); ]]]
+    l2: |-
+      [[[ const m = variables.media || {}; const p = (m.players || []).find((id) => states[id]?.state === 'playing');
+          return p ? '♪ ' + (states[p].attributes.media_title || states[p].attributes.friendly_name) : (m.subtitle || ''); ]]]
+
+pl_tile_presence:
+  template: pl_link
+  icon: mdi:account-group
+  variables:
+    key: presence
+    link: presence
+    col: '#3dffb5'
+    show: '[[[ return (variables.people || []).length > 0 ]]]'
+    l1: |-
+      [[[ const P = variables.people || [], T = (k) => PH.t(k, variables.lang);
+          return P.filter((p) => PH.home(states, p.trackers)).length + ' ' + T('of') + ' ' + P.length + ' ' + T('at_home'); ]]]
+    l2: |-
+      [[[ const h = (variables.people || []).filter((p) => PH.home(states, p.trackers)).map((p) => p.name);
+          return h.length ? h.join(', ') : PH.t('nobody_home', variables.lang); ]]]
+
+pl_tile_batteries:
+  template: pl_link
+  icon: mdi:battery-heart-variant
+  update_timer: 300000
+  variables:
+    key: batteries
+    link: batteries
+    col: '#2fe0a0'
+    show: '[[[ return (variables.batteries || {}).enabled !== false ]]]'
+    alert: |-
+      [[[ const b = variables.batteries || {}; const bp = new RegExp(b.pattern || '(_battery|_battery_level|_batterie)$'); const ex = b.exclude ? new RegExp(b.exclude) : null;
+          return Object.keys(states).some((id) => id.startsWith('sensor.') && bp.test(id) && !(ex && ex.test(id.slice(7))) && Number(states[id].state) < 20); ]]]
+    l1: |-
+      [[[ const b = variables.batteries || {}, T = (k) => PH.t(k, variables.lang); const bp = new RegExp(b.pattern || '(_battery|_battery_level|_batterie)$'); const ex = b.exclude ? new RegExp(b.exclude) : null;
+          const B = Object.keys(states).filter((id) => id.startsWith('sensor.') && bp.test(id) && !(ex && ex.test(id.slice(7)))).filter((id) => !isNaN(Number(states[id].state)));
+          const low = B.filter((id) => Number(states[id].state) < 20).length;
+          return low ? low + ' ' + T('almost_empty') : B.length + ' ' + T('all_n_ok'); ]]]
+    l2: |-
+      [[[ const b = variables.batteries || {}, T = (k) => PH.t(k, variables.lang); const bp = new RegExp(b.pattern || '(_battery|_battery_level|_batterie)$'); const ex = b.exclude ? new RegExp(b.exclude) : null;
+          const B = Object.keys(states).filter((id) => id.startsWith('sensor.') && bp.test(id) && !(ex && ex.test(id.slice(7)))).filter((id) => !isNaN(Number(states[id].state)));
+          if (!B.length) return '';
+          const m = B.reduce((a, c) => Number(states[a].state) <= Number(states[c].state) ? a : c);
+          return T('lowest') + ': ' + (states[m].attributes.friendly_name || m).replace(/ (Batterie|Battery)$/i, '') + ' ' + Math.round(Number(states[m].state)) + ' %'; ]]]
+
+pl_tile_vacuum:
+  template: pl_link
+  icon: mdi:robot-vacuum
+  name: '[[[ return (variables.vacuum || {}).name || PH.t("vacuum", variables.lang) ]]]'
+  variables:
+    link: vacuum
+    col: '#2ee6e6'
+    show: '[[[ return !!(variables.vacuum || {}).enabled ]]]'
+    l1: '[[[ const v = variables.vacuum || {}; return (v.status && states[v.status]?.state) || states[v.entity]?.state || "–"; ]]]'
+    l2: |-
+      [[[ const v = variables.vacuum || {}, L = variables.lang;
+          const b = PH.num(states, v.battery), a = PH.num(states, v.area);
+          return [b === null ? '' : PH.t('battery', L) + ' ' + Math.round(b) + ' %', a === null ? '' : PH.t('last', L) + ' ' + Math.round(a) + ' m²'].filter(Boolean).join(' · '); ]]]
+
+pl_tile_weather:
+  template: pl_link
+  icon: mdi:weather-partly-cloudy
+  variables:
+    key: weather
+    link: weather
+    col: '#42cfff'
+    show: '[[[ return !!variables.weather ]]]'
+    l1: |-
+      [[[ const w = states[variables.weather], L = variables.lang; if (!w) return PH.t('weather_na', L);
+          const a = w.attributes || {};
+          return PH.fmt(a.temperature, 1, L) + ' ' + (a.temperature_unit || '°C') + ' · ' + PH.t('w.' + w.state, L); ]]]
+    l2: |-
+      [[[ const w = states[variables.weather], L = variables.lang; if (!w) return '';
+          const a = w.attributes || {};
+          return PH.t('wind', L) + ' ' + Math.round(Number(a.wind_speed) || 0) + ' ' + (a.wind_speed_unit || 'km/h') + ' · ' + Math.round(Number(a.humidity) || 0) + ' % ' + PH.t('humidity', L); ]]]
+
+pl_tile_settings:
+  template: pl_link
+  icon: mdi:cog
+  variables:
+    key: settings
+    link: settings
+    col: '#ffb547'
+    l1: |-
+      [[[ const p = (variables.prices || {}).power, L = variables.lang; const v = PH.num(states, p);
+          return v === null ? PH.t('prices_etc', L) : PH.t('power_price', L) + ' ' + PH.fmt(v, 3, L) + ' €/kWh'; ]]]
+    l2: Perihel · Let-IT-Worxx

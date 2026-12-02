@@ -1,0 +1,87 @@
+# ============================================================================
+#  PERIHEL – Startseite  ·  by Let-IT-Worxx  ·  MIT
+#  Alle Entitäten stehen in  /config/perihel/templates/config.yaml
+# ============================================================================
+button_card_templates: !include_dir_merge_named ../templates
+
+views:
+  - title: Start
+    path: start
+    icon: mdi:home-variant
+    type: sections
+    max_columns: 3
+    theme: Perihel
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:button-card
+            template: pl_header
+            grid_options: { columns: full }
+          - type: custom:button-card
+            template: pl_alerts
+            grid_options: { columns: full }
+          - type: custom:button-card
+            template: pl_problem
+            grid_options: { columns: full }
+          - type: custom:layout-card
+            grid_options: { columns: full }
+            layout_type: custom:grid-layout
+            layout:
+              grid-template-columns: minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)
+              grid-template-areas: '"l flow r" "bh bh bh" "b b b"'
+              grid-gap: 14px
+              align-items: start
+              margin: '0'
+              padding: '0'
+              mediaquery:
+                '(max-width: 1100px)':
+                  grid-template-columns: repeat(2,minmax(0,1fr))
+                  grid-template-areas: '"flow flow" "l r" "bh bh" "b b"'
+                '(max-width: 700px)':
+                  grid-template-columns: minmax(0,1fr)
+                  grid-template-areas: '"flow" "l" "r" "bh" "b"'
+            cards:
+              - type: custom:layout-card
+                view_layout: { grid-area: l }
+                layout_type: custom:grid-layout
+                layout: { grid-template-columns: 'minmax(0,1fr)', grid-gap: 12px, margin: '0', padding: '0' }
+                cards:
+                  - { type: custom:button-card, template: pl_head, icon: mdi:lightning-bolt, variables: { key: energy_supply } }
+                  - { type: custom:button-card, template: pl_tile_energy }
+                  - { type: custom:button-card, template: pl_tile_ev }
+                  - { type: custom:button-card, template: pl_tile_oil }
+                  - { type: custom:button-card, template: pl_tile_garden }
+                  - { type: custom:button-card, template: pl_tile_network }
+              - type: custom:button-card
+                template: pl_flow
+                view_layout: { grid-area: flow }
+              - type: custom:layout-card
+                view_layout: { grid-area: r }
+                layout_type: custom:grid-layout
+                layout: { grid-template-columns: 'minmax(0,1fr)', grid-gap: 12px, margin: '0', padding: '0' }
+                cards:
+                  - { type: custom:button-card, template: pl_head, icon: mdi:sofa, variables: { key: living } }
+                  - { type: custom:button-card, template: pl_tile_heating }
+                  - { type: custom:button-card, template: pl_tile_lights }
+                  - { type: custom:button-card, template: pl_tile_kitchen }
+                  - { type: custom:button-card, template: pl_tile_media }
+              - type: custom:button-card
+                template: pl_head
+                icon: mdi:home-heart
+                variables: { key: house_family }
+                view_layout: { grid-area: bh }
+              - type: custom:layout-card
+                view_layout: { grid-area: b }
+                layout_type: custom:grid-layout
+                layout:
+                  grid-template-columns: repeat(auto-fit,minmax(220px,1fr))
+                  grid-gap: 12px
+                  margin: '0'
+                  padding: '0'
+                cards:
+                  - { type: custom:button-card, template: pl_tile_presence }
+                  - { type: custom:button-card, template: pl_tile_batteries }
+                  - { type: custom:button-card, template: pl_tile_vacuum }
+                  - { type: custom:button-card, template: pl_tile_weather }
+                  - { type: custom:button-card, template: pl_tile_settings }
