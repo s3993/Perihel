@@ -1,0 +1,131 @@
+# ============================================================================
+#  PERIHEL – E-Auto  ·  by Let-IT-Worxx  ·  MIT
+#  Erzeugt mit tools/gen_dashboards.py. Inhalte kommen aus
+#  /config/perihel/templates/config.yaml (pages, Module, energy …).
+# ============================================================================
+button_card_templates: !include_dir_merge_named ../templates
+
+views:
+- title: E-Auto
+  path: eauto
+  icon: mdi:car-electric
+  type: sections
+  max_columns: 4
+  theme: Perihel
+  sections:
+  - type: grid
+    column_span: 4
+    cards:
+    - type: custom:button-card
+      template: pl_navbar
+      grid_options:
+        columns: full
+      variables:
+        cur: ev
+        compact: true
+        items:
+        - key: start
+          icon: mdi:home-variant
+          link: start
+        - key: energy
+          icon: mdi:solar-power-variant
+          link: energy
+        - key: ev
+          icon: mdi:car-electric
+          link: ev
+        - key: oil
+          icon: mdi:oil
+          link: oil
+        - key: garden
+          icon: mdi:flower
+          link: garden
+        - key: network
+          icon: mdi:router-network
+          link: network
+        - key: heating
+          icon: mdi:radiator
+          link: heating
+        - key: sensors
+          icon: mdi:thermometer-lines
+          link: sensors
+        - key: lights
+          icon: mdi:lightbulb-group
+          link: lights
+        - key: kitchen
+          icon: mdi:silverware-fork-knife
+          link: kitchen
+        - key: media
+          icon: mdi:play-circle
+          link: media
+        - key: presence
+          icon: mdi:home-account
+          link: presence
+        - key: batteries
+          icon: mdi:battery-heart-variant
+          link: batteries
+        - key: vacuum
+          icon: mdi:robot-vacuum
+          link: vacuum
+        - key: weather
+          icon: mdi:weather-partly-cloudy
+          link: weather
+        - key: settings
+          icon: mdi:cog
+          link: settings
+    - type: custom:button-card
+      template: pl_problem
+      grid_options:
+        columns: full
+    - type: custom:button-card
+      template: pl_hero
+      grid_options:
+        columns: full
+      variables:
+        page: ev
+  - type: grid
+    column_span: 4
+    cards:
+    - type: custom:button-card
+      template: pl_page
+      grid_options:
+        columns: full
+      variables:
+        page: ev
+  - type: grid
+    column_span: 2
+    cards:
+    - type: custom:button-card
+      template: pl_chart
+      grid_options:
+        columns: full
+      variables:
+        title_key: soc_48h
+        series: '[[[ const E = variables.ev || {}; return [{ id: E.soc_alt || E.soc, key: ''soc'', color: ''#2ee6e6'', mode: ''raw'' }].filter((s) => s.id); ]]]'
+        hours: 48
+        unit: '%'
+        min: 0
+        max: 100
+        decimals: 0
+        height: 220
+  - type: grid
+    column_span: 2
+    cards:
+    - type: custom:button-card
+      template: pl_chart
+      grid_options:
+        columns: full
+      variables:
+        title_key: charge_power
+        series: '[[[ const E = variables.ev || {}; return E.charger_power ? [{ id: E.charger_power, key: ''wallbox'', color: ''#3dffb5'' }] : []; ]]]'
+        height: 220
+  - type: grid
+    column_span: 4
+    cards:
+    - type: custom:button-card
+      template: pl_bars
+      grid_options:
+        columns: full
+      variables:
+        title_key: last_30d
+        series: '[[[ const E = variables.ev || {}; return E.energy_today ? [{ id: E.energy_today, key: ''charged_today'', color: ''#2ee6e6'' }] : []; ]]]'
+        days: 30

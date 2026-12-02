@@ -16,6 +16,7 @@ pl_navbar:
   variables:
     items: []
     cur: ''
+    compact: false    # true = nur das aktive Ziel mit Text, die anderen als Symbol
   custom_fields:
     ui: |-
       [[[
@@ -25,7 +26,7 @@ pl_navbar:
         const home = D.start || '';
         return `<div class="nb">
           <img class="em" src="/local/perihel/perihel-emblem.svg?v=1" alt="Perihel" ${home ? `onclick="${go(home)}"` : ''}>
-          <div class="pills">${items.map((it) => `<span class="pl ${it.key === variables.cur ? 'on' : ''}" onclick="${go(it.to)}" title="${PH.t(it.key, L)}"><ha-icon icon="${it.icon}"></ha-icon><b>${PH.t(it.key, L)}</b></span>`).join('')}</div>
+          <div class="pills ${variables.compact ? 'cp' : ''}">${items.map((it) => `<span class="pl ${it.key === variables.cur ? 'on' : ''}" onclick="${go(it.to)}" title="${PH.t(it.key, L)}"><ha-icon icon="${it.icon}"></ha-icon><b>${PH.t(it.key, L)}</b></span>`).join('')}</div>
         </div>`;
       ]]]
   styles:
@@ -36,10 +37,12 @@ pl_navbar:
       - padding: 0
     grid:
       - grid-template-areas: '"ui"'
-      - grid-template-columns: 1fr
+      - grid-template-columns: minmax(0, 1fr)
     custom_fields:
       ui:
         - width: 100%
+        - min-width: 0
+        - overflow: hidden
   extra_styles: |
     .nb { display: flex; align-items: center; gap: 12px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     .em { height: 48px; width: auto; cursor: pointer; flex: none; }
@@ -53,6 +56,8 @@ pl_navbar:
     .pl.on { background: linear-gradient(165deg, rgba(255,150,50,.62), rgba(150,60,10,.55)); box-shadow: 0 0 22px rgba(255,138,31,.75), inset 0 0 12px rgba(255,200,140,.25); }
     .pl.on ha-icon { color: #fff4e0; }
     .pl b { font-weight: 600; white-space: nowrap; }
+    .cp .pl { flex: 0 1 auto; } .cp .pl:not(.on) b { display: none; } .cp .pl:not(.on) { padding: 9px 12px; } .cp .pl.on { flex: 1 1 auto; }
+    @media (max-width: 900px) { .cp { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px; min-width: 0; } .cp .pl { flex: none; scroll-snap-align: start; } .cp .pl.on b { display: inline; } .nb { min-width: 0; } }
     @media (max-width: 900px) { .pl b { display: none; } .pl { padding: 9px 12px; } .em { height: 38px; } }
 
 # ---------------------------------------------------------------------------
@@ -174,106 +179,22 @@ pl_chart:
     series: []
     title: ''
     title_key: ''
-    hours: 24
-    today: true
-    group: 10
+    hours: 0          # 0 = heute ab Mitternacht, sonst die letzten n Stunden
+    today: null
+    group: null       # Minuten je Messpunkt (automatisch)
     height: 260
-    unit: kW
+    unit: kW          # kW rechnet W um; sonst Einheit nur zur Anzeige
     min: null
     max: null
+    zero: true        # Nulllinie einbeziehen (false für Temperaturen)
+    fill: true
     decimals: 1
   styles:
     card:
       - padding: 12px 14px 8px
   custom_fields:
-    ui: |-
-      [[[
-        const L = variables.lang, T = (k) => PH.t(k, L), loc = PH.loc(L);
-        const S = (variables.series || []).filter((s) => s && s.id);
-        const title = variables.title_key ? T(variables.title_key) : (variables.title || '');
-        const head = `<div class="hd"><b>${title}</b><span class="lv"><i></i>${T('live')}</span></div>`;
-        if (!S.length) return head + `<div class="none">${T('no_data')}</div>`;
-        const now = new Date();
-        const start = variables.today ? new Date(now.getFullYear(), now.getMonth(), now.getDate()) : new Date(now - (variables.hours || 24) * 36e5);
-        const span = variables.today ? 24 * 36e5 : (variables.hours || 24) * 36e5;
-        const ids = [...new Set(S.map((s) => s.id))];
-        const C = (window._phChart = window._phChart || {});
-        const key = ids.join(',') + '|' + start.getTime();
-        const ent = C[key];
-        const self = this;
-        if ((!ent || Date.now() - ent.t > 110000) && !(ent && ent.loading)) {
-          C[key] = Object.assign(ent || {}, { loading: true });
-          try {
-            hass.callWS({ type: 'history/history_during_period', start_time: start.toISOString(), end_time: now.toISOString(),
-              entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false })
-              .then((r) => { C[key] = { t: Date.now(), data: r || {}, loading: false }; try { self.requestUpdate && self.requestUpdate(); } catch (e) {} })
-              .catch((e) => { C[key] = { t: Date.now(), data: {}, err: String(e && e.message || e), loading: false }; });
-          } catch (e) { C[key] = { t: Date.now(), data: {}, err: String(e), loading: false }; }
-        }
-        const data = C[key] && C[key].data;
-        if (!data) return head + `<div class="none">${T('loading')}</div>`;
-        // Zeitachse in Buckets
-        const g = Math.max(1, Number(variables.group) || 10) * 60000;
-        const nB = Math.ceil(span / g), nowB = Math.min(nB - 1, Math.floor((now - start) / g));
-        const tf = (s, x) => {
-          const u = states[s.id]?.attributes?.unit_of_measurement;
-          const k = (s.mode || 'kw') !== 'raw' && u !== 'kW' && u !== 'kWh' && variables.unit === 'kW' ? x / 1000 : x;
-          const m = s.mode || 'kw';
-          return m === 'pos' ? Math.max(0, k) : m === 'neg' ? Math.max(0, -k) : k;
-        };
-        const lines = S.map((s) => {
-          const raw = (data[s.id] || []).map((p) => [((p.lu || p.lc || 0) * 1000), parseFloat(p.s)]).filter((p) => !isNaN(p[1]));
-          const sum = new Array(nB).fill(0), cnt = new Array(nB).fill(0);
-          raw.forEach(([t, v]) => { const b = Math.floor((t - start) / g); if (b >= 0 && b < nB) { sum[b] += tf(s, v); cnt[b]++; } });
-          let last = raw.length ? tf(s, raw.filter((p) => p[0] < start.getTime()).slice(-1)[0]?.[1] ?? raw[0][1]) : null;
-          const vals = [];
-          for (let b = 0; b <= nowB; b++) { if (cnt[b]) last = sum[b] / cnt[b]; vals.push(last); }
-          const cur = PH.num(states, s.id);
-          return { ...s, vals: vals.map((v) => v === null ? null : (s.invert ? -v : v)), cur: cur === null ? null : tf(s, cur) };
-        });
-        const all = lines.flatMap((l) => l.vals).filter((v) => v !== null);
-        if (!all.length) return head + `<div class="none">${T('no_data')}</div>`;
-        let lo = variables.min ?? Math.min(0, ...all), hi = variables.max ?? Math.max(0, ...all);
-        if (hi - lo < 1e-6) hi = lo + 1;
-        const pad = (hi - lo) * .08; if (variables.max == null) hi += pad; if (variables.min == null && lo < 0) lo -= pad;
-        if (variables.min != null || variables.max != null) lines.forEach((l) => { l.vals = l.vals.map((v) => v === null ? null : Math.max(lo, Math.min(hi, v))); });
-        const W = 1000, H = Math.max(120, Number(variables.height) || 260), ml = 46, mr = 10, mt = 8, mb = 22;
-        const X = (b) => ml + (b + .5) / nB * (W - ml - mr), Y = (v) => mt + (1 - (v - lo) / (hi - lo)) * (H - mt - mb);
-        const y0 = Y(Math.max(lo, Math.min(hi, 0)));
-        const dec = Number(variables.decimals ?? 1);
-        let grid = '';
-        for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4, y = Y(v); const vv = Math.abs(v) < 1e-9 ? 0 : v; grid += `<line x1="${ml}" x2="${W - mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="gl"/><text x="${ml - 6}" y="${(y + 4).toFixed(1)}" class="yl" text-anchor="end">${PH.fmt(vv, Math.abs(hi - lo) < 5 ? dec : 0, L).replace(/^-(0[,.]?0*)$/, '$1')}</text>`; }
-        const hstep = span <= 26 * 36e5 ? 3 : span <= 50 * 36e5 ? 6 : 24;
-        for (let h = 0; h * 36e5 <= span; h += hstep) { const x = ml + h * 36e5 / span * (W - ml - mr); const d = new Date(start.getTime() + h * 36e5); grid += `<text x="${x.toFixed(1)}" y="${H - 5}" class="xl" text-anchor="middle">${span > 50 * 36e5 ? d.toLocaleDateString(loc, { weekday: 'short' }) : String(d.getHours()).padStart(2, '0') + ':00'}</text>`; }
-        const paths = lines.map((l, i) => {
-          const pts = l.vals.map((v, b) => v === null ? null : [X(b), Y(v)]).filter(Boolean);
-          if (pts.length < 2) return '';
-          const d = pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-          const area = d + ` L${pts[pts.length - 1][0].toFixed(1)} ${y0.toFixed(1)} L${pts[0][0].toFixed(1)} ${y0.toFixed(1)} Z`;
-          const c = l.color || '#ffb547';
-          return `<defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${l.invert ? .05 : .45}"/><stop offset="1" stop-color="${c}" stop-opacity="${l.invert ? .45 : .04}"/></linearGradient></defs>
-            <path d="${area}" fill="url(#g${i})"/><path d="${d}" class="ln" style="stroke:${c};--c:${c}"/>`;
-        }).join('');
-        const nx = X(nowB);
-        const legend = lines.map((l) => `<span class="lg"><i style="background:${l.color};box-shadow:0 0 6px ${l.color}"></i>${l.key ? T(l.key) : (l.name || l.id)}${l.cur !== null ? ' <b>' + PH.fmt(Math.abs(l.cur), dec, L) + ' ' + (variables.unit || '') + '</b>' : ''}</span>`).join('');
-        return head + `<svg class="ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${grid}${paths}
-          <line x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${mt}" y2="${H - mb}" class="nw"/></svg><div class="lgs">${legend}</div>`;
-      ]]]
-  extra_styles: |
-    .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    .hd b { font-size: 15px; font-weight: 600; color: #f2f6fb; }
-    .lv { display: inline-flex; align-items: center; gap: 5px; padding: 0 7px; height: 16px; border-radius: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: .08em;
-          color: #ff9d4a; border: 1px solid rgba(255,138,31,.7); background: rgba(255,138,31,.12); }
-    .lv i { width: 6px; height: 6px; border-radius: 50%; background: #ff8a1f; box-shadow: 0 0 6px #ff8a1f; animation: chBlink 1.6s ease-in-out infinite; }
-    .ch { display: block; width: 100%; overflow: visible; }
-    .gl { stroke: rgba(150,175,210,.13); stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-    .yl, .xl { fill: #8fa3bf; font-size: 12px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    .ln { fill: none; stroke-width: 2.4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px var(--c)); stroke-linejoin: round; }
-    .nw { stroke: #ff8a1f; stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; opacity: .8; }
-    .lgs { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; font-size: 12.5px; color: #c9d6e8; }
-    .lg { display: inline-flex; align-items: center; gap: 6px; } .lg i { width: 10px; height: 10px; border-radius: 50%; } .lg b { color: #fff; font-weight: 700; }
-    .none { color: #8fa3bf; padding: 18px 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    @keyframes chBlink { 50% { opacity: .3; } }
+    ui: '[[[ return PH.chart(hass, variables, this) ]]]'
+  extra_styles: '[[[ return (variables.series || []).some((s) => s && s.id) ? "" : ":host { display: none !important; }" ]]]'
 
 # ---------------------------------------------------------------------------
 # Tag im Überblick: Autarkie-/Eigenverbrauchsringe, Sonnenbogen, Tagesbalken

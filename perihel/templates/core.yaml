@@ -34,10 +34,11 @@ pl_html:
       - padding: 14px 16px
     grid:
       - grid-template-areas: '"ui"'
-      - grid-template-columns: 1fr
+      - grid-template-columns: minmax(0, 1fr)
     custom_fields:
       ui:
         - width: 100%
+        - min-width: 0
         - text-align: left
 
 # ---------------------------------------------------------------------------

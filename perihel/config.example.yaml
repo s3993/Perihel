@@ -99,6 +99,7 @@ perihel_config:
       enabled: false
       percent: sensor.oil_tank_percent
       liters: sensor.oil_tank_liters
+      capacity: 0                                   # Tankgröße in L (0 = aus Prozent und Litern berechnet)
       days_left: ''
       low: ''                                       # binary_sensor "knapp"
       unusual: ''                                   # binary_sensor "ungewöhnlicher Verbrauch"
@@ -180,10 +181,128 @@ perihel_config:
       vacuum: /perihel-sauger
       weather: /perihel-wetter
       sensors: /perihel-sensoren
-      settings: /perihel-config
-      energy_pv: ''                                 # Unterseiten des Energie-Dashboards
-      energy_storage: ''
-      energy_grid: ''
-      energy_consumers: ''
-      energy_stats: ''
-      energy_costs: ''
+      settings: /perihel-einstellungen
+      energy_pv: /perihel-energie/pv                # Unterseiten des Energie-Dashboards
+      energy_storage: /perihel-energie/speicher
+      energy_grid: /perihel-energie/netz
+      energy_consumers: /perihel-energie/verbraucher
+      energy_stats: /perihel-energie/statistik
+      energy_costs: /perihel-energie/kosten
+
+    # --- Seiten · Pages ---------------------------------------------------------
+    # Jede Seite besteht aus Abschnitten. Ein Abschnitt hat eine Überschrift und Kacheln.
+    # Each page is a list of sections. A section has a heading and tiles.
+    #
+    #   - title: Wohnzimmer            # Überschrift (Text)  · heading
+    #     icon: mdi:sofa               # Symbol der Überschrift
+    #     color: '#ff9d2e'             # Standardfarbe der Kacheln (optional)
+    #     compact: true                # kleinere Kacheln (optional)
+    #     auto: people                 # automatische Liste: people | batteries | lights | media | strings | phases | prices
+    #     items:                       # Kacheln · tiles
+    #       - light.wohnzimmer         # kurz: nur die Entität
+    #       - entity: sensor.bad_temperatur
+    #         name: Bad                # Anzeigename (sonst friendly_name)
+    #         icon: mdi:shower         # Symbol (sonst automatisch)
+    #         color: '#42cfff'         # Leuchtfarbe
+    #
+    # Die Art der Kachel wird automatisch erkannt (Licht/Schalter = an/aus, climate = Raum,
+    # media_player = Player, button/script/scene = Aktion, Zahl = Wert …). Mit type: festlegen:
+    # The tile kind is detected automatically. Override with type:
+    #   type: room       entity: climate.x, temp: sensor, humidity: sensor, valves: [sensor %], windows: [binary_sensor]
+    #   type: plug       entity: sensor Leistung (W), today: sensor kWh heute, switch: switch.steckdose
+    #   type: appliance  entity: Betriebszustand, progress: sensor %, end: sensor Endzeit
+    #   type: action     service: vacuum.start, data: { entity_id: vacuum.x }, confirm: 'Wirklich?'
+    #   type: person     name: Anna, trackers: [device_tracker.a, device_tracker.b]
+    #   type: online     device_tracker/binary_sensor als online/offline (Server, Geräte)
+    #   type: level      Prozent mit Balken (Füllstand, Verschleiß)   · type: battery  Batterie
+    #   Werte: decimals: 1, factor: 0.001, unit: 'kg', warn_below: 10, warn_above: 30, sub: sensor.zweite_zeile
+    #          price: power | feed_in | oil | water  rechnet den Wert mit deinem Preis in € um (z. B. kWh heute → Kosten)
+    #
+    # Seiten-Schlüssel · page keys: heating, sensors, lights, kitchen, media, presence, batteries,
+    # network, vacuum, ev, oil, garden, weather, settings, energy_pv, energy_storage, energy_grid,
+    # energy_consumers. Fehlt eine Seite, zeigt sie nur den Kopfbereich.
+    pages:
+      heating:
+        - title: Wohnbereich
+          icon: mdi:sofa
+          items:
+            - entity: climate.wohnzimmer
+              name: Wohnzimmer
+              temp: sensor.wohnzimmer_temperatur
+              humidity: sensor.wohnzimmer_luftfeuchtigkeit
+              valves: [sensor.wohnzimmer_ventil]
+              windows: [binary_sensor.wohnzimmer_fenster]
+            - entity: climate.schlafzimmer
+              name: Schlafzimmer
+        - title: Weitere Räume
+          icon: mdi:thermometer
+          items:
+            - { entity: sensor.keller_temperatur, name: Keller, humidity: sensor.keller_luftfeuchtigkeit }
+
+      sensors:
+        - title: Technik
+          icon: mdi:chip
+          items:
+            - { entity: sensor.wechselrichter_temperatur, name: Wechselrichter, warn_above: 60 }
+
+      lights:
+        - title: Wohnzimmer
+          icon: mdi:sofa
+          items: [light.wohnzimmer_decke, light.wohnzimmer_stehlampe]
+        - title: Szenen
+          icon: mdi:palette
+          items:
+            - { entity: scene.gemuetlich, name: Gemütlich }
+
+      kitchen:
+        - title: Großgeräte
+          icon: mdi:stove
+          items:
+            - { entity: sensor.geschirrspueler_betriebszustand, type: appliance, name: Geschirrspüler, icon: mdi:dishwasher,
+                progress: sensor.geschirrspueler_fortschritt, end: sensor.geschirrspueler_endzeit }
+        - title: Kleingeräte
+          icon: mdi:coffee-maker
+          items:
+            - { entity: sensor.kaffeemaschine_leistung, type: plug, name: Kaffeemaschine, today: sensor.kaffeemaschine_heute, switch: switch.kaffeemaschine }
+
+      media:
+        - { title: Player, icon: mdi:speaker, auto: media }
+
+      presence:
+        - { title: Familie, icon: mdi:account-group, auto: people }
+        - title: Geräte
+          icon: mdi:devices
+          items: [device_tracker.tablet]
+
+      batteries:
+        - { title: Alle Batterien, icon: mdi:battery-heart-variant, auto: batteries, compact: true }
+
+      network:
+        - title: Server & Dienste
+          icon: mdi:server-network
+          compact: true
+          items:
+            - { entity: device_tracker.nas, name: NAS, type: online }
+
+      vacuum:
+        - title: Verschleißteile
+          icon: mdi:wrench
+          items:
+            - { entity: sensor.robot_filter_left, name: Filter, type: level }
+
+      ev: []
+      oil: []
+      garden: []
+
+      settings:
+        - { title: Preise & Tarife, icon: mdi:currency-eur, auto: prices }
+
+      energy_pv:
+        - { title: Strings, icon: mdi:solar-panel, auto: strings }
+      energy_grid:
+        - { title: Phasen, icon: mdi:sine-wave, auto: phases }
+      energy_consumers:
+        - title: Steckdosen
+          icon: mdi:power-socket-de
+          items:
+            - { entity: sensor.waschmaschine_leistung, type: plug, name: Waschmaschine, today: sensor.waschmaschine_heute }

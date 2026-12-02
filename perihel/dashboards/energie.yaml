@@ -422,3 +422,666 @@ views:
                 cards:
                   - { type: custom:button-card, template: pl_tile, icon: mdi:transmission-tower-import, variables: { key: import_today_s, unit: kwh, col: '#b46bff', id: '[[[ return variables.energy.grid_import_today ]]]' } }
                   - { type: custom:button-card, template: pl_tile, icon: mdi:transmission-tower-export, variables: { key: export_today_s, unit: kwh, col: '#b89aff', id: '[[[ return variables.energy.grid_export_today ]]]' } }
+
+  # === Unterseiten (erzeugt mit tools/gen_dashboards.py) ===
+  - title: Photovoltaik
+    path: pv
+    icon: mdi:solar-power-variant
+    type: sections
+    max_columns: 4
+    theme: Perihel
+    sections:
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_navbar
+        grid_options:
+          columns: full
+        variables:
+          cur: pv
+          compact: false
+          items:
+          - key: start
+            icon: mdi:home-variant
+            link: start
+          - key: overview
+            icon: mdi:home-lightning-bolt
+            link: energy
+          - key: pv
+            icon: mdi:solar-power-variant
+            link: energy_pv
+          - key: storage
+            icon: mdi:home-battery
+            link: energy_storage
+          - key: grid
+            icon: mdi:transmission-tower
+            link: energy_grid
+          - key: consumers
+            icon: mdi:power-plug
+            link: energy_consumers
+          - key: ev
+            icon: mdi:car-electric
+            link: ev
+          - key: statistics
+            icon: mdi:chart-bar
+            link: energy_stats
+          - key: costs
+            icon: mdi:cash-multiple
+            link: energy_costs
+          - key: settings
+            icon: mdi:cog
+            link: settings
+      - type: custom:button-card
+        template: pl_problem
+        grid_options:
+          columns: full
+      - type: custom:button-card
+        template: pl_hero
+        grid_options:
+          columns: full
+        variables:
+          page: energy_pv
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_pv
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_chart
+        grid_options:
+          columns: full
+        variables:
+          title_key: pv_generation
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.pv_power, key: 'pv_generation', color: '#ffb547' }, E.forecast_power_now ? { id: E.forecast_power_now, key: 'forecast', color: '#ffd36b' } : null].filter((s) => s && s.id);
+            ]]]
+          height: 260
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_chart
+        grid_options:
+          columns: full
+        variables:
+          title_key: strings_today
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            const C = ['#ffb547','#ff9d2e','#ff7a3d','#ffd36b','#ff5e3a','#ffc070']; return (E.strings || []).map((id, i) => ({ id, name: 'String ' + (i + 1), color: C[i % 6] }));
+            ]]]
+          unit: W
+          decimals: 0
+          height: 260
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: full
+        variables:
+          title_key: last_30d
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.pv_today, key: 'pv_yield', color: '#ffb547' }].filter((s) => s.id);
+            ]]]
+          days: 30
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: full
+        variables:
+          title_key: last_12m
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.pv_today, key: 'pv_yield', color: '#ff9d2e' }].filter((s) => s.id);
+            ]]]
+          months: 12
+  - title: Speicher
+    path: speicher
+    icon: mdi:home-battery
+    type: sections
+    max_columns: 4
+    theme: Perihel
+    sections:
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_navbar
+        grid_options:
+          columns: full
+        variables:
+          cur: storage
+          compact: false
+          items:
+          - key: start
+            icon: mdi:home-variant
+            link: start
+          - key: overview
+            icon: mdi:home-lightning-bolt
+            link: energy
+          - key: pv
+            icon: mdi:solar-power-variant
+            link: energy_pv
+          - key: storage
+            icon: mdi:home-battery
+            link: energy_storage
+          - key: grid
+            icon: mdi:transmission-tower
+            link: energy_grid
+          - key: consumers
+            icon: mdi:power-plug
+            link: energy_consumers
+          - key: ev
+            icon: mdi:car-electric
+            link: ev
+          - key: statistics
+            icon: mdi:chart-bar
+            link: energy_stats
+          - key: costs
+            icon: mdi:cash-multiple
+            link: energy_costs
+          - key: settings
+            icon: mdi:cog
+            link: settings
+      - type: custom:button-card
+        template: pl_problem
+        grid_options:
+          columns: full
+      - type: custom:button-card
+        template: pl_hero
+        grid_options:
+          columns: full
+        variables:
+          page: energy_storage
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_storage
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_chart
+        grid_options:
+          columns: full
+        variables:
+          title_key: soc_48h
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.battery_soc, key: 'soc', color: '#3dffb5', mode: 'raw' }].filter((s) => s.id);
+            ]]]
+          hours: 48
+          unit: '%'
+          min: 0
+          max: 100
+          decimals: 0
+          height: 240
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_chart
+        grid_options:
+          columns: full
+        variables:
+          title_key: power
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return E.battery_power ? [{ id: E.battery_power, key: 'bat_chg_short', color: '#3dffb5', mode: 'neg' }, { id: E.battery_power, key: 'bat_dis_short', color: '#ffaa14', mode: 'pos', invert: true }]
+              : [{ id: E.battery_charge_power, key: 'bat_chg_short', color: '#3dffb5' }, { id: E.battery_discharge_power, key: 'bat_dis_short', color: '#ffaa14', invert: true }].filter((s) => s.id);
+            ]]]
+          height: 240
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: full
+        variables:
+          title_key: last_30d
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.battery_charged_today, key: 'bat_charged', color: '#3dffb5' }, { id: E.battery_discharged_today, key: 'bat_discharged', color: '#ffaa14' }].filter((s) => s.id);
+            ]]]
+          days: 30
+  - title: Netz
+    path: netz
+    icon: mdi:transmission-tower
+    type: sections
+    max_columns: 4
+    theme: Perihel
+    sections:
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_navbar
+        grid_options:
+          columns: full
+        variables:
+          cur: grid
+          compact: false
+          items:
+          - key: start
+            icon: mdi:home-variant
+            link: start
+          - key: overview
+            icon: mdi:home-lightning-bolt
+            link: energy
+          - key: pv
+            icon: mdi:solar-power-variant
+            link: energy_pv
+          - key: storage
+            icon: mdi:home-battery
+            link: energy_storage
+          - key: grid
+            icon: mdi:transmission-tower
+            link: energy_grid
+          - key: consumers
+            icon: mdi:power-plug
+            link: energy_consumers
+          - key: ev
+            icon: mdi:car-electric
+            link: ev
+          - key: statistics
+            icon: mdi:chart-bar
+            link: energy_stats
+          - key: costs
+            icon: mdi:cash-multiple
+            link: energy_costs
+          - key: settings
+            icon: mdi:cog
+            link: settings
+      - type: custom:button-card
+        template: pl_problem
+        grid_options:
+          columns: full
+      - type: custom:button-card
+        template: pl_hero
+        grid_options:
+          columns: full
+        variables:
+          page: energy_grid
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_grid
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_chart
+        grid_options:
+          columns: full
+        variables:
+          title_key: power
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [E.import_power ? { id: E.import_power, key: 'grid_import', color: '#b46bff' } : { id: E.grid_power, key: 'grid_import', color: '#b46bff', mode: 'pos' },
+              E.export_power ? { id: E.export_power, key: 'grid_export', color: '#b89aff', invert: true } : { id: E.grid_power, key: 'grid_export', color: '#b89aff', mode: 'neg', invert: true }].filter((s) => s.id);
+            ]]]
+          height: 240
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_chart
+        grid_options:
+          columns: full
+        variables:
+          title_key: phases
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return (E.phases || []).map((id, i) => ({ id, name: 'L' + (i + 1), color: ['#d9c8ff','#b46bff','#42cfff'][i % 3], mode: 'raw' }));
+            ]]]
+          unit: W
+          decimals: 0
+          height: 240
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: full
+        variables:
+          title_key: last_30d
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.grid_import_today, key: 'grid_import', color: '#b46bff' }, { id: E.grid_export_today, key: 'grid_export', color: '#b89aff' }].filter((s) => s.id);
+            ]]]
+          days: 30
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: full
+        variables:
+          title_key: last_12m
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.grid_import_today, key: 'grid_import', color: '#b46bff' }, { id: E.grid_export_today, key: 'grid_export', color: '#b89aff' }].filter((s) => s.id);
+            ]]]
+          months: 12
+  - title: Verbraucher
+    path: verbraucher
+    icon: mdi:power-plug
+    type: sections
+    max_columns: 4
+    theme: Perihel
+    sections:
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_navbar
+        grid_options:
+          columns: full
+        variables:
+          cur: consumers
+          compact: false
+          items:
+          - key: start
+            icon: mdi:home-variant
+            link: start
+          - key: overview
+            icon: mdi:home-lightning-bolt
+            link: energy
+          - key: pv
+            icon: mdi:solar-power-variant
+            link: energy_pv
+          - key: storage
+            icon: mdi:home-battery
+            link: energy_storage
+          - key: grid
+            icon: mdi:transmission-tower
+            link: energy_grid
+          - key: consumers
+            icon: mdi:power-plug
+            link: energy_consumers
+          - key: ev
+            icon: mdi:car-electric
+            link: ev
+          - key: statistics
+            icon: mdi:chart-bar
+            link: energy_stats
+          - key: costs
+            icon: mdi:cash-multiple
+            link: energy_costs
+          - key: settings
+            icon: mdi:cog
+            link: settings
+      - type: custom:button-card
+        template: pl_problem
+        grid_options:
+          columns: full
+      - type: custom:button-card
+        template: pl_hero
+        grid_options:
+          columns: full
+        variables:
+          page: energy_consumers
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_consumers
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_chart
+        grid_options:
+          columns: full
+        variables:
+          title_key: house_consumption
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.house_power, key: 'house_short', color: '#42cfff' }].filter((s) => s.id);
+            ]]]
+          height: 240
+  - title: Statistik
+    path: statistik
+    icon: mdi:chart-bar
+    type: sections
+    max_columns: 4
+    theme: Perihel
+    sections:
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_navbar
+        grid_options:
+          columns: full
+        variables:
+          cur: statistics
+          compact: false
+          items:
+          - key: start
+            icon: mdi:home-variant
+            link: start
+          - key: overview
+            icon: mdi:home-lightning-bolt
+            link: energy
+          - key: pv
+            icon: mdi:solar-power-variant
+            link: energy_pv
+          - key: storage
+            icon: mdi:home-battery
+            link: energy_storage
+          - key: grid
+            icon: mdi:transmission-tower
+            link: energy_grid
+          - key: consumers
+            icon: mdi:power-plug
+            link: energy_consumers
+          - key: ev
+            icon: mdi:car-electric
+            link: ev
+          - key: statistics
+            icon: mdi:chart-bar
+            link: energy_stats
+          - key: costs
+            icon: mdi:cash-multiple
+            link: energy_costs
+          - key: settings
+            icon: mdi:cog
+            link: settings
+      - type: custom:button-card
+        template: pl_problem
+        grid_options:
+          columns: full
+      - type: custom:button-card
+        template: pl_hero
+        grid_options:
+          columns: full
+        variables:
+          page: energy_stats
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_stats
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: full
+        variables:
+          title_key: last_30d
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.pv_today, key: 'pv_yield', color: '#ffb547' }, { id: E.house_today || E.consumption_today, key: 'consumption', color: '#42cfff' },
+              { id: E.grid_import_today, key: 'grid_import', color: '#b46bff' }, { id: E.grid_export_today, key: 'grid_export', color: '#b89aff' }].filter((s) => s.id);
+            ]]]
+          days: 30
+          height: 260
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: full
+        variables:
+          title_key: last_12m
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.pv_today, key: 'pv_yield', color: '#ffb547' }, { id: E.house_today || E.consumption_today, key: 'consumption', color: '#42cfff' },
+              { id: E.grid_import_today, key: 'grid_import', color: '#b46bff' }, { id: E.grid_export_today, key: 'grid_export', color: '#b89aff' }].filter((s) => s.id);
+            ]]]
+          months: 12
+          height: 260
+  - title: Kosten
+    path: kosten
+    icon: mdi:cash-multiple
+    type: sections
+    max_columns: 4
+    theme: Perihel
+    sections:
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_navbar
+        grid_options:
+          columns: full
+        variables:
+          cur: costs
+          compact: false
+          items:
+          - key: start
+            icon: mdi:home-variant
+            link: start
+          - key: overview
+            icon: mdi:home-lightning-bolt
+            link: energy
+          - key: pv
+            icon: mdi:solar-power-variant
+            link: energy_pv
+          - key: storage
+            icon: mdi:home-battery
+            link: energy_storage
+          - key: grid
+            icon: mdi:transmission-tower
+            link: energy_grid
+          - key: consumers
+            icon: mdi:power-plug
+            link: energy_consumers
+          - key: ev
+            icon: mdi:car-electric
+            link: ev
+          - key: statistics
+            icon: mdi:chart-bar
+            link: energy_stats
+          - key: costs
+            icon: mdi:cash-multiple
+            link: energy_costs
+          - key: settings
+            icon: mdi:cog
+            link: settings
+      - type: custom:button-card
+        template: pl_problem
+        grid_options:
+          columns: full
+      - type: custom:button-card
+        template: pl_hero
+        grid_options:
+          columns: full
+        variables:
+          page: energy_costs
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_costs
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: full
+        variables:
+          title_key: last_30d
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.grid_import_today, key: 'bill', color: '#b46bff', price: 'power' }, { id: E.grid_export_today, key: 'revenue', color: '#3dffb5', price: 'feed_in' }].filter((s) => s.id);
+            ]]]
+          days: 30
+          unit: €
+          decimals: 2
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: full
+        variables:
+          title_key: last_12m
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.grid_import_today, key: 'bill', color: '#b46bff', price: 'power' }, { id: E.grid_export_today, key: 'revenue', color: '#3dffb5', price: 'feed_in' }].filter((s) => s.id);
+            ]]]
+          months: 12
+          unit: €
+          decimals: 0
