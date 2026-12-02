@@ -54,6 +54,23 @@ perihel_config:
       pv_peak_kw: 10                                # Anlagen-Spitzenleistung kWp
       grid_threshold_w: 50                          # darunter gilt das Netz als "neutral"
       problem: ''                                   # binary_sensor für Störungen (Attribute: stufe, meldungen)
+      house_today: ''                               # Hausverbrauch heute kWh (optional, genauer)
+      battery_discharged_today: ''
+      consumption_includes_export: false            # true, wenn consumption_today die Einspeisung enthält (z. B. Sungrow)
+      direct_today: ''                              # Direktverbrauch aus PV heute kWh
+      direct_includes_export: false                 # true bei Sungrow
+      battery_from_pv_today: ''                     # Akku aus PV geladen heute kWh
+      pv_total: ''                                  # PV gesamt kWh (für CO₂-Bilanz)
+      import_power: ''                              # Netzbezug W (nur positiv), optional
+      export_power: ''                              # Einspeisung W (nur positiv), optional
+      backup_power: ''
+      phases: []                                    # Leistung je Phase L1, L2, L3
+      strings: []                                   # Leistung je PV-String / MPPT
+      forecast_today: ''                            # Solcast/Forecast.Solar: kWh heute
+      forecast_remaining: ''                        # kWh Rest heute
+      forecast_tomorrow: ''                         # kWh morgen
+      forecast_power_now: ''                        # W jetzt
+      co2_kg_per_kwh: 0.38                          # vermiedene CO₂-Emission je kWh Solarstrom
 
     # --- Preise · Prices (input_number, optional) ---------------------------
     prices:
@@ -164,3 +181,9 @@ perihel_config:
       weather: /perihel-wetter
       sensors: /perihel-sensoren
       settings: /perihel-config
+      energy_pv: ''                                 # Unterseiten des Energie-Dashboards
+      energy_storage: ''
+      energy_grid: ''
+      energy_consumers: ''
+      energy_stats: ''
+      energy_costs: ''

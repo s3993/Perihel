@@ -1,0 +1,420 @@
+# ============================================================================
+#  PERIHEL – Bausteine für Unterseiten (Energie u. a.)  ·  by Let-IT-Worxx  ·  MIT
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# Navigationsleiste: Emblem + Pillen. Einträge ohne Ziel werden ausgeblendet.
+#   variables.items: [{ key: <Übersetzung>, icon: mdi:…, link: <dashboards-Schlüssel> | path: /… }]
+#   variables.cur:   aktiver Schlüssel
+# ---------------------------------------------------------------------------
+pl_navbar:
+  template: [perihel_config, pl_ph]
+  show_name: false
+  show_icon: false
+  tap_action:
+    action: none
+  variables:
+    items: []
+    cur: ''
+  custom_fields:
+    ui: |-
+      [[[
+        const L = variables.lang, D = variables.dashboards || {};
+        const go = (p) => `history.pushState(null,'','${p}');window.dispatchEvent(new CustomEvent('location-changed'))`;
+        const items = (variables.items || []).map((it) => ({ ...it, to: it.path || D[it.link] || '' })).filter((it) => it.to);
+        const home = D.start || '';
+        return `<div class="nb">
+          <img class="em" src="/local/perihel/perihel-emblem.svg?v=1" alt="Perihel" ${home ? `onclick="${go(home)}"` : ''}>
+          <div class="pills">${items.map((it) => `<span class="pl ${it.key === variables.cur ? 'on' : ''}" onclick="${go(it.to)}" title="${PH.t(it.key, L)}"><ha-icon icon="${it.icon}"></ha-icon><b>${PH.t(it.key, L)}</b></span>`).join('')}</div>
+        </div>`;
+      ]]]
+  styles:
+    card:
+      - background: none
+      - border: none
+      - box-shadow: none
+      - padding: 0
+    grid:
+      - grid-template-areas: '"ui"'
+      - grid-template-columns: 1fr
+    custom_fields:
+      ui:
+        - width: 100%
+  extra_styles: |
+    .nb { display: flex; align-items: center; gap: 12px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    .em { height: 48px; width: auto; cursor: pointer; flex: none; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .pl { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; cursor: pointer; flex: 1 1 auto; justify-content: center;
+          color: #f2f6fb; font-size: 14px; background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72));
+          -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255,138,31,.75); box-shadow: 0 0 10px rgba(255,120,20,.22);
+          transition: box-shadow .2s, transform .2s; }
+    .pl:hover { box-shadow: 0 0 18px rgba(255,138,31,.55); transform: translateY(-1px); }
+    .pl ha-icon { --mdc-icon-size: 20px; color: #ffb547; filter: drop-shadow(0 0 4px rgba(255,138,31,.8)); }
+    .pl.on { background: linear-gradient(165deg, rgba(255,150,50,.62), rgba(150,60,10,.55)); box-shadow: 0 0 22px rgba(255,138,31,.75), inset 0 0 12px rgba(255,200,140,.25); }
+    .pl.on ha-icon { color: #fff4e0; }
+    .pl b { font-weight: 600; white-space: nowrap; }
+    @media (max-width: 900px) { .pl b { display: none; } .pl { padding: 9px 12px; } .em { height: 38px; } }
+
+# ---------------------------------------------------------------------------
+# Werte-Kachel
+#   variables.id    Entität (aus der Config, z. B. '[[[ return variables.energy.pv_today ]]]')
+#   variables.unit  kw | w | kwh | pct | raw   (kw rechnet W automatisch um)
+#   variables.text  eigener Wert (HTML), überschreibt die Anzeige
+#   variables.sub   Zusatzzeile · col Farbe · act aktiv/leuchtend · beat grüner Schimmer
+#   variables.key   Übersetzungsschlüssel für den Namen (alternativ name:)
+# ---------------------------------------------------------------------------
+pl_tile:
+  template: pl_base
+  show_icon: true
+  show_name: true
+  show_state: false
+  update_timer: 15000
+  name: '[[[ return variables.key ? PH.t(variables.key, variables.lang) : "" ]]]'
+  tap_action:
+    action: more-info
+    entity: '[[[ return variables.id || "" ]]]'
+  variables:
+    id: ''
+    key: ''
+    unit: kw
+    text: null
+    sub: ''
+    col: '#ffb547'
+    act: true
+    beat: false
+    hide_if_missing: true
+  custom_fields:
+    v: |-
+      [[[
+        const L = variables.lang;
+        const U = (u) => '<span style="font-size:13px;font-weight:600;color:#c9d6e8;margin-left:4px">' + u + '</span>';
+        if (variables.text !== null && variables.text !== undefined) return variables.text;
+        const e = variables.id ? states[variables.id] : null;
+        if (!e || ['unknown', 'unavailable'].includes(e.state)) return PH.off(L);
+        const n = Number(e.state);
+        const f = (v, d) => PH.fmt(v, d, L);
+        switch (variables.unit) {
+          case 'kw':  return f(Math.abs(e.attributes?.unit_of_measurement === 'kW' ? n : n / 1000), 2) + U('kW');
+          case 'w':   return f(n, 0) + U('W');
+          case 'kwh': return f(n, 1) + U('kWh');
+          case 'pct': return f(n, 0) + U('%');
+          default:    return e.state + (e.attributes?.unit_of_measurement ? U(e.attributes.unit_of_measurement) : '');
+        }
+      ]]]
+    x: '[[[ return variables.sub || "" ]]]'
+  styles:
+    grid:
+      - grid-template-areas: '"i n" "i v" "i x"'
+      - grid-template-columns: 50px minmax(0, 1fr)
+      - grid-template-rows: auto auto auto
+      - column-gap: 12px
+    card:
+      - padding: 12px 14px
+      - background: '[[[ return variables.beat ? "linear-gradient(110deg, rgba(8,48,34,.72) 0%, rgba(14,80,55,.62) 38%, rgba(61,255,181,.30) 50%, rgba(14,80,55,.62) 62%, rgba(8,48,34,.72) 100%)" : "linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))" ]]]'
+      - background-size: '[[[ return variables.beat ? "250% 100%" : "auto" ]]]'
+      - animation: '[[[ return variables.beat ? "plShimmer 5s linear infinite" : "none" ]]]'
+      - border: '[[[ return variables.beat ? "1px solid rgba(61,255,181,.85)" : "1px solid rgba(255,138,31,.75)" ]]]'
+      - box-shadow: '[[[ return variables.beat ? "0 0 18px rgba(61,255,181,.4), inset 0 0 18px rgba(61,255,181,.1)" : "0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)" ]]]'
+      - cursor: pointer
+    img_cell:
+      - justify-self: start
+      - align-self: center
+      - width: 46px
+      - height: 46px
+      - border-radius: 50%
+      - background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%)
+      - border: '[[[ return "2px solid " + (variables.act ? variables.col : "rgba(140,160,190,.35)") ]]]'
+      - box-shadow: '[[[ return variables.act ? "0 0 14px " + variables.col + ", 0 4px 10px rgba(0,0,0,.5)" : "0 4px 10px rgba(0,0,0,.5)" ]]]'
+    icon:
+      - width: 24px
+      - color: '[[[ return variables.act ? variables.col : "#6b7a90" ]]]'
+      - filter: '[[[ return variables.act ? "drop-shadow(0 0 4px " + variables.col + ")" : "none" ]]]'
+    name:
+      - justify-self: start
+      - align-self: end
+      - font-size: 13px
+      - color: '#c9d6e8'
+      - max-width: 100%
+      - overflow: hidden
+      - text-overflow: ellipsis
+      - white-space: nowrap
+    custom_fields:
+      v:
+        - justify-self: start
+        - font-size: 22px
+        - font-weight: 700
+        - line-height: 1.25
+        - white-space: nowrap
+      x:
+        - justify-self: start
+        - align-self: start
+        - font-size: 12px
+        - font-weight: 600
+        - white-space: nowrap
+        - overflow: hidden
+        - text-overflow: ellipsis
+        - max-width: 100%
+        - color: '[[[ return variables.act ? variables.col : "#8fa3bf" ]]]'
+  extra_styles: |-
+    [[[
+      const hide = variables.hide_if_missing !== false && (variables.text === null || variables.text === undefined) && !variables.id;
+      return (hide ? ':host { display: none !important; }\n' : '') + '@keyframes plShimmer { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }';
+    ]]]
+
+# ---------------------------------------------------------------------------
+# Diagramm im Glas-Stil – liest den Verlauf direkt aus der HA-Historie.
+#   variables.series: [{ id, name | key, color, mode: kw|pos|neg|raw, invert: true }]
+#   variables.title | title_key, hours (Standard 24), today (ab Mitternacht), group (Minuten),
+#   height (px), unit, min, max, decimals
+# ---------------------------------------------------------------------------
+pl_chart:
+  template: pl_html
+  update_timer: 60000
+  variables:
+    series: []
+    title: ''
+    title_key: ''
+    hours: 24
+    today: true
+    group: 10
+    height: 260
+    unit: kW
+    min: null
+    max: null
+    decimals: 1
+  styles:
+    card:
+      - padding: 12px 14px 8px
+  custom_fields:
+    ui: |-
+      [[[
+        const L = variables.lang, T = (k) => PH.t(k, L), loc = PH.loc(L);
+        const S = (variables.series || []).filter((s) => s && s.id);
+        const title = variables.title_key ? T(variables.title_key) : (variables.title || '');
+        const head = `<div class="hd"><b>${title}</b><span class="lv"><i></i>${T('live')}</span></div>`;
+        if (!S.length) return head + `<div class="none">${T('no_data')}</div>`;
+        const now = new Date();
+        const start = variables.today ? new Date(now.getFullYear(), now.getMonth(), now.getDate()) : new Date(now - (variables.hours || 24) * 36e5);
+        const span = variables.today ? 24 * 36e5 : (variables.hours || 24) * 36e5;
+        const ids = [...new Set(S.map((s) => s.id))];
+        const C = (window._phChart = window._phChart || {});
+        const key = ids.join(',') + '|' + start.getTime();
+        const ent = C[key];
+        const self = this;
+        if ((!ent || Date.now() - ent.t > 110000) && !(ent && ent.loading)) {
+          C[key] = Object.assign(ent || {}, { loading: true });
+          try {
+            hass.callWS({ type: 'history/history_during_period', start_time: start.toISOString(), end_time: now.toISOString(),
+              entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false })
+              .then((r) => { C[key] = { t: Date.now(), data: r || {}, loading: false }; try { self.requestUpdate && self.requestUpdate(); } catch (e) {} })
+              .catch((e) => { C[key] = { t: Date.now(), data: {}, err: String(e && e.message || e), loading: false }; });
+          } catch (e) { C[key] = { t: Date.now(), data: {}, err: String(e), loading: false }; }
+        }
+        const data = C[key] && C[key].data;
+        if (!data) return head + `<div class="none">${T('loading')}</div>`;
+        // Zeitachse in Buckets
+        const g = Math.max(1, Number(variables.group) || 10) * 60000;
+        const nB = Math.ceil(span / g), nowB = Math.min(nB - 1, Math.floor((now - start) / g));
+        const tf = (s, x) => {
+          const u = states[s.id]?.attributes?.unit_of_measurement;
+          const k = (s.mode || 'kw') !== 'raw' && u !== 'kW' && u !== 'kWh' && variables.unit === 'kW' ? x / 1000 : x;
+          const m = s.mode || 'kw';
+          return m === 'pos' ? Math.max(0, k) : m === 'neg' ? Math.max(0, -k) : k;
+        };
+        const lines = S.map((s) => {
+          const raw = (data[s.id] || []).map((p) => [((p.lu || p.lc || 0) * 1000), parseFloat(p.s)]).filter((p) => !isNaN(p[1]));
+          const sum = new Array(nB).fill(0), cnt = new Array(nB).fill(0);
+          raw.forEach(([t, v]) => { const b = Math.floor((t - start) / g); if (b >= 0 && b < nB) { sum[b] += tf(s, v); cnt[b]++; } });
+          let last = raw.length ? tf(s, raw.filter((p) => p[0] < start.getTime()).slice(-1)[0]?.[1] ?? raw[0][1]) : null;
+          const vals = [];
+          for (let b = 0; b <= nowB; b++) { if (cnt[b]) last = sum[b] / cnt[b]; vals.push(last); }
+          const cur = PH.num(states, s.id);
+          return { ...s, vals: vals.map((v) => v === null ? null : (s.invert ? -v : v)), cur: cur === null ? null : tf(s, cur) };
+        });
+        const all = lines.flatMap((l) => l.vals).filter((v) => v !== null);
+        if (!all.length) return head + `<div class="none">${T('no_data')}</div>`;
+        let lo = variables.min ?? Math.min(0, ...all), hi = variables.max ?? Math.max(0, ...all);
+        if (hi - lo < 1e-6) hi = lo + 1;
+        const pad = (hi - lo) * .08; if (variables.max == null) hi += pad; if (variables.min == null && lo < 0) lo -= pad;
+        if (variables.min != null || variables.max != null) lines.forEach((l) => { l.vals = l.vals.map((v) => v === null ? null : Math.max(lo, Math.min(hi, v))); });
+        const W = 1000, H = Math.max(120, Number(variables.height) || 260), ml = 46, mr = 10, mt = 8, mb = 22;
+        const X = (b) => ml + (b + .5) / nB * (W - ml - mr), Y = (v) => mt + (1 - (v - lo) / (hi - lo)) * (H - mt - mb);
+        const y0 = Y(Math.max(lo, Math.min(hi, 0)));
+        const dec = Number(variables.decimals ?? 1);
+        let grid = '';
+        for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4, y = Y(v); const vv = Math.abs(v) < 1e-9 ? 0 : v; grid += `<line x1="${ml}" x2="${W - mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="gl"/><text x="${ml - 6}" y="${(y + 4).toFixed(1)}" class="yl" text-anchor="end">${PH.fmt(vv, Math.abs(hi - lo) < 5 ? dec : 0, L).replace(/^-(0[,.]?0*)$/, '$1')}</text>`; }
+        const hstep = span <= 26 * 36e5 ? 3 : span <= 50 * 36e5 ? 6 : 24;
+        for (let h = 0; h * 36e5 <= span; h += hstep) { const x = ml + h * 36e5 / span * (W - ml - mr); const d = new Date(start.getTime() + h * 36e5); grid += `<text x="${x.toFixed(1)}" y="${H - 5}" class="xl" text-anchor="middle">${span > 50 * 36e5 ? d.toLocaleDateString(loc, { weekday: 'short' }) : String(d.getHours()).padStart(2, '0') + ':00'}</text>`; }
+        const paths = lines.map((l, i) => {
+          const pts = l.vals.map((v, b) => v === null ? null : [X(b), Y(v)]).filter(Boolean);
+          if (pts.length < 2) return '';
+          const d = pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+          const area = d + ` L${pts[pts.length - 1][0].toFixed(1)} ${y0.toFixed(1)} L${pts[0][0].toFixed(1)} ${y0.toFixed(1)} Z`;
+          const c = l.color || '#ffb547';
+          return `<defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${l.invert ? .05 : .45}"/><stop offset="1" stop-color="${c}" stop-opacity="${l.invert ? .45 : .04}"/></linearGradient></defs>
+            <path d="${area}" fill="url(#g${i})"/><path d="${d}" class="ln" style="stroke:${c};--c:${c}"/>`;
+        }).join('');
+        const nx = X(nowB);
+        const legend = lines.map((l) => `<span class="lg"><i style="background:${l.color};box-shadow:0 0 6px ${l.color}"></i>${l.key ? T(l.key) : (l.name || l.id)}${l.cur !== null ? ' <b>' + PH.fmt(Math.abs(l.cur), dec, L) + ' ' + (variables.unit || '') + '</b>' : ''}</span>`).join('');
+        return head + `<svg class="ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${grid}${paths}
+          <line x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${mt}" y2="${H - mb}" class="nw"/></svg><div class="lgs">${legend}</div>`;
+      ]]]
+  extra_styles: |
+    .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    .hd b { font-size: 15px; font-weight: 600; color: #f2f6fb; }
+    .lv { display: inline-flex; align-items: center; gap: 5px; padding: 0 7px; height: 16px; border-radius: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: .08em;
+          color: #ff9d4a; border: 1px solid rgba(255,138,31,.7); background: rgba(255,138,31,.12); }
+    .lv i { width: 6px; height: 6px; border-radius: 50%; background: #ff8a1f; box-shadow: 0 0 6px #ff8a1f; animation: chBlink 1.6s ease-in-out infinite; }
+    .ch { display: block; width: 100%; overflow: visible; }
+    .gl { stroke: rgba(150,175,210,.13); stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+    .yl, .xl { fill: #8fa3bf; font-size: 12px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    .ln { fill: none; stroke-width: 2.4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px var(--c)); stroke-linejoin: round; }
+    .nw { stroke: #ff8a1f; stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; opacity: .8; }
+    .lgs { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; font-size: 12.5px; color: #c9d6e8; }
+    .lg { display: inline-flex; align-items: center; gap: 6px; } .lg i { width: 10px; height: 10px; border-radius: 50%; } .lg b { color: #fff; font-weight: 700; }
+    .none { color: #8fa3bf; padding: 18px 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    @keyframes chBlink { 50% { opacity: .3; } }
+
+# ---------------------------------------------------------------------------
+# Tag im Überblick: Autarkie-/Eigenverbrauchsringe, Sonnenbogen, Tagesbalken
+# ---------------------------------------------------------------------------
+pl_day:
+  template: pl_html
+  update_timer: 60000
+  custom_fields:
+    ui: |-
+      [[[
+        const E = variables.energy || {}, L = variables.lang, T = (k) => PH.t(k, L), loc = PH.loc(L);
+        const de = (v, d = 1) => PH.fmt(v, d, L);
+        const n = (id) => PH.num(states, id) || 0;
+        const pv = n(E.pv_today), imp = n(E.grid_import_today), exp = n(E.grid_export_today);
+        const cons = PH.consToday(states, E);
+        const chg = n(E.battery_charged_today), dis = n(E.battery_discharged_today);
+        const fc = n(E.forecast_today);
+        const aut = cons > 0 ? Math.max(0, Math.min(100, (1 - imp / cons) * 100)) : 0;
+        const eig = pv > 0 ? Math.max(0, Math.min(100, (1 - exp / pv) * 100)) : 0;
+        const s = states['sun.sun']?.attributes || {}, now = Date.now();
+        const tod = (t) => { const d = new Date(t); return d.getHours() + d.getMinutes() / 60; };
+        const rise = s.next_rising ? tod(s.next_rising) : 7, set = s.next_setting ? tod(s.next_setting) : 17;
+        const h = tod(now), up = states['sun.sun']?.state === 'above_horizon';
+        const f = Math.max(0, Math.min(1, (h - rise) / Math.max(1, set - rise)));
+        const ax = 430, aw = 520, sx = ax + f * aw, sy = 150 - Math.sin(f * Math.PI) * 100;
+        const R = 46, C = 2 * Math.PI * R;
+        const ring = (cx, v, col, lab) => `<g class="ring"><circle cx="${cx}" cy="120" r="${R}" class="rbg"/><circle cx="${cx}" cy="120" r="${R}" class="rv" style="stroke:${col};--c:${col}" stroke-dasharray="${(C * v / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${cx} 120)"/>
+          <text x="${cx}" y="126" text-anchor="middle" class="rp">${Math.round(v)}%</text><text x="${cx}" y="190" text-anchor="middle" class="rl">${lab}</text></g>`;
+        const bars = [[T('pv_generated'), pv, '#ffb547', true], [T('consumption'), cons, '#42cfff', true], [T('grid_import'), imp, '#b46bff', !!E.grid_import_today], [T('grid_export'), exp, '#b89aff', !!E.grid_export_today], [T('bat_charged'), chg, '#3dffb5', !!E.battery_charged_today], [T('bat_discharged'), dis, '#2ee6e6', !!E.battery_discharged_today]].filter((b) => b[3]);
+        const mx = Math.max(...bars.map((b) => b[1]), fc, .1);
+        const tm = (t) => t ? new Date(t).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : '';
+        return `<div class="aw"><svg viewBox="0 0 1400 230" class="as"><defs><radialGradient id="bgT" cx=".5" cy=".95" r=".85"><stop offset="0" stop-color="#2a2016"/><stop offset=".45" stop-color="#141826"/><stop offset="1" stop-color="#0b0e18"/></radialGradient>
+            <radialGradient id="sunT"><stop offset="0" stop-color="#fff4d6"/><stop offset=".5" stop-color="#ffb347"/><stop offset="1" stop-color="#ff8a1f"/></radialGradient></defs>
+          <rect width="1400" height="230" fill="url(#bgT)"/>
+          ${ring(110, aut, '#3dffb5', T('autarky_caps'))}${ring(270, eig, '#ffb547', T('selfcons_caps'))}
+          <path d="M${ax} 150 A${aw / 2} 100 0 0 1 ${ax + aw} 150" class="arc"/>
+          <path d="M${ax} 150 A${aw / 2} 100 0 0 1 ${sx.toFixed(1)} ${sy.toFixed(1)}" class="arcd"/>
+          <line x1="${ax - 10}" y1="150" x2="${ax + aw + 10}" y2="150" class="hz"/>
+          ${up ? `<g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)})"><circle r="30" class="halo"/><circle r="15" fill="url(#sunT)" class="sunc"/></g>` : `<circle cx="${(ax + aw / 2)}" cy="70" r="13" class="moon"/>`}
+          <text x="${ax}" y="172" text-anchor="middle" class="tm">${tm(s.next_rising)}</text>
+          <text x="${ax + aw}" y="172" text-anchor="end" class="tm">${tm(s.next_setting)}</text>
+          <text x="${ax + aw / 2}" y="200" text-anchor="middle" class="pvt">${de(pv, 1)} kWh<tspan class="pvf"> ${fc ? T('of') + ' ' + de(fc, 1) + ' kWh ' + T('of_forecast') : ''}</tspan></text>
+          ${bars.map(([l, v, c], i) => { const y = 34 + i * 30, w = Math.max(3, v / mx * 300); return `<g class="bar" style="animation-delay:${(i * .08).toFixed(2)}s">
+            <text x="1030" y="${y + 5}" class="bl">${l}</text><rect x="1030" y="${y + 11}" width="300" height="8" rx="4" class="bb"/>
+            <rect x="1030" y="${y + 11}" width="${w.toFixed(1)}" height="8" rx="4" fill="${c}" class="bv" style="--c:${c}"/>
+            <text x="1385" y="${y + 19}" text-anchor="end" class="bn">${de(v, 1)}</text></g>`; }).join('')}
+        </svg></div>`;
+      ]]]
+  extra_styles: |
+    .aw { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f2f6fb; text-align: left; container-type: inline-size; }
+    .as { display: block; width: 100%; height: auto; border-radius: 14px; overflow: hidden; }
+    .rbg { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 10; }
+    .rv { fill: none; stroke-width: 10; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--c)); animation: dRing 1.4s ease-out both; }
+    .rp { fill: #fff; font-size: 24px; font-weight: 800; } .rl { fill: #8fa3bf; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+    .arc { fill: none; stroke: rgba(255,181,71,.25); stroke-width: 2; stroke-dasharray: 4 6; } .arcd { fill: none; stroke: #ffb547; stroke-width: 3; filter: drop-shadow(0 0 5px #ff8a1f); }
+    .hz { stroke: #ff8a1f; stroke-width: 1.5; opacity: .5; }
+    .halo { fill: #ff9d3a; opacity: .25; animation: dHalo 3s ease-in-out infinite; } .sunc { filter: drop-shadow(0 0 8px #ff8a1f); } .moon { fill: #dbe6f5; filter: drop-shadow(0 0 6px rgba(219,230,245,.6)); }
+    .tm { fill: #8fa3bf; font-size: 11px; } .pvt { fill: #fff; font-size: 18px; font-weight: 800; } .pvf { fill: #c9d6e8; font-size: 12px; font-weight: 400; }
+    .bl { fill: #c9d6e8; font-size: 12px; } .bb { fill: rgba(255,255,255,.07); } .bv { filter: drop-shadow(0 0 5px var(--c)); transform-box: fill-box; transform-origin: left; animation: dGrow 1.1s ease-out both; }
+    .bn { fill: #fff; font-size: 13px; font-weight: 700; }
+    .bar { animation: dIn .5s ease both; }
+    @keyframes dRing { from { stroke-dasharray: 0 400; } }
+    @keyframes dHalo { 50% { transform: scale(1.18); opacity: .4; } }
+    @keyframes dGrow { from { transform: scaleX(0); } }
+    @keyframes dIn { from { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+# ---------------------------------------------------------------------------
+# Wohin geht der Solarstrom? (Direktverbrauch / Akku / Einspeisung)
+# ---------------------------------------------------------------------------
+pl_solar_split:
+  template: pl_html
+  update_timer: 60000
+  tap_action:
+    action: navigate
+    navigation_path: '[[[ return (variables.dashboards || {}).energy_pv || "" ]]]'
+  styles:
+    card:
+      - padding: 10px 12px
+      - height: 100%
+      - box-sizing: border-box
+      - align-content: center
+      - cursor: pointer
+  custom_fields:
+    ui: |-
+      [[[
+        const E = variables.energy || {}, L = variables.lang, T = (k) => PH.t(k, L);
+        const n = (id) => Math.max(0, PH.num(states, id) || 0);
+        const de = (v, d = 1) => PH.fmt(v, d, L);
+        const feed = n(E.grid_export_today);
+        const direct = E.direct_today ? Math.max(0, n(E.direct_today) - (E.direct_includes_export ? feed : 0))
+                                      : Math.max(0, n(E.pv_today) - n(E.battery_from_pv_today || E.battery_charged_today) - feed);
+        const parts = [
+          { k: T('direct_use'), v: direct, c: '#2fa8ff' },
+          { k: T('into_battery'), v: n(E.battery_from_pv_today || E.battery_charged_today), c: '#3dffb5' },
+          { k: T('exported'), v: feed, c: '#b89aff' },
+        ];
+        const tot = parts.reduce((a, p) => a + p.v, 0);
+        const build = (G, cls) => {
+          const [cx, cy] = G.c, r = G.r, sw = G.sw, C = 2 * Math.PI * r, gap = tot > 0 ? 4 : 0;
+          let off = 0;
+          const segs = tot <= 0 ? '' : parts.filter((p) => p.v > 0).map((p, i) => {
+            const len = Math.max(0, p.v / tot * C - gap);
+            const s = `<circle class="sg" style="--c:${p.c};animation-delay:${i * .6}s" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${p.c}" stroke-width="${sw}"
+              stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+            off += p.v / tot * C; return s;
+          }).join('');
+          const leg = parts.map((p, i) => {
+            const [x, y] = [G.lx, G.ly + i * G.lh], pc = tot > 0 ? p.v / tot * 100 : 0;
+            return `<g class="lg"><circle cx="${x + 9}" cy="${y - 6}" r="8" fill="${p.c}" style="--c:${p.c}" class="ld"/>
+              <text x="${x + 28}" y="${y}" class="lk" font-size="${G.fs}">${p.k}</text>
+              <text x="${x + G.lw}" y="${y}" class="lv" font-size="${G.fs + 2}" text-anchor="end">${de(p.v)} kWh</text>
+              <rect x="${x + 28}" y="${y + 10}" width="${G.lw - 28}" height="5" rx="2.5" fill="rgba(255,255,255,.08)"/>
+              <rect x="${x + 28}" y="${y + 10}" width="${((G.lw - 28) * pc / 100).toFixed(1)}" height="5" rx="2.5" fill="${p.c}" class="lb2" style="--c:${p.c}"/>
+              <text x="${x + G.lw}" y="${y + 32}" class="lp" font-size="${G.fs - 2}" text-anchor="end" fill="${p.c}">${de(pc, 0)} %</text></g>`;
+          }).join('');
+          return `<svg class="dn ${cls}" viewBox="${G.vb}" xmlns="http://www.w3.org/2000/svg">
+            <text x="${G.t[0]}" y="${G.t[1]}" class="tt" font-size="17">${T('where_solar')}</text>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="${sw}"/>
+            ${segs}
+            <circle class="orb" cx="${cx}" cy="${cy}" r="${r - sw / 2 - 10}" fill="none" stroke="rgba(255,181,71,.35)" stroke-width="1.5" stroke-dasharray="4 10"/>
+            <text x="${cx}" y="${cy + 4}" class="tv" font-size="${G.big}" text-anchor="middle">${de(tot, 1)}</text>
+            <text x="${cx}" y="${cy + G.big * .75}" class="tl" font-size="${G.fs}" text-anchor="middle">${T('pv_today_kwh')}</text>
+            ${leg}
+          </svg>`;
+        };
+        const WIDE = { vb: '0 0 720 460', t: [14, 32], c: [225, 250], r: 150, sw: 46, big: 46, fs: 15, lx: 430, ly: 150, lh: 92, lw: 270 };
+        const NARROW = { vb: '0 0 420 600', t: [10, 32], c: [210, 225], r: 140, sw: 42, big: 42, fs: 15, lx: 30, ly: 430, lh: 60, lw: 360 };
+        return `<div class="ld0">${build(WIDE, 'w')}${build(NARROW, 'n')}</div>`;
+      ]]]
+  extra_styles: |
+    .ld0 { container-type: inline-size; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    .dn { width: 100%; height: auto; display: block; }
+    .dn.n { display: none; }
+    @container (max-width: 560px) { .dn.w { display: none; } .dn.n { display: block; } }
+    .dn text { font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    .tt { fill: #f2f6fb; font-weight: 600; } .tv { fill: #fff; font-weight: 700; }
+    .tl, .lk { fill: #c9d6e8; font-weight: 600; } .lv { fill: #fff; font-weight: 700; } .lp { font-weight: 700; }
+    .sg { filter: drop-shadow(0 0 6px var(--c)); animation: dnGlow 3.2s ease-in-out infinite; }
+    .orb { transform-box: fill-box; transform-origin: center; animation: dnSpin 40s linear infinite; }
+    .ld, .lb2 { filter: drop-shadow(0 0 5px var(--c)); }
+    @keyframes dnGlow { 50% { filter: drop-shadow(0 0 14px var(--c)); } }
+    @keyframes dnSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
