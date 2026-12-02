@@ -13,16 +13,18 @@ Kein Suchen in hunderten Zeilen YAML.
 
 > 🇬🇧 English below.
 
-## Was drin ist (v0.1)
+## Was drin ist (v0.2)
 
 | Teil | Inhalt |
 |---|---|
 | Startseite | Kopfzeile, Hinweis-Chips, Störungsbanner, Energiefluss (PV, Akku, Netz, Haus, E-Auto), 14 Bereichs-Kacheln |
+| Energie · Übersicht | Tag im Überblick (Autarkie, Eigenverbrauch, Sonnenbogen), Heute, Kosten heute, Jetzt gerade, Energiefluss, „Wohin geht der Solarstrom?“, Verlaufsdiagramme, Detail-Popups |
+| Perihel-Diagramme | eigene Glas-Diagramme direkt aus der HA-Historie – kein apexcharts nötig |
 | Theme „Perihel“ | Glas-Karten, Sternenhimmel-Hintergrund, passende Farben für HA-eigene Seiten |
 | `perihel.js` | Sprachen DE/EN, Hilfsfunktionen, **Lite-Modus** für Echo Show & alte Tablets |
 | Module | E-Auto, Heizöltank, Zisterne, Saugroboter, Netzwerk, Heizung, Lampen, Küche, Medien – einzeln abschaltbar |
 
-Weitere Dashboards (Energie, Heizung, Sensoren, Medien, Küche, Anwesenheit, Batterien, Netzwerk,
+Weitere Ansichten (Energie: PV, Speicher, Netz, Verbraucher, Statistik, Kosten) und Dashboards (Heizung, Sensoren, Medien, Küche, Anwesenheit, Batterien, Netzwerk,
 Lampen, E-Auto, Öl, Garten, Wetter, Saugroboter, Einstellungen) folgen.
 
 ## Voraussetzungen
@@ -30,6 +32,7 @@ Lampen, E-Auto, Öl, Garten, Wetter, Saugroboter, Einstellungen) folgen.
 Über HACS → Frontend installieren:
 - [button-card](https://github.com/custom-cards/button-card)
 - [layout-card](https://github.com/thomasloven/lovelace-layout-card)
+- [Bubble Card](https://github.com/Clooos/Bubble-Card) (für die Detail-Popups)
 
 ## Installation
 
@@ -64,7 +67,7 @@ MIT © Tobi · Let-IT-Worxx
 greeting with presence, alert chips and link tiles for every area of your home – in English and German.
 Everything about **your** home lives in **one file**: `config.yaml`.
 
-**Requirements:** button-card and layout-card (HACS → Frontend).
+**Requirements:** button-card, layout-card and Bubble Card (HACS → Frontend).
 
 **Install:**
 1. Copy `www/perihel/` → `/config/www/perihel/`, `perihel/` → `/config/perihel/`, `themes/perihel.yaml` → `/config/themes/`.

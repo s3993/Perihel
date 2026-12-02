@@ -1,0 +1,424 @@
+# ============================================================================
+#  PERIHEL – Energie  ·  by Let-IT-Worxx  ·  MIT
+#  Alle Entitäten stehen in  /config/perihel/templates/config.yaml → energy
+# ============================================================================
+button_card_templates: !include_dir_merge_named ../templates
+
+views:
+  # ==========================================================================
+  - title: Übersicht
+    path: uebersicht
+    icon: mdi:home-lightning-bolt
+    type: sections
+    max_columns: 3
+    theme: Perihel
+    sections:
+      # --- Navigation + Störung ---------------------------------------------
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:button-card
+            template: pl_navbar
+            grid_options: { columns: full }
+            variables: &energy_nav
+              cur: overview
+              items:
+                - { key: start, icon: mdi:home-variant, link: start }
+                - { key: overview, icon: mdi:home-lightning-bolt, link: energy }
+                - { key: pv, icon: mdi:solar-power-variant, link: energy_pv }
+                - { key: storage, icon: mdi:home-battery, link: energy_storage }
+                - { key: grid, icon: mdi:transmission-tower, link: energy_grid }
+                - { key: consumers, icon: mdi:power-plug, link: energy_consumers }
+                - { key: ev, icon: mdi:car-electric, link: ev }
+                - { key: statistics, icon: mdi:chart-bar, link: energy_stats }
+                - { key: costs, icon: mdi:cash-multiple, link: energy_costs }
+                - { key: settings, icon: mdi:cog, link: settings }
+          - type: custom:button-card
+            template: pl_problem
+            grid_options: { columns: full }
+
+      # --- Tag im Überblick -------------------------------------------------
+      - type: grid
+        column_span: 3
+        cards:
+          - { type: custom:button-card, template: pl_head, icon: mdi:white-balance-sunny, variables: { key: day_overview }, grid_options: { columns: full } }
+          - { type: custom:button-card, template: pl_day, grid_options: { columns: full } }
+
+      # --- Heute ------------------------------------------------------------
+      - type: grid
+        cards:
+          - { type: custom:button-card, template: pl_head, icon: mdi:calendar-today, variables: { key: today_h }, grid_options: { columns: full } }
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:solar-power
+            grid_options: { columns: 6 }
+            variables: { key: pv_yield, unit: kwh, col: '#ffb547', id: '[[[ return variables.energy.pv_today ]]]' }
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:home-import-outline
+            grid_options: { columns: 6 }
+            variables:
+              key: consumption
+              col: '#42cfff'
+              id: '[[[ return variables.energy.house_today || variables.energy.consumption_today ]]]'
+              text: '[[[ return PH.fmt(PH.consToday(states, variables.energy), 1, variables.lang) + PH.unit("kWh") ]]]'
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:transmission-tower-import
+            grid_options: { columns: 6 }
+            variables: { key: grid_import, unit: kwh, col: '#b46bff', id: '[[[ return variables.energy.grid_import_today ]]]' }
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:transmission-tower-export
+            grid_options: { columns: 6 }
+            variables: { key: exported, unit: kwh, col: '#b89aff', id: '[[[ return variables.energy.grid_export_today ]]]' }
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:shield-sun-outline
+            grid_options: { columns: 6 }
+            variables:
+              key: autarky
+              col: '#3dffb5'
+              id: '[[[ return variables.energy.grid_import_today ]]]'
+              text: |-
+                [[[ const h = PH.consToday(states, variables.energy), i = PH.num(states, variables.energy.grid_import_today);
+                    if (!(h > 0) || i === null) return '–';
+                    return Math.round(Math.max(0, Math.min(100, (1 - i / h) * 100))) + PH.unit('%'); ]]]
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:recycle
+            grid_options: { columns: 6 }
+            variables:
+              key: self_consumption
+              col: '#2fa8ff'
+              id: '[[[ return variables.energy.grid_export_today ]]]'
+              text: |-
+                [[[ const pv = PH.num(states, variables.energy.pv_today), ex = PH.num(states, variables.energy.grid_export_today);
+                    if (!(pv > 0) || ex === null) return '–';
+                    return Math.round(Math.max(0, Math.min(100, (1 - ex / pv) * 100))) + PH.unit('%'); ]]]
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:battery-sync
+            grid_options: { columns: 6 }
+            variables:
+              key: bat_in_out
+              col: '#3dffb5'
+              id: '[[[ return variables.energy.battery_charged_today ]]]'
+              text: '[[[ const E = variables.energy, L = variables.lang; return PH.fmt(PH.num(states, E.battery_charged_today) || 0, 1, L) + " / " + PH.fmt(PH.num(states, E.battery_discharged_today) || 0, 1, L) + PH.unit("kWh"); ]]]'
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:leaf
+            grid_options: { columns: 6 }
+            variables:
+              key: co2_saved
+              col: '#3dffb5'
+              id: '[[[ return variables.energy.pv_today ]]]'
+              text: '[[[ const E = variables.energy; return PH.fmt((PH.num(states, E.pv_today) || 0) * (E.co2_kg_per_kwh || .38), 1, variables.lang) + PH.unit("kg"); ]]]'
+              sub: |-
+                [[[ const E = variables.energy, L = variables.lang; if (!E.pv_total) return '';
+                    const t = (PH.num(states, E.pv_total) || 0) * (E.co2_kg_per_kwh || .38);
+                    return PH.t('total', L) + ' ' + (t >= 1000 ? PH.fmt(t / 1000, 2, L) + ' t' : PH.fmt(t, 0, L) + ' kg'); ]]]
+
+      # --- Kosten heute -----------------------------------------------------
+      - type: grid
+        cards:
+          - { type: custom:button-card, template: pl_head, icon: mdi:currency-eur, variables: { key: costs_today }, grid_options: { columns: full } }
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:cash-minus
+            grid_options: { columns: 6 }
+            variables:
+              key: grid_import
+              col: '#b46bff'
+              id: '[[[ return variables.energy.grid_import_today ]]]'
+              text: |-
+                [[[ const i = PH.num(states, variables.energy.grid_import_today); if (i === null) return '–';
+                    return PH.fmt(i * PH.price(states, variables.prices, 'power', .31), 2, variables.lang) + PH.unit('€'); ]]]
+              sub: |-
+                [[[ const L = variables.lang, i = PH.num(states, variables.energy.grid_import_today); if (i === null) return PH.t('meter_missing', L);
+                    return PH.fmt(i, 1, L) + ' kWh × ' + PH.fmt(PH.price(states, variables.prices, 'power', .31), 2, L) + ' €'; ]]]
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:cash-plus
+            grid_options: { columns: 6 }
+            variables:
+              key: feed_in_comp
+              col: '#b89aff'
+              id: '[[[ return variables.energy.grid_export_today ]]]'
+              text: '[[[ return PH.fmt((PH.num(states, variables.energy.grid_export_today) || 0) * PH.price(states, variables.prices, "feed_in", .07), 2, variables.lang) + PH.unit("€"); ]]]'
+              sub: '[[[ const L = variables.lang; return PH.fmt(PH.num(states, variables.energy.grid_export_today) || 0, 1, L) + " kWh × " + PH.fmt(PH.price(states, variables.prices, "feed_in", .07), 2, L) + " €"; ]]]'
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:piggy-bank-outline
+            grid_options: { columns: 6 }
+            variables:
+              key: pv_savings
+              col: '#3dffb5'
+              id: '[[[ return variables.energy.pv_today ]]]'
+              text: '[[[ return PH.fmt(PH.ownToday(states, variables.energy) * PH.price(states, variables.prices, "power", .31), 2, variables.lang) + PH.unit("€"); ]]]'
+              sub: '[[[ const L = variables.lang; return PH.fmt(PH.ownToday(states, variables.energy), 1, L) + " kWh " + PH.t("self_used", L); ]]]'
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:trophy-outline
+            grid_options: { columns: 6 }
+            variables:
+              key: total_benefit
+              col: '#ffb547'
+              id: '[[[ return variables.energy.pv_today ]]]'
+              text: |-
+                [[[ const E = variables.energy, P = variables.prices;
+                    const v = PH.ownToday(states, E) * PH.price(states, P, 'power', .31) + (PH.num(states, E.grid_export_today) || 0) * PH.price(states, P, 'feed_in', .07);
+                    return PH.fmt(v, 2, variables.lang) + PH.unit('€'); ]]]
+              sub: '[[[ return PH.t("savings_plus_comp", variables.lang) ]]]'
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:receipt-text-outline
+            grid_options: { columns: full }
+            name: |-
+              [[[ const E = variables.energy, P = variables.prices, L = variables.lang, i = PH.num(states, E.grid_import_today);
+                  if (i === null) return PH.t('bill_today', L);
+                  const n = i * PH.price(states, P, 'power', .31) - (PH.num(states, E.grid_export_today) || 0) * PH.price(states, P, 'feed_in', .07);
+                  return PH.t('bill_today', L) + (n < 0 ? ' · ' + PH.t('credit', L) : ''); ]]]
+            variables:
+              id: '[[[ return variables.energy.grid_import_today ]]]'
+              act: '[[[ return PH.num(states, variables.energy.grid_import_today) !== null ]]]'
+              col: |-
+                [[[ const E = variables.energy, P = variables.prices, i = PH.num(states, E.grid_import_today); if (i === null) return '#ff9d2e';
+                    return i * PH.price(states, P, 'power', .31) - (PH.num(states, E.grid_export_today) || 0) * PH.price(states, P, 'feed_in', .07) < 0 ? '#3dffb5' : '#ff9d2e'; ]]]
+              beat: |-
+                [[[ const E = variables.energy, P = variables.prices, i = PH.num(states, E.grid_import_today); if (i === null) return false;
+                    return i * PH.price(states, P, 'power', .31) - (PH.num(states, E.grid_export_today) || 0) * PH.price(states, P, 'feed_in', .07) < 0; ]]]
+              text: |-
+                [[[ const E = variables.energy, P = variables.prices, i = PH.num(states, E.grid_import_today); if (i === null) return '–';
+                    const n = i * PH.price(states, P, 'power', .31) - (PH.num(states, E.grid_export_today) || 0) * PH.price(states, P, 'feed_in', .07);
+                    return (n < 0 ? '+' : '') + PH.fmt(Math.abs(n), 2, variables.lang) + PH.unit('€'); ]]]
+              sub: |-
+                [[[ const L = variables.lang, o = PH.consToday(states, variables.energy) * PH.price(states, variables.prices, 'power', .31);
+                    return PH.t('without_pv', L) + ' ' + PH.fmt(o, 2, L) + ' € ' + PH.t('would_be', L); ]]]
+
+      # --- Jetzt gerade -----------------------------------------------------
+      - type: grid
+        cards:
+          - { type: custom:button-card, template: pl_head, icon: mdi:flash, variables: { key: right_now }, grid_options: { columns: full } }
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:solar-power-variant
+            grid_options: { columns: 6 }
+            tap_action: { action: navigate, navigation_path: '#pv' }
+            variables:
+              key: pv_generation
+              col: '#ffb547'
+              id: '[[[ return variables.energy.pv_power ]]]'
+              act: '[[[ return (PH.kw(states, variables.energy.pv_power) || 0) > .02 ]]]'
+              sub: '[[[ const E = variables.energy, L = variables.lang; return E.forecast_power_now ? PH.t("forecast", L) + " " + PH.fmt(PH.kw(states, E.forecast_power_now) || 0, 1, L) + " kW" : ""; ]]]'
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:home-lightning-bolt-outline
+            grid_options: { columns: 6 }
+            tap_action: { action: navigate, navigation_path: '#haus' }
+            variables:
+              key: house_consumption
+              col: '#42cfff'
+              id: '[[[ return variables.energy.house_power ]]]'
+              sub: '[[[ const L = variables.lang; return PH.t("today", L) + " " + PH.fmt(PH.consToday(states, variables.energy), 1, L) + " kWh"; ]]]'
+          - type: custom:button-card
+            template: pl_tile
+            grid_options: { columns: 6 }
+            tap_action: { action: navigate, navigation_path: '#akku' }
+            icon: |-
+              [[[ const s = PH.num(states, variables.energy.battery_soc) || 0;
+                  return s >= 95 ? 'mdi:battery' : s < 10 ? 'mdi:battery-outline' : 'mdi:battery-' + Math.floor(s / 10) * 10; ]]]
+            variables:
+              key: battery
+              unit: pct
+              id: '[[[ return variables.energy.battery_soc ]]]'
+              col: '[[[ const s = PH.num(states, variables.energy.battery_soc) || 0; return s <= 20 ? "#ff4b3a" : s < 50 ? "#ffaa14" : "#3dffb5"; ]]]'
+              sub: |-
+                [[[ const E = variables.energy, L = variables.lang, T = (k) => PH.t(k, L);
+                    const bp = PH.kw(states, E.battery_power);
+                    const c = bp !== null ? Math.max(0, -bp) : Math.max(0, PH.kw(states, E.battery_charge_power) || 0);
+                    const d = bp !== null ? Math.max(0, bp) : Math.max(0, PH.kw(states, E.battery_discharge_power) || 0);
+                    return c > .02 ? T('charging') + ' · ' + PH.fmt(c, 2, L) + ' kW' : d > .02 ? T('discharging') + ' · ' + PH.fmt(d, 2, L) + ' kW' : T('ready'); ]]]
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:transmission-tower
+            grid_options: { columns: 6 }
+            tap_action: { action: navigate, navigation_path: '#netz' }
+            name: |-
+              [[[ const E = variables.energy, L = variables.lang, th = (Number(E.grid_threshold_w) || 50) / 1000, n = PH.kw(states, E.grid_power) || 0;
+                  return PH.t(n < -th ? 'grid_feed' : n > th ? 'grid_import' : 'grid_neutral', L); ]]]
+            variables:
+              col: '#b89aff'
+              id: '[[[ return variables.energy.grid_power ]]]'
+              act: '[[[ return Math.abs(PH.kw(states, variables.energy.grid_power) || 0) > (Number(variables.energy.grid_threshold_w) || 50) / 1000 ]]]'
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:ev-station
+            grid_options: { columns: 6 }
+            variables:
+              key: wallbox
+              col: '#2ee6e6'
+              id: '[[[ return variables.ev.enabled ? variables.ev.charger_power : "" ]]]'
+              act: '[[[ return (PH.kw(states, variables.ev.charger_power) || 0) > .05 ]]]'
+              sub: '[[[ const V = variables.ev, L = variables.lang; const n = V.name || PH.t("ev", L); return (PH.kw(states, V.charger_power) || 0) > .05 ? PH.t("ev_charging", L) : n + " · " + PH.t("ready", L); ]]]'
+          - type: custom:button-card
+            template: pl_tile
+            icon: mdi:weather-sunset-down
+            grid_options: { columns: 6 }
+            variables:
+              key: forecast_rest
+              unit: kwh
+              col: '#ffd36b'
+              id: '[[[ return variables.energy.forecast_remaining ]]]'
+              sub: '[[[ const E = variables.energy, L = variables.lang; return E.forecast_tomorrow ? PH.t("tomorrow", L) + " " + PH.fmt(PH.num(states, E.forecast_tomorrow) || 0, 1, L) + " kWh" : ""; ]]]'
+
+      # --- Energiefluss & Solarstrom ----------------------------------------
+      - type: grid
+        column_span: 3
+        cards:
+          - { type: custom:button-card, template: pl_head, icon: mdi:transmission-tower-export, variables: { key: flow_solar }, grid_options: { columns: full } }
+          - type: custom:layout-card
+            layout_type: custom:grid-layout
+            grid_options: { columns: full }
+            layout:
+              grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr))
+              grid-gap: 12px
+              margin: '0'
+              padding: '0'
+              align-items: stretch
+            cards:
+              - type: custom:button-card
+                template: pl_flow
+                tap_action: { action: none }
+                styles: { card: [ { height: 100% }, { box-sizing: border-box }, { align-content: center } ] }
+              - type: custom:button-card
+                template: pl_solar_split
+
+      # --- Verlauf heute ----------------------------------------------------
+      - type: grid
+        column_span: 3
+        cards:
+          - { type: custom:button-card, template: pl_head, icon: mdi:chart-areaspline, variables: { key: history_today }, grid_options: { columns: full } }
+          - type: custom:button-card
+            template: pl_chart
+            grid_options: { columns: full }
+            variables:
+              title_key: power
+              height: 300
+              group: 15
+              series: |-
+                [[[ const E = variables.energy;
+                    return [
+                      { id: E.pv_power, key: 'pv', color: '#ff9d2e' },
+                      { id: E.house_power, key: 'house_short', color: '#2fa8ff' },
+                      E.battery_power ? { id: E.battery_power, key: 'bat_chg_short', color: '#3dffb5', mode: 'neg' } : { id: E.battery_charge_power, key: 'bat_chg_short', color: '#3dffb5' },
+                      E.battery_power ? { id: E.battery_power, key: 'bat_dis_short', color: '#2fe0a0', mode: 'pos', invert: true } : { id: E.battery_discharge_power, key: 'bat_dis_short', color: '#2fe0a0', invert: true },
+                      E.import_power ? { id: E.import_power, key: 'grid_import', color: '#b46bff' } : { id: E.grid_power, key: 'grid_import', color: '#b46bff', mode: 'pos' },
+                      E.export_power ? { id: E.export_power, key: 'grid_export', color: '#b89aff', invert: true } : { id: E.grid_power, key: 'grid_export', color: '#b89aff', mode: 'neg', invert: true },
+                    ]; ]]]
+          - type: custom:button-card
+            template: pl_chart
+            grid_options: { columns: full }
+            variables:
+              title_key: battery_soc
+              height: 170
+              unit: '%'
+              min: 0
+              max: 100
+              decimals: 0
+              series: '[[[ return [{ id: variables.energy.battery_soc, key: "soc", color: "#3dffb5", mode: "raw" }]; ]]]'
+
+      # --- Detail-Popups (Bubble Card) --------------------------------------
+      - type: grid
+        cards:
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: '#pv'
+            name: Photovoltaik
+            icon: mdi:solar-power-variant
+            bg_color: '#0a111c'
+            bg_opacity: 88
+            bg_blur: 14
+            cards:
+              - type: horizontal-stack
+                cards:
+                  - { type: custom:button-card, template: pl_tile, name: String 1, icon: mdi:solar-panel, variables: { unit: w, col: '#ffb547', id: '[[[ return (variables.energy.strings || [])[0] || "" ]]]' } }
+                  - { type: custom:button-card, template: pl_tile, name: String 2, icon: mdi:solar-panel, variables: { unit: w, col: '#ff9d2e', id: '[[[ return (variables.energy.strings || [])[1] || "" ]]]' } }
+                  - { type: custom:button-card, template: pl_tile, name: String 3, icon: mdi:solar-panel, variables: { unit: w, col: '#ff7a3d', id: '[[[ return (variables.energy.strings || [])[2] || "" ]]]' } }
+              - type: custom:button-card
+                template: pl_chart
+                variables:
+                  title_key: strings_today
+                  unit: W
+                  decimals: 0
+                  series: |-
+                    [[[ const c = ['#ffb547', '#ff9d2e', '#ff7a3d', '#ffd36b', '#ff5e3a', '#ffe2a8'];
+                        return (variables.energy.strings || []).map((id, i) => ({ id, name: 'String ' + (i + 1), color: c[i % c.length], mode: 'raw' })); ]]]
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: '#haus'
+            name: Hausverbrauch
+            icon: mdi:home-lightning-bolt-outline
+            bg_color: '#0a111c'
+            bg_opacity: 88
+            bg_blur: 14
+            cards:
+              - type: horizontal-stack
+                cards:
+                  - { type: custom:button-card, template: pl_tile, icon: mdi:power-plug-battery, variables: { key: backup_circuit, unit: w, col: '#42cfff', id: '[[[ return variables.energy.backup_power ]]]' } }
+                  - type: custom:button-card
+                    template: pl_tile
+                    icon: mdi:solar-power
+                    variables:
+                      key: direct_from_pv
+                      col: '#ffb547'
+                      id: '[[[ return variables.energy.direct_today ]]]'
+                      text: |-
+                        [[[ const E = variables.energy, n = (id) => PH.num(states, id) || 0;
+                            return PH.fmt(Math.max(0, n(E.direct_today) - (E.direct_includes_export ? n(E.grid_export_today) : 0)), 1, variables.lang) + PH.unit('kWh'); ]]]
+              - type: custom:button-card
+                template: pl_chart
+                variables:
+                  title_key: house_today
+                  series: '[[[ return [{ id: variables.energy.house_power, key: "house_short", color: "#2fa8ff" }]; ]]]'
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: '#akku'
+            name: Batterie-Speicher
+            icon: mdi:home-battery
+            bg_color: '#0a111c'
+            bg_opacity: 88
+            bg_blur: 14
+            cards:
+              - type: custom:button-card
+                template: pl_chart
+                variables:
+                  title_key: battery_soc
+                  height: 200
+                  unit: '%'
+                  min: 0
+                  max: 100
+                  decimals: 0
+                  series: '[[[ return [{ id: variables.energy.battery_soc, key: "soc", color: "#3dffb5", mode: "raw" }]; ]]]'
+              - type: horizontal-stack
+                cards:
+                  - { type: custom:button-card, template: pl_tile, icon: mdi:battery-high, variables: { key: stored, unit: kwh, col: '#3dffb5', id: '[[[ return variables.energy.battery_energy ]]]' } }
+                  - { type: custom:button-card, template: pl_tile, icon: mdi:battery-outline, variables: { key: capacity, unit: kwh, col: '#2fe0a0', id: '[[[ return variables.energy.battery_capacity ]]]' } }
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: '#netz'
+            name: Stromnetz
+            icon: mdi:transmission-tower
+            bg_color: '#0a111c'
+            bg_opacity: 88
+            bg_blur: 14
+            cards:
+              - type: horizontal-stack
+                cards:
+                  - { type: custom:button-card, template: pl_tile, name: L1, icon: mdi:sine-wave, variables: { unit: w, col: '#b89aff', id: '[[[ return (variables.energy.phases || [])[0] || "" ]]]' } }
+                  - { type: custom:button-card, template: pl_tile, name: L2, icon: mdi:sine-wave, variables: { unit: w, col: '#b89aff', id: '[[[ return (variables.energy.phases || [])[1] || "" ]]]' } }
+                  - { type: custom:button-card, template: pl_tile, name: L3, icon: mdi:sine-wave, variables: { unit: w, col: '#b89aff', id: '[[[ return (variables.energy.phases || [])[2] || "" ]]]' } }
+              - type: horizontal-stack
+                cards:
+                  - { type: custom:button-card, template: pl_tile, icon: mdi:transmission-tower-import, variables: { key: import_today_s, unit: kwh, col: '#b46bff', id: '[[[ return variables.energy.grid_import_today ]]]' } }
+                  - { type: custom:button-card, template: pl_tile, icon: mdi:transmission-tower-export, variables: { key: export_today_s, unit: kwh, col: '#b89aff', id: '[[[ return variables.energy.grid_export_today ]]]' } }

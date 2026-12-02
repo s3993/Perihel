@@ -63,6 +63,19 @@
       // Batterien / Sauger / Einstellungen
       almost_empty: 'fast leer', all_n_ok: 'in Ordnung', lowest: 'niedrigste', last: 'zuletzt',
       power_price: 'Strom', prices_etc: 'Preise & Co.',
+      // Energie-Dashboard
+      overview: 'Übersicht', pv: 'PV', storage: 'Speicher', grid: 'Netz', consumers: 'Verbraucher', statistics: 'Statistik', costs: 'Kosten',
+      day_overview: 'Tag im Überblick', today_h: 'Heute', costs_today: 'Kosten heute', right_now: 'Jetzt gerade', flow_solar: 'Energiefluss & Solarstrom',
+      history_today: 'Verlauf heute', pv_yield: 'PV-Ertrag', consumption: 'Verbrauch', exported: 'Eingespeist', autarky: 'Autarkie', self_consumption: 'Eigenverbrauch',
+      bat_in_out: 'Akku geladen / entladen', co2_saved: 'CO₂ eingespart', total: 'gesamt', feed_in_comp: 'Einspeisevergütung', pv_savings: 'Ersparnis durch PV',
+      self_used: 'selbst genutzt', total_benefit: 'Vorteil gesamt', savings_plus_comp: 'Ersparnis + Vergütung', bill_today: 'Stromrechnung heute', credit: 'Gutschrift',
+      without_pv: 'ohne PV wären es', would_be: 'gewesen', forecast: 'Prognose', forecast_rest: 'Prognose Rest heute', tomorrow: 'morgen', wallbox: 'Wallbox',
+      grid_feed: 'Netzeinspeisung', meter_missing: 'Zähler fehlt', pv_generated: 'PV erzeugt', bat_charged: 'Akku geladen', bat_discharged: 'Akku entladen',
+      autarky_caps: 'AUTARKIE', selfcons_caps: 'EIGENVERBRAUCH', of_forecast: 'Prognose', where_solar: 'Wohin geht der Solarstrom?', direct_use: 'Direktverbrauch',
+      into_battery: 'In den Akku', pv_today_kwh: 'kWh PV heute', power: 'Leistung', battery_soc: 'Batterie-Ladestand', soc: 'Ladestand', house_short: 'Haus',
+      bat_chg_short: 'Akku lädt', bat_dis_short: 'Akku entlädt', now: 'Jetzt', loading: 'Lade Verlauf …', no_data: 'Keine Daten', strings_today: 'Strings heute',
+      backup_circuit: 'Backup-Kreis', direct_from_pv: 'Direkt aus PV', house_today: 'Hausverbrauch heute', stored: 'Gespeichert', capacity: 'Kapazität',
+      photovoltaics: 'Photovoltaik', battery_storage: 'Batterie-Speicher', power_grid: 'Stromnetz', import_today_s: 'Bezug heute', export_today_s: 'Einspeisung heute',
     },
     en: {
       night: 'Good night', morning: 'Good morning', noon: 'Lunchtime', day: 'Good afternoon', evening: 'Good evening',
@@ -97,6 +110,18 @@
       active: 'active', quiet: 'All quiet',
       almost_empty: 'almost empty', all_n_ok: 'OK', lowest: 'lowest', last: 'last',
       power_price: 'Power', prices_etc: 'Prices & more',
+      overview: 'Overview', pv: 'Solar', storage: 'Storage', grid: 'Grid', consumers: 'Consumers', statistics: 'Statistics', costs: 'Costs',
+      day_overview: 'Day at a glance', today_h: 'Today', costs_today: 'Costs today', right_now: 'Right now', flow_solar: 'Energy flow & solar',
+      history_today: 'Today', pv_yield: 'Solar yield', consumption: 'Consumption', exported: 'Exported', autarky: 'Self-sufficiency', self_consumption: 'Self-consumption',
+      bat_in_out: 'Battery charged / discharged', co2_saved: 'CO₂ saved', total: 'total', feed_in_comp: 'Feed-in revenue', pv_savings: 'Savings from solar',
+      self_used: 'self-used', total_benefit: 'Total benefit', savings_plus_comp: 'Savings + feed-in', bill_today: 'Power bill today', credit: 'credit',
+      without_pv: 'without solar it would have been', would_be: '', forecast: 'Forecast', forecast_rest: 'Forecast rest of today', tomorrow: 'tomorrow', wallbox: 'Wallbox',
+      grid_feed: 'Grid export', meter_missing: 'meter missing', pv_generated: 'Solar generated', bat_charged: 'Battery charged', bat_discharged: 'Battery discharged',
+      autarky_caps: 'SELF-SUFFICIENCY', selfcons_caps: 'SELF-CONSUMPTION', of_forecast: 'forecast', where_solar: 'Where does the solar power go?', direct_use: 'Direct use',
+      into_battery: 'Into the battery', pv_today_kwh: 'kWh solar today', power: 'Power', battery_soc: 'Battery level', soc: 'Level', house_short: 'Home',
+      bat_chg_short: 'Battery charging', bat_dis_short: 'Battery discharging', now: 'Now', loading: 'Loading history …', no_data: 'No data', strings_today: 'Strings today',
+      backup_circuit: 'Backup circuit', direct_from_pv: 'Direct from solar', house_today: 'Home usage today', stored: 'Stored', capacity: 'Capacity',
+      photovoltaics: 'Solar', battery_storage: 'Battery storage', power_grid: 'Power grid', import_today_s: 'Imported today', export_today_s: 'Exported today',
     },
   };
 
@@ -110,7 +135,7 @@
   };
 
   const PH = {
-    version: '0.1.1',
+    version: '0.2.0',
     I18N,
     lang: pick,
     t: (key, lang) => { const l = pick(lang); return (I18N[l] && I18N[l][key]) ?? I18N.de[key] ?? key; },
@@ -136,6 +161,24 @@
       if (d < 1440) return s + Math.round(d / 60) + ' ' + PH.t('hrs', lang);
       return s + Math.round(d / 1440) + ' ' + PH.t('days', lang);
     },
+    // Leistung in kW, egal ob die Entität W oder kW liefert
+    kw: (states, id) => { const v = PH.num(states, id); if (v === null) return null; return states[id]?.attributes?.unit_of_measurement === 'kW' ? v : v / 1000; },
+    // Preis aus input_number oder Standardwert
+    price: (states, P, key, def) => { const v = PH.num(states, (P || {})[key]); return v === null ? def : v; },
+    // Hausverbrauch heute (kWh): eigener Zähler, sonst aus Verbrauch − Einspeisung + Bezug
+    consToday: (states, E) => {
+      const n = (id) => PH.num(states, id) || 0;
+      const h = E.house_today && states[E.house_today];
+      const v = parseFloat(h?.state);
+      if (h && !isNaN(v)) {
+        const lr = h.attributes?.last_reset ? new Date(h.attributes.last_reset) : null;
+        const plaus = v <= n(E.grid_import_today) + n(E.pv_today) + n(E.battery_discharged_today) + 3;
+        if (plaus && (!lr || (lr.toDateString() === new Date().toDateString()))) return v;
+      }
+      return Math.max(0, n(E.consumption_today) - (E.consumption_includes_export === false ? 0 : n(E.grid_export_today)) + n(E.grid_import_today));
+    },
+    // Selbst genutzter Solarstrom heute (kWh)
+    ownToday: (states, E) => Math.max(0, PH.consToday(states, E) - (PH.num(states, E.grid_import_today) || 0)),
     unit: (u) => `<span class="ph-u" style="font-size:13px;font-weight:600;color:#c9d6e8;margin-left:4px">${u}</span>`,
     off: (lang) => `<span style="color:#6b7a90;font-size:16px">${PH.t('offline', lang)}</span>`,
   };
