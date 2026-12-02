@@ -219,7 +219,7 @@ pl_header:
             <div class="logo" ${home ? `onclick="history.pushState(null,'','${home}');window.dispatchEvent(new CustomEvent('location-changed'))"` : ''}>
               <div class="bl">
                 <img class="ph" src="/local/perihel/perihel-logo.svg?v=1" alt="Perihel">
-                <div class="by"><span>by</span><img class="lw" src="/local/perihel/letitworxx-logo.svg?v=1" alt="Let-IT-Worxx"></div>
+                <a class="by" href="https://www.let-it-worxx.de" target="_blank" rel="noopener" title="www.let-it-worxx.de" onclick="event.stopPropagation()"><span>by</span><img class="lw" src="/local/perihel/letitworxx-logo.svg?v=1" alt="Let-IT-Worxx"></a>
               </div>
             </div>
             <div class="mid">
@@ -254,7 +254,8 @@ pl_header:
     .logo { display: flex; align-items: center; cursor: pointer; }
     .bl { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .bl img.ph { display: block; height: 64px; width: auto; }
-    .by { display: flex; align-items: center; gap: 8px; margin-right: 6px; }
+    .by { display: flex; align-items: center; gap: 8px; margin-right: 6px; text-decoration: none; cursor: pointer; border-radius: 8px; transition: filter .2s, transform .2s; }
+    .by:hover { filter: drop-shadow(0 0 6px rgba(255,138,31,.75)); transform: translateY(-1px); }
     .by span { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #c9d6e8; opacity: .7; }
     .by img.lw { display: block; height: 28px; width: auto; }
     .mid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
