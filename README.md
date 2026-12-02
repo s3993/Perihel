@@ -20,31 +20,78 @@ Kein Suchen in hunderten Zeilen YAML.
 ### Startseite
 <p align="center"><img src="docs/screenshots/start-de.jpg" alt="Perihel Startseite" width="100%"></p>
 
-### Energie · Übersicht
-<p align="center"><img src="docs/screenshots/energie-de.jpg" alt="Perihel Energie-Übersicht" width="100%"></p>
+### Energie
+<p align="center"><img src="docs/screenshots/energie-de.jpg" alt="Energie – Übersicht" width="100%"></p>
+
+<table>
+<tr>
+<td width="50%"><b>Photovoltaik</b><br><img src="docs/screenshots/energie-pv.jpg" alt="Energie – Photovoltaik"></td>
+<td width="50%"><b>Speicher</b><br><img src="docs/screenshots/energie-speicher.jpg" alt="Energie – Speicher"></td>
+</tr>
+<tr>
+<td><b>Netz</b><br><img src="docs/screenshots/energie-netz.jpg" alt="Energie – Netz"></td>
+<td><b>Verbraucher</b><br><img src="docs/screenshots/energie-verbraucher.jpg" alt="Energie – Verbraucher"></td>
+</tr>
+<tr>
+<td><b>Statistik</b><br><img src="docs/screenshots/energie-statistik.jpg" alt="Energie – Statistik"></td>
+<td><b>Kosten</b><br><img src="docs/screenshots/energie-kosten.jpg" alt="Energie – Kosten"></td>
+</tr>
+</table>
+
+### Alle weiteren Dashboards
+
+<table>
+<tr>
+<td width="50%"><b>Heizung</b><br><img src="docs/screenshots/heizung.jpg" alt="Heizung"></td>
+<td width="50%"><b>Thermostate &amp; Technik</b><br><img src="docs/screenshots/sensoren.jpg" alt="Sensoren"></td>
+</tr>
+<tr>
+<td><b>Lampen</b><br><img src="docs/screenshots/lampen.jpg" alt="Lampen"></td>
+<td><b>Küche</b><br><img src="docs/screenshots/kueche.jpg" alt="Küche"></td>
+</tr>
+<tr>
+<td><b>Medien</b><br><img src="docs/screenshots/medien.jpg" alt="Medien"></td>
+<td><b>Anwesenheit</b><br><img src="docs/screenshots/anwesenheit.jpg" alt="Anwesenheit"></td>
+</tr>
+<tr>
+<td><b>Batterien</b><br><img src="docs/screenshots/batterien.jpg" alt="Batterien"></td>
+<td><b>Netzwerk &amp; Server</b><br><img src="docs/screenshots/netzwerk.jpg" alt="Netzwerk"></td>
+</tr>
+<tr>
+<td><b>E-Auto</b><br><img src="docs/screenshots/eauto.jpg" alt="E-Auto"></td>
+<td><b>Saugroboter</b><br><img src="docs/screenshots/sauger.jpg" alt="Saugroboter"></td>
+</tr>
+<tr>
+<td><b>Heizöl</b><br><img src="docs/screenshots/oel.jpg" alt="Heizöl"></td>
+<td><b>Garten &amp; Zisterne</b><br><img src="docs/screenshots/garten.jpg" alt="Garten"></td>
+</tr>
+<tr>
+<td><b>Wetter</b><br><img src="docs/screenshots/wetter.jpg" alt="Wetter"></td>
+<td><b>Einstellungen</b><br><img src="docs/screenshots/einstellungen.jpg" alt="Einstellungen"></td>
+</tr>
+</table>
 
 ### Auf dem Handy
 <p align="center">
-  <img src="docs/screenshots/start-mobile.jpg" alt="Startseite mobil" width="300">
+  <img src="docs/screenshots/start-mobile.jpg" alt="Startseite mobil" width="260">
   &nbsp;
-  <img src="docs/screenshots/energie-mobile.jpg" alt="Energie mobil" width="300">
+  <img src="docs/screenshots/energie-mobile.jpg" alt="Energie mobil" width="260">
+  &nbsp;
+  <img src="docs/screenshots/heizung-mobile.jpg" alt="Heizung mobil" width="260">
 </p>
 
-Weitere Dashboards bekommen ihre Vorschau, sobald sie fertig portiert sind.
-
-## Was drin ist (v0.2)
+## Was drin ist (v0.3)
 
 | Teil | Inhalt |
 |---|---|
 | Startseite | Kopfzeile, Hinweis-Chips, Störungsbanner, Energiefluss (PV, Akku, Netz, Haus, E-Auto), 14 Bereichs-Kacheln |
-| Energie · Übersicht | Tag im Überblick (Autarkie, Eigenverbrauch, Sonnenbogen), Heute, Kosten heute, Jetzt gerade, Energiefluss, „Wohin geht der Solarstrom?“, Verlaufsdiagramme, Detail-Popups |
-| Perihel-Diagramme | eigene Glas-Diagramme direkt aus der HA-Historie – kein apexcharts nötig |
+| Energie | Übersicht, Photovoltaik, Speicher, Netz, Verbraucher, Statistik (30 Tage / 12 Monate), Kosten |
+| 14 weitere Dashboards | Heizung, Thermostate & Technik, Lampen, Küche, Medien, Anwesenheit, Batterien, Netzwerk, E-Auto, Saugroboter, Heizöl, Garten, Wetter, Einstellungen |
+| Kopfbereich je Seite | rechnet die wichtigsten Kennzahlen automatisch aus (z. B. Ø Innentemperatur, offene Fenster, Lichter an, Reichweite …) |
+| Kacheln aus der Config | Räume mit Soll-Temperatur ±, Lampen/Schalter zum Antippen, Player mit Play/Weiter, Steckdosen mit Kosten, Geräte mit Fortschritt, Aktionen, Personen, Server online/offline |
+| Perihel-Diagramme | Verläufe direkt aus der HA-Historie und Balken aus der Langzeitstatistik – kein apexcharts nötig |
 | Theme „Perihel“ | Glas-Karten, Sternenhimmel-Hintergrund, passende Farben für HA-eigene Seiten |
 | `perihel.js` | Sprachen DE/EN, Hilfsfunktionen, **Lite-Modus** für Echo Show & alte Tablets |
-| Module | E-Auto, Heizöltank, Zisterne, Saugroboter, Netzwerk, Heizung, Lampen, Küche, Medien – einzeln abschaltbar |
-
-Weitere Ansichten (Energie: PV, Speicher, Netz, Verbraucher, Statistik, Kosten) und Dashboards (Heizung, Sensoren, Medien, Küche, Anwesenheit, Batterien, Netzwerk,
-Lampen, E-Auto, Öl, Garten, Wetter, Saugroboter, Einstellungen) folgen.
 
 ## Voraussetzungen
 
@@ -62,15 +109,146 @@ Lampen, E-Auto, Öl, Garten, Wetter, Saugroboter, Einstellungen) folgen.
 2. **Config anlegen:** `perihel/config.example.yaml` kopieren nach
    `/config/perihel/templates/config.yaml` und deine Entitäten eintragen.
    Tipp: Entwicklerwerkzeuge → Zustände zeigt alle Entitäts-IDs.
-3. **configuration.yaml ergänzen** – siehe `install/configuration.yaml.snippet`.
+3. **Helfer anlegen** – siehe nächster Abschnitt.
+4. **configuration.yaml ergänzen** – siehe `install/configuration.yaml.snippet`.
    Hast du schon einen `frontend:`- oder `lovelace:`-Block, nur die fehlenden Zeilen ergänzen.
-4. **Home Assistant neu starten.** In der Seitenleiste erscheint „Perihel“.
+   Dashboards, die du nicht brauchst, lässt du einfach weg.
+5. **Home Assistant neu starten.** In der Seitenleiste erscheinen „Perihel“ und „Energie“ –
+   alle anderen Seiten erreichst du über die Kacheln und die Navigationsleiste.
+
+## Helfer anlegen
+
+Perihel rechnet Kosten, Ersparnis und Vergütung mit deinen Preisen. Dafür brauchst du ein paar
+**Helfer**, die du einmal anlegst und dann jederzeit im Dashboard „Einstellungen“ ändern kannst.
+
+| Helfer | Entitäts-ID (Vorschlag) | Einstellungen | Wofür | Nötig? |
+|---|---|---|---|---|
+| Strompreis | `input_number.strompreis` | 0 – 1, Schritt 0,001, Einheit `€/kWh` | Stromkosten, Ersparnis durch PV, Steckdosen-Kosten | empfohlen¹ |
+| Einspeisevergütung | `input_number.einspeiseverguetung` | 0 – 0,5, Schritt 0,0001, Einheit `€/kWh` | Vergütung, Vorteil gesamt | empfohlen¹ |
+| Heizölpreis | `input_number.heizoelpreis` | 0 – 3, Schritt 0,01, Einheit `€/L` | Wert des Tankinhalts, Volltanken | nur mit Öltank |
+| Wasserpreis | `input_number.wasserpreis` | 0 – 10, Schritt 0,01, Einheit `€/m³` | Wert des Zisternenvorrats | nur mit Zisterne |
+
+¹ Ohne diese Helfer rechnet Perihel mit 0,30 €/kWh Strompreis und 0,08 €/kWh Vergütung.
+
+Die Entitäts-IDs trägst du in deiner `config.yaml` unter `prices:` ein. Andere Namen sind kein
+Problem – Hauptsache, die ID in der Config stimmt.
+
+### So legst du einen Helfer an (in der Oberfläche)
+
+1. **Einstellungen → Geräte & Dienste → Helfer** öffnen.
+2. Unten rechts **„Helfer erstellen“** → **„Zahlenwert“** (englisch *Number*) wählen.
+3. Name eintragen, z. B. `Strompreis` – daraus wird automatisch `input_number.strompreis`.
+4. Minimum, Maximum, Schrittweite und Maßeinheit wie in der Tabelle eintragen.
+   Als Anzeigemodus **„Eingabefeld“** wählen (genauer als ein Schieberegler).
+5. **Erstellen** – dann den Helfer anklicken und deinen aktuellen Preis eintragen.
+
+### Oder per YAML (in die configuration.yaml)
+
+```yaml
+input_number:
+  strompreis:
+    name: Strompreis
+    min: 0
+    max: 1
+    step: 0.001
+    unit_of_measurement: "€/kWh"
+    mode: box
+    icon: mdi:currency-eur
+  einspeiseverguetung:
+    name: Einspeisevergütung
+    min: 0
+    max: 0.5
+    step: 0.0001
+    unit_of_measurement: "€/kWh"
+    mode: box
+    icon: mdi:cash-plus
+  heizoelpreis:          # nur mit Öltank
+    name: Heizölpreis
+    min: 0
+    max: 3
+    step: 0.01
+    unit_of_measurement: "€/L"
+    mode: box
+  wasserpreis:           # nur mit Zisterne
+    name: Wasserpreis
+    min: 0
+    max: 10
+    step: 0.01
+    unit_of_measurement: "€/m³"
+    mode: box
+```
+
+Danach **Entwicklerwerkzeuge → YAML → Eingabe-Zahlen neu laden** (oder HA neu starten).
+
+### Tageszähler, falls dein Wechselrichter keine liefert
+
+Die Energie-Seiten brauchen Tageswerte in kWh (PV heute, Netzbezug heute, Einspeisung heute …).
+Die meisten Wechselrichter-Integrationen bringen diese mit. Fehlen sie, legst du sie als Helfer an:
+
+1. **Nur Leistung in W vorhanden?** → Helfer **„Integral (Riemann-Summe)“** anlegen:
+   Eingangssensor = dein Leistungssensor, Methode *Links*, metrisches Präfix *k (Kilo)*,
+   Zeiteinheit *Stunden*. Ergebnis: ein Gesamtzähler in kWh.
+2. **Gesamtzähler in kWh vorhanden?** → Helfer **„Verbrauchszähler“** (*Utility Meter*) anlegen:
+   Eingangssensor = der Gesamtzähler, Zurücksetzungszyklus **täglich**.
+   Diesen Tageszähler trägst du dann in der Config ein (z. B. `grid_import_today`).
+
+Für die Balkendiagramme (Statistik, Kosten, letzte 30 Tage) nutzt Perihel die
+**Langzeitstatistik** von Home Assistant. Das klappt mit allen Zählern, die eine
+`state_class` haben – Verbrauchszähler und Wechselrichter-Zähler haben sie automatisch.
+
+### Optional: Störungsbanner der Solaranlage
+
+Das Banner erscheint, wenn der in `energy.problem` eingetragene `binary_sensor` an ist.
+Er kann die Attribute `stufe` (`hinweis` oder `fehler`) und `meldungen` (Liste) haben.
+Ein einfaches Beispiel als Template-Sensor:
+
+```yaml
+template:
+  - binary_sensor:
+      - name: Solaranlage Problem
+        unique_id: solaranlage_problem
+        state: "{{ states('sensor.wechselrichter_status') not in ['Run', 'Standby'] }}"
+        attributes:
+          stufe: "fehler"
+          meldungen: "{{ [states('sensor.wechselrichter_status')] }}"
+```
+
+## Seiten einrichten
+
+Jede Seite zeigt oben einen Kopfbereich mit Kennzahlen – der kommt automatisch aus den Modulen
+deiner Config. Darunter stehen **Abschnitte mit Kacheln**, die du in der `config.yaml` unter
+`pages:` festlegst:
+
+```yaml
+pages:
+  heating:
+    - title: Wohnbereich
+      icon: mdi:sofa
+      items:
+        - entity: climate.wohnzimmer       # Raum mit Soll-Temperatur − / +
+          name: Wohnzimmer
+          temp: sensor.wohnzimmer_temperatur
+          valves: [sensor.wohnzimmer_ventil]
+          windows: [binary_sensor.wohnzimmer_fenster]
+  lights:
+    - title: Wohnzimmer
+      icon: mdi:sofa
+      items: [light.decke, light.stehlampe]   # antippen = an/aus
+  presence:
+    - { title: Familie, icon: mdi:account-group, auto: people }
+```
+
+Die Art der Kachel erkennt Perihel selbst (Licht, Raum, Player, Aktion, Wert …). Alle
+Möglichkeiten – Steckdosen mit Kosten, Geräte mit Fortschritt, Server online/offline,
+Preisumrechnung – stehen kommentiert in `config.example.yaml`.
 
 ## Bedienung
 
 - **Sprache:** `lang: auto` nimmt die Sprache deines HA-Profils; `de` oder `en` erzwingt sie.
 - **Module abschalten:** `enabled: false` – die Kachel verschwindet.
 - **Kachel-Ziele:** unter `dashboards:` – leerer Wert blendet die Kachel aus.
+- **Kacheln:** antippen schaltet bzw. öffnet die Details; bei Schaltern öffnet ein langer Druck
+  (Rechtsklick) die Details.
 - **Lite-Modus:** wird auf Echo Show automatisch aktiv. Erzwingen per URL `?lite=1`, aus mit `?lite=0`.
 - **Eigenes Hintergrundbild:** im Theme `lovelace-background` anpassen.
 
@@ -86,18 +264,40 @@ MIT © Tobi · Let-IT-Worxx
 greeting with presence, alert chips and link tiles for every area of your home – in English and German.
 Everything about **your** home lives in **one file**: `config.yaml`.
 
-**Preview** (sample data):
-
 <p align="center"><img src="docs/screenshots/start-en.jpg" alt="Perihel start page" width="100%"></p>
 <p align="center"><img src="docs/screenshots/energie-en.jpg" alt="Perihel energy overview" width="100%"></p>
+
+**Included:** home page, energy (overview, solar, storage, grid, consumers, statistics, costs) and
+14 more dashboards: heating, thermostats & tech, lights, kitchen, media, presence, batteries,
+network, EV, robot vacuum, heating oil, garden, weather, settings. Screenshots of all pages are in the German section above.
 
 **Requirements:** button-card, layout-card and Bubble Card (HACS → Frontend).
 
 **Install:**
 1. Copy `www/perihel/` → `/config/www/perihel/`, `perihel/` → `/config/perihel/`, `themes/perihel.yaml` → `/config/themes/`.
 2. Copy `perihel/config.example.yaml` to `/config/perihel/templates/config.yaml` and enter your entities.
-3. Add `install/configuration.yaml.snippet` to your `configuration.yaml` (merge with existing `frontend:`/`lovelace:` blocks).
-4. Restart Home Assistant – "Perihel" appears in the sidebar.
+3. Create the helpers (below).
+4. Add `install/configuration.yaml.snippet` to your `configuration.yaml` (merge with existing `frontend:`/`lovelace:` blocks; leave out dashboards you don't need).
+5. Restart Home Assistant – "Perihel" and "Energie" appear in the sidebar, all other pages are reached via tiles and the navigation bar.
+
+**Helpers:** Perihel calculates costs with your prices. Create these under
+**Settings → Devices & services → Helpers → Create helper → Number** (display mode *input field*)
+and put their IDs under `prices:` in your config:
+
+| Helper | Suggested ID | Settings | Needed? |
+|---|---|---|---|
+| Power price | `input_number.strompreis` | 0 – 1, step 0.001, `€/kWh` | recommended (default 0.30) |
+| Feed-in tariff | `input_number.einspeiseverguetung` | 0 – 0.5, step 0.0001, `€/kWh` | recommended (default 0.08) |
+| Heating oil price | `input_number.heizoelpreis` | 0 – 3, step 0.01, `€/L` | only with oil tank |
+| Water price | `input_number.wasserpreis` | 0 – 10, step 0.01, `€/m³` | only with cistern |
+
+The YAML version is shown in the German section. If your inverter has no daily kWh counters, create an
+**Integral (Riemann sum)** helper (W → kWh total) and a **Utility meter** helper with a **daily** reset cycle.
+Bar charts use Home Assistant's long-term statistics (works with any sensor that has a `state_class`).
+
+**Pages:** every page has a header with key figures calculated from your config, followed by sections of tiles you define under
+`pages:` in `config.yaml` (rooms, lights, players, plugs, appliances, actions, people, servers …).
+All options are documented in `config.example.yaml`.
 
 `lang: auto` follows your HA profile language. Modules switch off with `enabled: false`.
 Lite mode (no animations/blur) turns on automatically on Echo Show; force with `?lite=1`.

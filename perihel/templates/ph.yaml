@@ -1,14 +1,14 @@
 # ============================================================================
 #  PERIHEL – Kern-Helfer (PH) direkt in jeder Karte verfügbar machen.
-#  Automatisch aus www/perihel/perihel.js erzeugt – nicht von Hand bearbeiten.
+#  Automatisch aus www/perihel/perihel.js erzeugt (tools/gen_ph.py) – nicht von Hand bearbeiten.
 #  Sorgt dafür, dass die Karten auch funktionieren, wenn perihel.js
-#  (noch) nicht geladen ist.
+#  (noch) nicht geladen oder eine ältere Version im Browser-Cache ist.
 # ============================================================================
 pl_ph:
   variables:
     __ph: |-
       [[[
-      if (!(window.PH && window.PH.version)) {
+      if (!(window.PH && window.PH.version >= '0.3.0')) {
         (() => {
         const I18N = {
           de: {
@@ -66,6 +66,24 @@ pl_ph:
             bat_chg_short: 'Akku lädt', bat_dis_short: 'Akku entlädt', now: 'Jetzt', loading: 'Lade Verlauf …', no_data: 'Keine Daten', strings_today: 'Strings heute',
             backup_circuit: 'Backup-Kreis', direct_from_pv: 'Direkt aus PV', house_today: 'Hausverbrauch heute', stored: 'Gespeichert', capacity: 'Kapazität',
             photovoltaics: 'Photovoltaik', battery_storage: 'Batterie-Speicher', power_grid: 'Stromnetz', import_today_s: 'Bezug heute', export_today_s: 'Einspeisung heute',
+            // Seiten (v0.3)
+            sensors_tech: 'Thermostate & Technik', rooms: 'Räume', avg_inside: 'Ø innen', outside_now: 'Außen', valves_active: 'Ventile offen', windows_open_k: 'Fenster offen',
+            target: 'Soll', on: 'an', off: 'aus', open: 'offen', closed: 'zu', motion: 'Bewegung', no_motion: 'ruhig', online: 'online',
+            playing: 'spielt', paused: 'pausiert', idle: 'bereit', standby: 'Standby', lights_total: 'Lampen', all_off: 'Alle aus',
+            players: 'Player', now_playing: 'Läuft gerade', nothing_playing: 'Nichts läuft', people_home: 'zuhause', devices: 'Geräte',
+            sensors_n: 'Sensoren', avg_level: 'Ø Ladestand', below_20: 'unter 20 %', all_batteries: 'Alle Batterien',
+            download: 'Download', upload: 'Upload', internet: 'Internet', status: 'Status', start_clean: 'Start', pause: 'Pause', dock: 'Zur Station',
+            last_area: 'Letzte Fläche', range: 'Reichweite', charge_power: 'Ladeleistung', plugged: 'Kabel', lock_label: 'Schloss', locked: 'verriegelt', unlocked: 'offen', not_home: 'Unterwegs', location: 'Standort',
+            tank: 'Tank', liters: 'Liter', value: 'Wert', refill_cost: 'Volltanken', oil_price: 'Heizölpreis', days_left: 'Reicht noch',
+            sunrise: 'Sonnenaufgang', sunset: 'Sonnenuntergang', feels_like: 'Gefühlt', pressure: 'Luftdruck', precip: 'Niederschlag',
+            next_hours: 'Nächste Stunden', next_days: 'Nächste Tage', version: 'Version', language: 'Sprache', prices: 'Preise & Tarife',
+            strings: 'Strings', forecast_tomorrow: 'Prognose morgen', peak: 'Spitze', of_peak: 'der Anlagenleistung', phases: 'Phasen',
+            last_30d: 'Letzte 30 Tage', last_12m: 'Letzte 12 Monate', since_start: 'Seit Inbetriebnahme', per_day: 'pro Tag',
+            bill: 'Stromkosten', savings: 'Ersparnis', revenue: 'Vergütung', live_consumers: 'Verbraucher jetzt', top_consumers: 'Größte Verbraucher',
+            measured: 'gemessen', unmeasured: 'nicht erfasst', kitchen_power: 'Küche jetzt', appliances: 'Geräte', running_n: 'laufen', running_1: 'läuft',
+            plugs: 'Steckdosen', soc_48h: 'Ladestand 48 h', temperatures: 'Temperaturen', history: 'Verlauf', fill_level: 'Füllstand',
+            cleaning: 'reinigt', docked: 'an der Station', returning: 'fährt zurück', error: 'Fehler', ev_page_charging: 'Laden',
+            not_configured: 'Noch nichts eingerichtet – trage die Entitäten in config.yaml unter pages ein.', mo: 'Mo',
           },
           en: {
             night: 'Good night', morning: 'Good morning', noon: 'Lunchtime', day: 'Good afternoon', evening: 'Good evening',
@@ -112,6 +130,23 @@ pl_ph:
             bat_chg_short: 'Battery charging', bat_dis_short: 'Battery discharging', now: 'Now', loading: 'Loading history …', no_data: 'No data', strings_today: 'Strings today',
             backup_circuit: 'Backup circuit', direct_from_pv: 'Direct from solar', house_today: 'Home usage today', stored: 'Stored', capacity: 'Capacity',
             photovoltaics: 'Solar', battery_storage: 'Battery storage', power_grid: 'Power grid', import_today_s: 'Imported today', export_today_s: 'Exported today',
+            sensors_tech: 'Thermostats & tech', rooms: 'Rooms', avg_inside: 'Avg inside', outside_now: 'Outside', valves_active: 'valves open', windows_open_k: 'windows open',
+            target: 'Target', on: 'on', off: 'off', open: 'open', closed: 'closed', motion: 'Motion', no_motion: 'quiet', online: 'online',
+            playing: 'playing', paused: 'paused', idle: 'idle', standby: 'standby', lights_total: 'Lights', all_off: 'All off',
+            players: 'Players', now_playing: 'Now playing', nothing_playing: 'Nothing playing', people_home: 'at home', devices: 'Devices',
+            sensors_n: 'Sensors', avg_level: 'Avg level', below_20: 'below 20 %', all_batteries: 'All batteries',
+            download: 'Download', upload: 'Upload', internet: 'Internet', status: 'Status', start_clean: 'Start', pause: 'Pause', dock: 'Dock',
+            last_area: 'Last area', range: 'Range', charge_power: 'Charging power', plugged: 'Cable', lock_label: 'Lock', locked: 'locked', unlocked: 'unlocked', not_home: 'Away', location: 'Location',
+            tank: 'Tank', liters: 'litres', value: 'Value', refill_cost: 'Fill up', oil_price: 'Oil price', days_left: 'Lasts',
+            sunrise: 'Sunrise', sunset: 'Sunset', feels_like: 'Feels like', pressure: 'Pressure', precip: 'Precipitation',
+            next_hours: 'Next hours', next_days: 'Next days', version: 'Version', language: 'Language', prices: 'Prices & tariffs',
+            strings: 'Strings', forecast_tomorrow: 'Forecast tomorrow', peak: 'Peak', of_peak: 'of system power', phases: 'Phases',
+            last_30d: 'Last 30 days', last_12m: 'Last 12 months', since_start: 'Since commissioning', per_day: 'per day',
+            bill: 'Power costs', savings: 'Savings', revenue: 'Feed-in revenue', live_consumers: 'Consumers now', top_consumers: 'Top consumers',
+            measured: 'measured', unmeasured: 'not metered', kitchen_power: 'Kitchen now', appliances: 'Appliances', running_n: 'running', running_1: 'running',
+            plugs: 'Plugs', soc_48h: 'Level 48 h', temperatures: 'Temperatures', history: 'History', fill_level: 'Fill level',
+            cleaning: 'cleaning', docked: 'docked', returning: 'returning', error: 'Error', ev_page_charging: 'Charging',
+            not_configured: 'Nothing set up yet – add your entities in config.yaml under pages.', mo: 'Mon',
           },
         };
 
@@ -125,7 +160,7 @@ pl_ph:
         };
 
         const PH = {
-          version: '0.2.0',
+          version: '0.3.0',
           I18N,
           lang: pick,
           t: (key, lang) => { const l = pick(lang); return (I18N[l] && I18N[l][key]) ?? I18N.de[key] ?? key; },
@@ -172,6 +207,502 @@ pl_ph:
           unit: (u) => `<span class="ph-u" style="font-size:13px;font-weight:600;color:#c9d6e8;margin-left:4px">${u}</span>`,
           off: (lang) => `<span style="color:#6b7a90;font-size:16px">${PH.t('offline', lang)}</span>`,
         };
+        /* ---------------- Seiten-Bausteine (v0.3) ----------------
+         * PH.tap(ev, key)              Klick-Aktion aus dem Register ausführen
+         * PH.items(hass, items, lang)  Kacheln aus der Config als HTML
+         * PH.sections(hass, V, page)   alle Abschnitte einer Seite (config → pages.<page>)
+         * PH.chart(hass, V, self)      Verlaufsdiagramm (HA-Historie)
+         * PH.bars(hass, V, self)       Balken je Tag/Monat (HA-Langzeitstatistik)
+         * PH.forecast(hass, id, type, self)  Wettervorhersage (abonniert)
+         */
+        PH._reg = PH._reg || {};
+        const reg = (a) => { const k = 'a' + JSON.stringify(a).split('').reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7).toString(36).replace('-', 'n'); PH._reg[k] = a; return k; };
+        PH.reg = reg;
+        PH.tap = (ev, k) => {
+          try { ev && ev.stopPropagation && ev.stopPropagation(); } catch (e) { /* egal */ }
+          const a = PH._reg[k]; if (!a) return;
+          const hass = document.querySelector('home-assistant')?.hass;
+          if (a.do === 'more') {
+            const el = (ev && (ev.currentTarget || ev.target)) || document.querySelector('home-assistant');
+            el.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: a.id } }));
+          } else if (a.do === 'nav') {
+            history.pushState(null, '', a.path); window.dispatchEvent(new CustomEvent('location-changed'));
+          } else if (a.do === 'call' && hass) {
+            if (a.confirm && !window.confirm(a.confirm)) return;
+            const [d, s] = String(a.service).split('.');
+            hass.callService(d, s, a.data || {});
+          }
+        };
+        const on = (k, more) => `onclick="PH.tap(event,'${k}')"${more ? ` oncontextmenu="PH.tap(event,'${more}');return false"` : ''}`;
+        PH.on = on;
+        const BAD = ['unknown', 'unavailable', '', undefined, null];
+        const dom = (id) => String(id || '').split('.')[0];
+        const ICON = {
+          light: 'mdi:lightbulb', switch: 'mdi:toggle-switch-variant', fan: 'mdi:fan', input_boolean: 'mdi:toggle-switch-outline', automation: 'mdi:robot',
+          media_player: 'mdi:speaker', climate: 'mdi:thermostat', device_tracker: 'mdi:cellphone', person: 'mdi:account', button: 'mdi:gesture-tap-button',
+          script: 'mdi:script-text-play', scene: 'mdi:palette', input_number: 'mdi:tune-variant', number: 'mdi:tune-variant', select: 'mdi:form-dropdown',
+          input_select: 'mdi:form-dropdown', vacuum: 'mdi:robot-vacuum', lock: 'mdi:lock', cover: 'mdi:window-shutter', weather: 'mdi:weather-partly-cloudy',
+          sun: 'mdi:white-balance-sunny', todo: 'mdi:format-list-checks', update: 'mdi:package-up', siren: 'mdi:alarm-light',
+        };
+        const DC = {
+          temperature: 'mdi:thermometer', humidity: 'mdi:water-percent', battery: 'mdi:battery', power: 'mdi:flash', energy: 'mdi:lightning-bolt',
+          illuminance: 'mdi:brightness-5', window: 'mdi:window-open-variant', door: 'mdi:door', motion: 'mdi:motion-sensor', occupancy: 'mdi:motion-sensor',
+          moisture: 'mdi:water-alert', connectivity: 'mdi:lan-connect', problem: 'mdi:alert-circle', co2: 'mdi:molecule-co2', pressure: 'mdi:gauge',
+          data_rate: 'mdi:speedometer', duration: 'mdi:timer-outline', timestamp: 'mdi:clock-outline', voltage: 'mdi:sine-wave', current: 'mdi:current-ac',
+          volume: 'mdi:cup-water', water: 'mdi:water', gas: 'mdi:fire', signal_strength: 'mdi:wifi', plug: 'mdi:power-plug', opening: 'mdi:door-open',
+        };
+        PH.icon = (st, it) => (it && it.icon) || st?.attributes?.icon || DC[st?.attributes?.device_class] || ICON[dom(st?.entity_id)] || 'mdi:information-outline';
+        PH.name = (st, it) => (it && it.name) || st?.attributes?.friendly_name || st?.entity_id || '';
+        // Zustand übersetzt: HA-eigene Formatierung, sonst eigene
+        PH.state = (hass, st, L) => {
+          if (!st) return '—';
+          if (BAD.includes(st.state)) return PH.t('offline', L);
+          try { if (hass && hass.formatEntityState) return hass.formatEntityState(st); } catch (e) { /* weiter */ }
+          const v = parseFloat(st.state), u = st.attributes?.unit_of_measurement;
+          if (!isNaN(v) && /^-?[\d.]+$/.test(st.state)) return PH.fmt(v, Math.abs(v) < 10 && v % 1 ? 1 : (v % 1 ? 1 : 0), L) + (u ? ' ' + u : '');
+          const dc = st.attributes?.device_class;
+          if (dom(st.entity_id) === 'binary_sensor') {
+            const m = { window: ['open', 'closed'], door: ['open', 'closed'], opening: ['open', 'closed'], motion: ['motion', 'no_motion'], occupancy: ['motion', 'no_motion'], connectivity: ['online', 'offline'] }[dc] || ['on', 'off'];
+            return PH.t(st.state === 'on' ? m[0] : m[1], L);
+          }
+          return PH.t(st.state, L) === st.state ? st.state.charAt(0).toUpperCase() + st.state.slice(1).replace(/_/g, ' ') : PH.t(st.state, L);
+        };
+        const ACTIVE_OFF = ['off', 'idle', 'standby', 'unavailable', 'unknown', 'closed', 'not_home', 'docked', 'inactive', 'ready', 'finished', 'paused', 'locked', 'none', '0'];
+        const typeOf = (it, st) => {
+          if (it.type && it.type !== 'auto') return it.type;
+          const d = dom(it.entity);
+          if (it.trackers) return 'person';
+          if (it.power || it.today) return 'plug';
+          if (['light', 'switch', 'fan', 'input_boolean', 'automation', 'siren'].includes(d)) return 'toggle';
+          if (d === 'climate') return 'room';
+          if (d === 'media_player') return 'media';
+          if (['device_tracker', 'person'].includes(d)) return 'tracker';
+          if (['button', 'input_button', 'script', 'scene'].includes(d) || it.service) return 'action';
+          if (d === 'binary_sensor') return 'binary';
+          if (st?.attributes?.device_class === 'battery') return 'battery';
+          return 'value';
+        };
+        const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        PH.esc = esc;
+        const rgb = (st) => { const c = st?.attributes?.rgb_color; return c ? `rgb(${c.join(',')})` : null; };
+        // Eine Kachel -> HTML
+        PH.item = (hass, it, L, ctx = {}) => {
+          const S = hass.states, T = (k) => PH.t(k, L);
+          if (typeof it === 'string') it = { entity: it };
+          const st = S[it.entity];
+          const ty = typeOf(it, st);
+          let col = it.color || ctx.color || '#ffb547';
+          let name = PH.name(st, it), icon = PH.icon(st, it), val = PH.state(hass, st, L), sub = '', act = !!st && !ACTIVE_OFF.includes(st.state), extra = '', cls = '';
+          let click = reg({ do: 'more', id: it.entity });
+          const more = click;
+          const n = (id) => PH.num(S, id);
+          const fmtN = (id, d) => { const v = n(id); return v === null ? '—' : PH.fmt(v, d, L) + (S[id]?.attributes?.unit_of_measurement ? ' ' + S[id].attributes.unit_of_measurement : ''); };
+          if (it.sub) sub = S[it.sub] ? PH.state(hass, S[it.sub], L) : esc(it.sub);
+          switch (ty) {
+            case 'toggle': {
+              const d = dom(it.entity);
+              click = reg({ do: 'call', service: d === 'automation' ? 'automation.toggle' : 'homeassistant.toggle', data: { entity_id: it.entity } });
+              act = st?.state === 'on';
+              if (act && d === 'light') { col = it.color || rgb(st) || '#ffd36b'; const b = st.attributes?.brightness; sub = sub || (b ? Math.round(b / 2.55) + ' %' : T('on')); }
+              else sub = sub || (st ? (BAD.includes(st.state) ? T('offline') : T(act ? 'on' : 'off')) : '');
+              val = '';
+              cls = 'tg';
+              if (!it.icon && d === 'light' && !act) icon = 'mdi:lightbulb-outline';
+              break;
+            }
+            case 'action': {
+              const d = dom(it.entity);
+              const svc = it.service || (d === 'button' ? 'button.press' : d === 'input_button' ? 'input_button.press' : d === 'scene' ? 'scene.turn_on' : 'script.turn_on');
+              click = reg({ do: 'call', service: svc, data: it.data || (it.entity ? { entity_id: it.entity } : {}), confirm: it.confirm || null });
+              val = ''; sub = sub || (it.hint || ''); act = true; cls = 'ac';
+              icon = it.icon || (st ? PH.icon(st, {}) : 'mdi:gesture-tap');
+              if (!it.entity && !it.name) name = it.service;
+              break;
+            }
+            case 'room': {
+              const a = st?.attributes || {};
+              const cur = it.temp ? n(it.temp) : a.current_temperature;
+              const hum = it.humidity ? n(it.humidity) : a.current_humidity;
+              const tgt = a.temperature;
+              const vs = (it.valves || []).map(n).filter((v) => v !== null);
+              const vmax = vs.length ? Math.max(...vs) : null;
+              const wopen = (it.windows || []).some((w) => S[w]?.state === 'on' || S[w]?.state === 'open');
+              act = a.hvac_action === 'heating' || (vmax !== null && vmax > 0);
+              col = it.color || (wopen ? '#ffaa14' : act ? '#ff7a3d' : '#42cfff');
+              icon = it.icon || (wopen ? 'mdi:window-open-variant' : act ? 'mdi:radiator' : 'mdi:radiator-disabled');
+              val = cur == null || cur === '' ? T('offline') : PH.fmt(cur, 1, L) + PH.unit('°C');
+              sub = [tgt != null ? T('target') + ' ' + PH.fmt(tgt, 1, L) + ' °C' : '', hum != null ? PH.fmt(hum, 0, L) + ' %' : '', vmax !== null ? '<ha-icon icon="mdi:valve"></ha-icon>' + PH.fmt(vmax, 0, L) + ' %' : '', wopen ? T('window_open') : ''].filter(Boolean).join(' · ');
+              if (st && tgt != null) {
+                const step = it.step || 0.5;
+                const k1 = reg({ do: 'call', service: 'climate.set_temperature', data: { entity_id: it.entity, temperature: Math.round((tgt - step) * 10) / 10 } });
+                const k2 = reg({ do: 'call', service: 'climate.set_temperature', data: { entity_id: it.entity, temperature: Math.round((tgt + step) * 10) / 10 } });
+                extra = `<div class="bt"><span ${on(k1)}><ha-icon icon="mdi:minus"></ha-icon></span><span ${on(k2)}><ha-icon icon="mdi:plus"></ha-icon></span></div>`;
+              }
+              cls = 'wide';
+              break;
+            }
+            case 'media': {
+              const a = st?.attributes || {};
+              act = st?.state === 'playing';
+              const title = a.media_title || '', art = a.media_artist || a.media_album_name || a.app_name || '';
+              val = title ? esc(title) : PH.state(hass, st, L);
+              sub = title ? esc(art) || PH.state(hass, st, L) : (a.volume_level != null && st?.state !== 'off' ? '<ha-icon icon="mdi:volume-high"></ha-icon>' + Math.round(a.volume_level * 100) + ' %' : '');
+              const pic = a.entity_picture_local || a.entity_picture;
+              if (pic && st?.state !== 'off') extra += `<div class="art" style="background-image:url('${esc(pic)}')"></div>`;
+              if (st && !BAD.includes(st.state) && st.state !== 'off') {
+                const k1 = reg({ do: 'call', service: 'media_player.media_play_pause', data: { entity_id: it.entity } });
+                const k2 = reg({ do: 'call', service: 'media_player.media_next_track', data: { entity_id: it.entity } });
+                extra += `<div class="bt"><span ${on(k1)}><ha-icon icon="${act ? 'mdi:pause' : 'mdi:play'}"></ha-icon></span><span ${on(k2)}><ha-icon icon="mdi:skip-next"></ha-icon></span></div>`;
+              }
+              icon = it.icon || (/tv|fire|fernseh/i.test(it.entity) ? 'mdi:television' : 'mdi:speaker');
+              cls = 'wide';
+              break;
+            }
+            case 'person': {
+              const home = PH.home(S, it.trackers || [it.entity]);
+              const ts = (it.trackers || [it.entity]).map((i) => S[i]?.last_changed).filter(Boolean).sort().slice(-1)[0];
+              act = home; col = it.color || '#3dffb5';
+              val = T(home ? 'home' : 'away'); sub = ts ? PH.ago(ts, L) : '';
+              icon = it.icon || 'mdi:account';
+              click = reg({ do: 'more', id: (it.trackers || [it.entity])[0] });
+              extra = `<div class="ini" style="--c:${col}">${esc(name).charAt(0)}</div>`;
+              cls = 'person';
+              break;
+            }
+            case 'online': {
+              act = ['home', 'on', 'connected', 'online'].includes(st?.state);
+              col = it.color || (act ? '#3dffb5' : '#ff4b3a'); val = T(act ? 'online' : 'offline');
+              sub = sub || (st ? PH.ago(st.last_changed, L) : ''); icon = it.icon || (act ? 'mdi:server' : 'mdi:server-off');
+              if (!act && st) cls = 'warn';
+              break;
+            }
+            case 'tracker': {
+              act = st?.state === 'home'; val = PH.state(hass, st, L); sub = st ? PH.ago(st.last_changed, L) : '';
+              break;
+            }
+            case 'plug': {
+              const pid = it.power || it.entity;
+              const w = n(pid);
+              act = w !== null && w > (it.threshold ?? 3);
+              val = w === null ? T('offline') : PH.fmt(w, w < 10 ? 1 : 0, L) + PH.unit(S[pid]?.attributes?.unit_of_measurement || 'W');
+              const td = n(it.today);
+              const pr = PH.price(S, ctx.prices, 'power', null);
+              sub = td !== null ? T('today') + ' ' + PH.fmt(td, 2, L) + ' kWh' + (pr ? ' · ' + PH.fmt(td * pr, 2, L) + ' €' : '') : '';
+              icon = it.icon || 'mdi:power-plug';
+              click = reg({ do: 'more', id: pid });
+              if (it.switch) {
+                const k = reg({ do: 'call', service: 'homeassistant.toggle', data: { entity_id: it.switch } });
+                extra = `<div class="bt"><span class="${S[it.switch]?.state === 'on' ? 'son' : ''}" ${on(k)}><ha-icon icon="mdi:power"></ha-icon></span></div>`;
+              }
+              break;
+            }
+            case 'appliance': {
+              const s = st?.state || '';
+              act = !!st && !ACTIVE_OFF.includes(s) && !/(ready|inactive|finished|off|standby|bereit|aus)/i.test(s);
+              const pr = it.progress ? n(it.progress) : null;
+              const end = it.end && S[it.end] && !BAD.includes(S[it.end].state) ? new Date(S[it.end].state) : null;
+              sub = [pr !== null && act ? PH.fmt(pr, 0, L) + ' %' : '', end && act && !isNaN(end) ? '→ ' + end.toLocaleTimeString(PH.loc(L), { hour: '2-digit', minute: '2-digit' }) : ''].filter(Boolean).join(' · ') || sub;
+              if (pr !== null && act) extra = `<div class="pg"><i style="width:${Math.max(0, Math.min(100, pr))}%"></i></div>`;
+              break;
+            }
+            case 'battery': case 'level': {
+              const v = n(it.entity);
+              col = it.color || (v === null ? '#6b7a90' : v < 20 ? '#ff4b3a' : v < 40 ? '#ffaa14' : '#3dffb5');
+              act = v !== null;
+              val = v === null ? T('offline') : PH.fmt(v, 0, L) + PH.unit('%');
+              if (ty === 'battery') icon = it.icon || (v === null ? 'mdi:battery-unknown' : 'mdi:battery' + (v >= 95 ? '' : v < 10 ? '-outline' : '-' + Math.floor(v / 10) * 10));
+              if (v !== null) extra = `<div class="pg"><i style="width:${Math.max(2, Math.min(100, v))}%;background:${col}"></i></div>`;
+              if (ty === 'battery') sub = sub || (st ? PH.ago(st.last_changed, L) : '');
+              break;
+            }
+            case 'binary': {
+              act = st?.state === 'on';
+              const dc = st?.attributes?.device_class;
+              if (act && ['window', 'door', 'opening', 'moisture', 'problem', 'smoke', 'gas', 'safety'].includes(dc)) col = it.color || '#ffaa14';
+              if (dc === 'connectivity') { act = st?.state === 'on'; col = it.color || (act ? '#3dffb5' : '#ff4b3a'); act = true; }
+              sub = sub || (st ? PH.ago(st.last_changed, L) : '');
+              break;
+            }
+            default: {
+              // Wert: Zahl mit Einheit, optional Warnschwellen
+              const pr = it.price ? PH.price(S, ctx.prices, it.price, null) : null;
+              const v = n(it.entity), u = it.price ? '€' : (it.unit ?? st?.attributes?.unit_of_measurement ?? '');
+              if (v !== null && /^-?[\d.]+(e[-+]?\d+)?$/i.test(st.state)) {
+                const x = v * (it.factor || 1) * (pr ?? 1);
+                const sd = ((st.state.split('.')[1] || '').length), ax = Math.abs(x);
+                const d = it.decimals ?? (it.price ? 2 : (it.factor ? (ax >= 100 ? 0 : 1) : Math.min(sd, ax >= 100 ? 0 : ax < 1 ? 4 : ax < 10 ? 2 : 1)));
+                val = PH.fmt(x, d, L) + (u ? PH.unit(u) : '');
+                if ((it.warn_below != null && v < it.warn_below) || (it.warn_above != null && v > it.warn_above)) { col = '#ff4b3a'; cls = 'warn'; }
+                act = it.active === false ? false : true;
+              } else if (st?.attributes?.device_class === 'timestamp' && !BAD.includes(st.state)) {
+                const dt = new Date(st.state); val = isNaN(dt) ? st.state : dt.toLocaleString(PH.loc(L), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+                act = true;
+              } else act = !!st && !BAD.includes(st.state) && it.active !== false;
+              if (!sub && it.humidity) sub = fmtN(it.humidity, 0);
+              if (dom(it.entity) === 'input_number' || dom(it.entity) === 'number' || /select$/.test(dom(it.entity))) cls = 'inp';
+            }
+          }
+          if (!st && ty !== 'action' && ty !== 'person') { act = false; val = T('offline'); }
+          if (it.sub_text) sub = esc(it.sub_text);
+          return `<div class="it ${cls} ${act ? 'on' : ''}" style="--c:${col}" ${on(click, click !== more ? more : null)}>
+            <div class="ic"><ha-icon icon="${icon}"></ha-icon></div>
+            <div class="tx"><span class="nm">${esc(name)}</span>${val ? `<span class="vl">${val}</span>` : ''}${sub ? `<span class="sb">${sub}</span>` : ''}</div>${extra}</div>`;
+        };
+        // automatische Listen
+        PH.auto = (hass, kind, V) => {
+          const S = hass.states;
+          if (kind === 'people') return (V.people || []).map((p) => ({ type: 'person', name: p.name, color: p.color, trackers: p.trackers || [], icon: p.icon }));
+          if (kind === 'batteries') {
+            const B = V.batteries || {};
+            const re = new RegExp(B.pattern || '(_battery|_battery_level|_batterie)$'), ex = B.exclude ? new RegExp(B.exclude) : null;
+            return Object.keys(S).filter((id) => id.startsWith('sensor.') && (re.test(id) || S[id].attributes?.device_class === 'battery') && S[id].attributes?.unit_of_measurement === '%' && !(ex && ex.test(id.slice(7))))
+              .map((id) => ({ entity: id, type: 'battery', v: PH.num(S, id) })).sort((a, b) => (a.v ?? 999) - (b.v ?? 999));
+          }
+          if (kind === 'lights') return ((V.lights || {}).entities || []).map((e) => ({ entity: e }));
+          if (kind === 'media') return ((V.media || {}).players || []).map((e) => ({ entity: e }));
+          if (kind === 'strings') return ((V.energy || {}).strings || []).map((e, i) => ({ entity: e, name: 'String ' + (i + 1), icon: 'mdi:solar-panel', color: ['#ffb547', '#ff9d2e', '#ff7a3d', '#ffd36b', '#ff5e3a', '#ffc070'][i % 6] }));
+          if (kind === 'phases') return ((V.energy || {}).phases || []).map((e, i) => ({ entity: e, name: 'L' + (i + 1), color: '#d9c8ff', icon: 'mdi:sine-wave' }));
+          if (kind === 'prices') return Object.entries(V.prices || {}).filter(([, e]) => e).map(([k, e]) => ({ entity: e }));
+          return [];
+        };
+        // Abschnitte einer Seite
+        PH.sections = (hass, V, page, self) => {
+          const L = V.lang;
+          const P = (V.pages || {})[page];
+          const secs = Array.isArray(P) ? P : (P && P.sections) || [];
+          const out = secs.map((sec) => {
+            if (!sec) return '';
+            const ctx = { color: sec.color, prices: V.prices };
+            let body = '';
+            if (sec.chart) body = PH.chart(hass, Object.assign({ lang: L }, sec.chart), self);
+            else if (sec.bars) body = PH.bars(hass, Object.assign({ lang: L }, sec.bars), self);
+            else {
+              let items = [...(sec.auto ? PH.auto(hass, sec.auto, V) : []), ...(sec.items || [])];
+              if (sec.limit) items = items.slice(0, sec.limit);
+              if (!items.length) return '';
+              const wide = sec.wide ?? items.some((i) => ['room', 'media'].includes(typeOf(typeof i === 'string' ? { entity: i } : i, hass.states[(i && i.entity) || i])));
+              body = `<div class="gr ${wide ? 'w' : ''} ${sec.compact ? 'c' : ''}">${items.map((i) => PH.item(hass, i, L, ctx)).join('')}</div>`;
+            }
+            const title = sec.key ? PH.t(sec.key, L) : (sec.title || '');
+            return `<section>${title ? `<div class="hd"><ha-icon icon="${sec.icon || 'mdi:shape-outline'}"></ha-icon><b>${esc(title)}</b><i></i></div>` : ''}${body}</section>`;
+          }).filter(Boolean);
+          return out.join('');
+        };
+        PH.CSS_ITEMS = `
+          .pg0 { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f2f6fb; display: flex; flex-direction: column; gap: 14px; }
+          section { display: flex; flex-direction: column; gap: 10px; }
+          .hd { display: flex; align-items: center; gap: 10px; padding: 6px 2px 0; }
+          .hd ha-icon { --mdc-icon-size: 22px; color: #ffb547; filter: drop-shadow(0 0 6px rgba(255,138,31,.8)); }
+          .hd b { font-size: 17px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+          .hd i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,138,31,.85), rgba(255,138,31,0)); box-shadow: 0 0 6px rgba(255,138,31,.6); }
+          .gr { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
+          .gr.w { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+          .gr.c { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+          .it { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 14px; cursor: pointer; overflow: hidden; min-width: 0;
+                background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+                border: 1px solid rgba(255,138,31,.75); box-shadow: 0 0 16px rgba(255,120,20,.28), inset 0 0 18px rgba(255,120,20,.06), inset 0 1px 0 rgba(255,255,255,.06);
+                transition: transform .15s, box-shadow .2s; }
+          .it:hover { transform: translateY(-1px); box-shadow: 0 0 22px rgba(255,120,20,.45), inset 0 0 18px rgba(255,120,20,.08); }
+          .it:active { transform: scale(.98); }
+          .it.warn { border-color: rgba(255,75,58,.85); box-shadow: 0 0 16px rgba(255,75,58,.35); }
+          .ic { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1;
+                background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%); border: 2px solid rgba(140,160,190,.35); box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+          .ic ha-icon { --mdc-icon-size: 22px; color: #6b7a90; }
+          .it.on .ic { border-color: var(--c); box-shadow: 0 0 14px var(--c), 0 4px 10px rgba(0,0,0,.5); }
+          .it.on .ic ha-icon { color: var(--c); filter: drop-shadow(0 0 4px var(--c)); }
+          .tx { display: flex; flex-direction: column; min-width: 0; flex: 1; position: relative; z-index: 1; }
+          .nm { font-size: 12.5px; color: #c9d6e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .vl { font-size: 19px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .sb { font-size: 11.5px; font-weight: 600; color: #8fa3bf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .sb ha-icon, .vl ha-icon { --mdc-icon-size: 13px; vertical-align: -2px; margin-right: 2px; }
+          .it.on .sb { color: var(--c); }
+          .ph-u { font-size: 12px !important; }
+          .it.tg .nm { font-size: 14px; color: #f2f6fb; font-weight: 600; }
+          .it.tg.on { background: linear-gradient(165deg, rgba(70,52,20,.62), rgba(20,14,6,.72)); }
+          .it.ac { border-style: dashed; } .it.ac .nm { font-size: 14px; color: #f2f6fb; font-weight: 600; }
+          .it.inp .vl { color: #ffd9a8; }
+          .bt { display: flex; gap: 6px; position: relative; z-index: 1; }
+          .bt span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,138,31,.6); background: rgba(10,14,24,.6); }
+          .bt span:hover { box-shadow: 0 0 12px rgba(255,138,31,.6); }
+          .bt span.son { border-color: #3dffb5; box-shadow: 0 0 10px rgba(61,255,181,.5); } .bt span.son ha-icon { color: #3dffb5; }
+          .bt ha-icon { --mdc-icon-size: 18px; color: #ffb547; }
+          .art { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .22; filter: blur(2px) saturate(1.2); }
+          .pg { position: absolute; left: 12px; right: 12px; bottom: 6px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.07); }
+          .pg i { display: block; height: 100%; border-radius: 2px; background: var(--c); box-shadow: 0 0 6px var(--c); }
+          .ini { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+                 font-weight: 800; color: #0b1220; background: var(--c); box-shadow: 0 0 12px var(--c); opacity: .9; }
+          .it.person:not(.on) .ini { background: rgba(140,160,190,.25); color: #c9d6e8; box-shadow: none; }
+          .none { color: #8fa3bf; padding: 18px 4px; }
+          @media (max-width: 600px) { .gr, .gr.w, .gr.c { grid-template-columns: 1fr 1fr; gap: 8px; } .gr.w { grid-template-columns: 1fr; } .it { padding: 9px 10px; gap: 9px; } .ic { width: 36px; height: 36px; } .vl { font-size: 16px; } }
+        `;
+
+        /* ---------------- Diagramme ---------------- */
+        PH.CSS_CHART = `
+          .cw { font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+          .chd { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+          .chd b { font-size: 15px; font-weight: 600; color: #f2f6fb; }
+          .lv { display: inline-flex; align-items: center; gap: 5px; padding: 0 7px; height: 16px; border-radius: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: .08em;
+                color: #ff9d4a; border: 1px solid rgba(255,138,31,.7); background: rgba(255,138,31,.12); }
+          .lv i { width: 6px; height: 6px; border-radius: 50%; background: #ff8a1f; box-shadow: 0 0 6px #ff8a1f; animation: chBlink 1.6s ease-in-out infinite; }
+          .ch { display: block; width: 100%; overflow: visible; }
+          .gl { stroke: rgba(150,175,210,.13); stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+          .yl, .xl { fill: #8fa3bf; font-size: 12px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+          .ln { fill: none; stroke-width: 2.4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px var(--c)); stroke-linejoin: round; }
+          .nw { stroke: #ff8a1f; stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; opacity: .8; }
+          .br { filter: drop-shadow(0 0 4px var(--c)); }
+          .lgs { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-size: 12.5px; color: #c9d6e8; }
+          .lg { display: inline-flex; align-items: center; gap: 6px; } .lg i { width: 10px; height: 10px; border-radius: 50%; } .lg b { color: #fff; font-weight: 700; }
+          .none { color: #8fa3bf; padding: 18px 0; }
+          @keyframes chBlink { 50% { opacity: .3; } }
+        `;
+        const cache = () => (window._phChart = window._phChart || {});
+        const fetchOnce = (key, ttl, fn, self) => {
+          const C = cache(), ent = C[key];
+          if ((!ent || Date.now() - ent.t > ttl) && !(ent && ent.loading)) {
+            C[key] = Object.assign(ent || {}, { loading: true });
+            try {
+              Promise.resolve(fn()).then((r) => { C[key] = { t: Date.now(), data: r || {}, loading: false }; try { self && self.requestUpdate && self.requestUpdate(); } catch (e) { /* egal */ } })
+                .catch((e) => { C[key] = { t: Date.now(), data: {}, err: String(e && e.message || e), loading: false }; });
+            } catch (e) { C[key] = { t: Date.now(), data: {}, err: String(e), loading: false }; }
+          }
+          return C[key] && C[key].data;
+        };
+        // Anzeigename einer Entität aus der Config (Kachel-Name, auch über temp/valves eines Raums)
+        PH.nameOf = (V, id) => {
+          const P = (V && V.pages) || {};
+          for (const pg of Object.values(P)) for (const sec of (Array.isArray(pg) ? pg : (pg && pg.sections) || [])) for (const it of (sec && sec.items) || []) {
+            if (!it || typeof it !== 'object' || !it.name) continue;
+            if (it.entity === id || it.temp === id || it.power === id) return it.name;
+            const vi = (it.valves || []).indexOf(id); if (vi >= 0) return it.name + ((it.valves || []).length > 1 ? ' ' + (vi + 1) : '');
+          }
+          return null;
+        };
+        PH.chart = (hass, V, self) => {
+          const L = V.lang, T = (k) => PH.t(k, L), loc = PH.loc(L), states = hass.states;
+          const S = (V.series || []).filter((s) => s && s.id);
+          const title = V.title_key ? T(V.title_key) : (V.title || '');
+          const head = `<style>${PH.CSS_CHART}</style><div class="cw"><div class="chd"><b>${esc(title)}</b>${V.live === false ? '' : `<span class="lv"><i></i>${T('live')}</span>`}</div>`;
+          if (!S.length) return head + `<div class="none">${T('no_data')}</div></div>`;
+          const now = new Date();
+          const today = V.today ?? !V.hours;
+          const start = today ? new Date(now.getFullYear(), now.getMonth(), now.getDate()) : new Date(now - (V.hours || 24) * 36e5);
+          const span = today ? 24 * 36e5 : (V.hours || 24) * 36e5;
+          const ids = [...new Set(S.map((s) => s.id))];
+          const data = fetchOnce(ids.join(',') + '|' + Math.floor(start.getTime() / 6e4), 110000, () => hass.callWS({ type: 'history/history_during_period', start_time: start.toISOString(), end_time: now.toISOString(),
+            entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false }), self);
+          if (!data) return head + `<div class="none">${T('loading')}</div></div>`;
+          const unit = V.unit ?? 'kW';
+          const g = Math.max(1, Number(V.group) || Math.max(5, Math.round(span / 36e5 * 60 / 144))) * 60000;
+          const nB = Math.ceil(span / g), nowB = Math.min(nB - 1, Math.floor((now - start) / g));
+          const tf = (s, x) => {
+            const u = states[s.id]?.attributes?.unit_of_measurement;
+            const m = s.mode || (unit === 'kW' ? 'kw' : 'raw');
+            const k = m !== 'raw' && u !== 'kW' && u !== 'kWh' && unit === 'kW' ? x / 1000 : x;
+            return (m === 'pos' ? Math.max(0, k) : m === 'neg' ? Math.max(0, -k) : k) * (s.factor || 1);
+          };
+          const lines = S.map((s) => {
+            const raw = (data[s.id] || []).map((p) => [((p.lu || p.lc || 0) * 1000), parseFloat(p.s)]).filter((p) => !isNaN(p[1]));
+            const sum = new Array(nB).fill(0), cnt = new Array(nB).fill(0);
+            raw.forEach(([t, v]) => { const b = Math.floor((t - start) / g); if (b >= 0 && b < nB) { sum[b] += tf(s, v); cnt[b]++; } });
+            let last = raw.length ? tf(s, raw.filter((p) => p[0] < start.getTime()).slice(-1)[0]?.[1] ?? raw[0][1]) : null;
+            const vals = [];
+            for (let b = 0; b <= nowB; b++) { if (cnt[b]) last = sum[b] / cnt[b]; vals.push(last); }
+            const cur = PH.num(states, s.id);
+            return { ...s, vals: vals.map((v) => v === null ? null : (s.invert ? -v : v)), cur: cur === null ? null : tf(s, cur) };
+          });
+          const all = lines.flatMap((l) => l.vals).filter((v) => v !== null);
+          if (!all.length) return head + `<div class="none">${T('no_data')}</div></div>`;
+          const zero = V.zero !== false;
+          let lo = V.min ?? (zero ? Math.min(0, ...all) : Math.min(...all)), hi = V.max ?? (zero ? Math.max(0, ...all) : Math.max(...all));
+          if (hi - lo < 1e-6) { hi = lo + 1; }
+          const pad = (hi - lo) * .08; if (V.max == null) hi += pad; if (V.min == null && (lo < 0 || !zero)) lo -= pad;
+          if (V.min != null || V.max != null) lines.forEach((l) => { l.vals = l.vals.map((v) => v === null ? null : Math.max(lo, Math.min(hi, v))); });
+          const W = 1000, H = Math.max(120, Number(V.height) || 240), ml = 46, mr = 10, mt = 8, mb = 22;
+          const X = (b) => ml + (b + .5) / nB * (W - ml - mr), Y = (v) => mt + (1 - (v - lo) / (hi - lo)) * (H - mt - mb);
+          const y0 = Y(Math.max(lo, Math.min(hi, zero ? 0 : lo)));
+          const dec = Number(V.decimals ?? 1);
+          let grid = '';
+          for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4, y = Y(v); const vv = Math.abs(v) < 1e-9 ? 0 : v; grid += `<line x1="${ml}" x2="${W - mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="gl"/><text x="${ml - 6}" y="${(y + 4).toFixed(1)}" class="yl" text-anchor="end">${PH.fmt(vv, Math.abs(hi - lo) < 5 ? dec : 0, L).replace(/^-(0[,.]?0*)$/, '$1')}</text>`; }
+          const hstep = span <= 26 * 36e5 ? 3 : span <= 50 * 36e5 ? 6 : span <= 8 * 864e5 ? 24 : 24 * 7;
+          for (let h = 0; h * 36e5 <= span; h += hstep) { const x = ml + h * 36e5 / span * (W - ml - mr); const d = new Date(start.getTime() + h * 36e5); grid += `<text x="${x.toFixed(1)}" y="${H - 5}" class="xl" text-anchor="middle">${span > 50 * 36e5 ? d.toLocaleDateString(loc, span > 8 * 864e5 ? { day: '2-digit', month: '2-digit' } : { weekday: 'short' }) : String(d.getHours()).padStart(2, '0') + ':00'}</text>`; }
+          const uid = Math.random().toString(36).slice(2, 7);
+          const paths = lines.map((l, i) => {
+            const pts = l.vals.map((v, b) => v === null ? null : [X(b), Y(v)]).filter(Boolean);
+            if (pts.length < 2) return '';
+            const d = pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+            const area = d + ` L${pts[pts.length - 1][0].toFixed(1)} ${y0.toFixed(1)} L${pts[0][0].toFixed(1)} ${y0.toFixed(1)} Z`;
+            const c = l.color || '#ffb547';
+            return `<defs><linearGradient id="g${uid}${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${l.invert ? .05 : (V.fill === false ? 0 : .42)}"/><stop offset="1" stop-color="${c}" stop-opacity="${l.invert ? .42 : .03}"/></linearGradient></defs>
+              ${V.fill === false ? '' : `<path d="${area}" fill="url(#g${uid}${i})"/>`}<path d="${d}" class="ln" style="stroke:${c};--c:${c}"/>`;
+          }).join('');
+          const nx = X(nowB);
+          const legend = lines.map((l) => `<span class="lg"><i style="background:${l.color};box-shadow:0 0 6px ${l.color}"></i>${l.key ? T(l.key) : esc(l.name || PH.nameOf(V, l.id) || states[l.id]?.attributes?.friendly_name || l.id)}${l.cur !== null ? ' <b>' + PH.fmt(unit === 'kW' ? Math.abs(l.cur) : l.cur, dec, L) + ' ' + (unit || states[l.id]?.attributes?.unit_of_measurement || '') + '</b>' : ''}</span>`).join('');
+          return head + `<svg class="ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${grid}${paths}
+            <line x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${mt}" y2="${H - mb}" class="nw"/></svg><div class="lgs">${legend}</div></div>`;
+        };
+        // Balken je Tag/Monat aus der Langzeitstatistik (Änderung = Verbrauch/Ertrag je Zeitraum)
+        //   V.series [{ id, key|name, color, factor, price: power|feed_in }], V.days (30) | V.months (12), V.unit ('kWh'), V.stacked
+        PH.bars = (hass, V, self) => {
+          const L = V.lang, T = (k) => PH.t(k, L), loc = PH.loc(L), states = hass.states;
+          const S = (V.series || []).filter((s) => s && s.id);
+          const title = V.title_key ? T(V.title_key) : (V.title || '');
+          const head = `<style>${PH.CSS_CHART}</style><div class="cw"><div class="chd"><b>${esc(title)}</b></div>`;
+          if (!S.length) return head + `<div class="none">${T('no_data')}</div></div>`;
+          const months = !!V.months, n = months ? V.months : (V.days || 30);
+          const now = new Date();
+          const start = months ? new Date(now.getFullYear(), now.getMonth() - n + 1, 1) : new Date(now.getFullYear(), now.getMonth(), now.getDate() - n + 1);
+          const ids = [...new Set(S.map((s) => s.id))];
+          const data = fetchOnce('bars|' + ids.join(',') + '|' + (months ? 'm' : 'd') + n + '|' + start.toDateString(), 600000, () => hass.callWS({ type: 'recorder/statistics_during_period', start_time: start.toISOString(),
+            statistic_ids: ids, period: months ? 'month' : 'day', types: ['change'] }), self);
+          if (!data) return head + `<div class="none">${T('loading')}</div></div>`;
+          const keyOf = (d) => months ? d.getFullYear() + '-' + d.getMonth() : d.toDateString();
+          const slots = Array.from({ length: n }, (_, i) => months ? new Date(start.getFullYear(), start.getMonth() + i, 1) : new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+          const pr = (s) => s.price ? PH.price(states, V.prices, s.price, s.price === 'feed_in' ? 0.08 : 0.30) : 1;
+          const rows = S.map((s) => {
+            const m = {};
+            (data[s.id] || []).forEach((p) => { const d = new Date(typeof p.start === 'number' ? p.start : p.start); m[keyOf(d)] = (m[keyOf(d)] || 0) + Math.max(0, Number(p.change) || 0); });
+            return { ...s, vals: slots.map((d) => (m[keyOf(d)] || 0) * (s.factor || 1) * pr(s)) };
+          });
+          const stacked = !!V.stacked;
+          const tot = slots.map((_, i) => rows.reduce((a, r) => a + r.vals[i], 0));
+          const hi = Math.max(.1, ...(stacked ? tot : rows.flatMap((r) => r.vals))) * 1.08;
+          const W = 1000, H = Math.max(120, Number(V.height) || 220), ml = 46, mr = 10, mt = 8, mb = 22;
+          const bw = (W - ml - mr) / n, Y = (v) => mt + (1 - v / hi) * (H - mt - mb);
+          const dec = Number(V.decimals ?? (hi < 10 ? 1 : 0));
+          let g = '';
+          for (let i = 0; i <= 4; i++) { const v = hi * i / 4, y = Y(v); g += `<line x1="${ml}" x2="${W - mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="gl"/><text x="${ml - 6}" y="${(y + 4).toFixed(1)}" class="yl" text-anchor="end">${PH.fmt(v, hi < 5 ? 1 : 0, L)}</text>`; }
+          const lab = Math.ceil(n / 12);
+          slots.forEach((d, i) => { if (i % lab === 0) g += `<text x="${(ml + (i + .5) * bw).toFixed(1)}" y="${H - 5}" class="xl" text-anchor="middle">${months ? d.toLocaleDateString(loc, { month: 'short' }) : d.toLocaleDateString(loc, { day: '2-digit', month: '2-digit' })}</text>`; });
+          let bars = '';
+          slots.forEach((_, i) => {
+            let acc = 0;
+            rows.forEach((r, k) => {
+              const v = r.vals[i]; if (!v) return;
+              const w = stacked ? bw * .7 : bw * .78 / rows.length, x = ml + i * bw + bw * (stacked ? .15 : .11) + (stacked ? 0 : k * w);
+              const y1 = Y(stacked ? acc + v : v), y2 = Y(stacked ? acc : 0); acc += v;
+              bars += `<rect class="br" x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${Math.max(1, w - 1.5).toFixed(1)}" height="${Math.max(0, y2 - y1).toFixed(1)}" rx="2" fill="${r.color}" style="--c:${r.color}"><title>${PH.fmt(v, dec, L)} ${V.unit || 'kWh'}</title></rect>`;
+            });
+          });
+          const unit = V.unit || 'kWh';
+          const legend = rows.map((r) => `<span class="lg"><i style="background:${r.color};box-shadow:0 0 6px ${r.color}"></i>${r.key ? T(r.key) : esc(r.name || r.id)} <b>${PH.fmt(r.vals.reduce((a, b) => a + b, 0), unit === '€' ? 2 : dec, L)} ${unit}</b></span>`).join('');
+          return head + `<svg class="ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${g}${bars}</svg><div class="lgs">${legend}</div></div>`;
+        };
+        // Wettervorhersage abonnieren (daily | hourly)
+        PH.forecast = (hass, id, type, self) => {
+          const C = (window._phFc = window._phFc || {}), k = id + '|' + type;
+          if (!C[k]) {
+            C[k] = { list: null };
+            try {
+              hass.connection.subscribeMessage((m) => { C[k].list = m.forecast || []; try { self && self.requestUpdate && self.requestUpdate(); } catch (e) { /* egal */ } },
+                { type: 'weather/subscribe_forecast', entity_id: id, forecast_type: type }).then((u) => { C[k].unsub = u; }).catch(() => { C[k].list = []; });
+            } catch (e) { C[k].list = []; }
+          }
+          return C[k].list;
+        };
+        PH.wicon = (c) => ({ sunny: 'mdi:weather-sunny', 'clear-night': 'mdi:weather-night', partlycloudy: 'mdi:weather-partly-cloudy', cloudy: 'mdi:weather-cloudy', rainy: 'mdi:weather-rainy',
+          pouring: 'mdi:weather-pouring', snowy: 'mdi:weather-snowy', 'snowy-rainy': 'mdi:weather-snowy-rainy', fog: 'mdi:weather-fog', windy: 'mdi:weather-windy',
+          'windy-variant': 'mdi:weather-windy-variant', lightning: 'mdi:weather-lightning', 'lightning-rainy': 'mdi:weather-lightning-rainy', hail: 'mdi:weather-hail', exceptional: 'mdi:alert' }[c] || 'mdi:weather-partly-cloudy');
+
         window.PH = PH;
         })();
       }

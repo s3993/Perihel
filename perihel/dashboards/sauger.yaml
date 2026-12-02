@@ -1,0 +1,109 @@
+# ============================================================================
+#  PERIHEL – Saugroboter  ·  by Let-IT-Worxx  ·  MIT
+#  Erzeugt mit tools/gen_dashboards.py. Inhalte kommen aus
+#  /config/perihel/templates/config.yaml (pages, Module, energy …).
+# ============================================================================
+button_card_templates: !include_dir_merge_named ../templates
+
+views:
+- title: Saugroboter
+  path: sauger
+  icon: mdi:robot-vacuum
+  type: sections
+  max_columns: 4
+  theme: Perihel
+  sections:
+  - type: grid
+    column_span: 4
+    cards:
+    - type: custom:button-card
+      template: pl_navbar
+      grid_options:
+        columns: full
+      variables:
+        cur: vacuum
+        compact: true
+        items:
+        - key: start
+          icon: mdi:home-variant
+          link: start
+        - key: energy
+          icon: mdi:solar-power-variant
+          link: energy
+        - key: ev
+          icon: mdi:car-electric
+          link: ev
+        - key: oil
+          icon: mdi:oil
+          link: oil
+        - key: garden
+          icon: mdi:flower
+          link: garden
+        - key: network
+          icon: mdi:router-network
+          link: network
+        - key: heating
+          icon: mdi:radiator
+          link: heating
+        - key: sensors
+          icon: mdi:thermometer-lines
+          link: sensors
+        - key: lights
+          icon: mdi:lightbulb-group
+          link: lights
+        - key: kitchen
+          icon: mdi:silverware-fork-knife
+          link: kitchen
+        - key: media
+          icon: mdi:play-circle
+          link: media
+        - key: presence
+          icon: mdi:home-account
+          link: presence
+        - key: batteries
+          icon: mdi:battery-heart-variant
+          link: batteries
+        - key: vacuum
+          icon: mdi:robot-vacuum
+          link: vacuum
+        - key: weather
+          icon: mdi:weather-partly-cloudy
+          link: weather
+        - key: settings
+          icon: mdi:cog
+          link: settings
+    - type: custom:button-card
+      template: pl_problem
+      grid_options:
+        columns: full
+    - type: custom:button-card
+      template: pl_hero
+      grid_options:
+        columns: full
+      variables:
+        page: vacuum
+  - type: grid
+    column_span: 4
+    cards:
+    - type: custom:button-card
+      template: pl_page
+      grid_options:
+        columns: full
+      variables:
+        page: vacuum
+  - type: grid
+    column_span: 4
+    cards:
+    - type: custom:button-card
+      template: pl_chart
+      grid_options:
+        columns: full
+      variables:
+        title_key: battery
+        series: '[[[ const V = variables.vacuum || {}; return V.battery ? [{ id: V.battery, key: ''battery'', color: ''#2ee6e6'', mode: ''raw'' }] : []; ]]]'
+        hours: 48
+        unit: '%'
+        min: 0
+        max: 100
+        decimals: 0
+        height: 200

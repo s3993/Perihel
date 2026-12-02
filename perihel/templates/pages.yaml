@@ -1,0 +1,397 @@
+# ============================================================================
+#  PERIHEL – Seiten-Bausteine  ·  by Let-IT-Worxx  ·  MIT
+#  pl_hero   Kopfbereich einer Seite mit Kennzahlen (rechnet aus der config)
+#  pl_page   alle Abschnitte einer Seite aus config → pages.<seite>
+#  pl_bars   Balken je Tag/Monat aus der HA-Langzeitstatistik
+#  pl_weather  Wetter jetzt, Stunden, Tage
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# Abschnitte aus der Config.  variables.page = Schlüssel unter pages:
+# ---------------------------------------------------------------------------
+pl_page:
+  template: [perihel_config, pl_ph]
+  show_name: false
+  show_icon: false
+  show_state: false
+  update_timer: 15000
+  tap_action:
+    action: none
+  hold_action:
+    action: none
+  variables:
+    page: ''
+  custom_fields:
+    ui: |-
+      [[[
+        const body = PH.sections(hass, variables, variables.page, this);
+        return `<style>${PH.CSS_ITEMS}</style><div class="pg0">${body || ''}</div>`;
+      ]]]
+  styles:
+    card:
+      - background: none
+      - border: none
+      - box-shadow: none
+      - padding: 0
+      - overflow: visible
+    grid:
+      - grid-template-areas: '"ui"'
+      - grid-template-columns: 1fr
+    custom_fields:
+      ui:
+        - width: 100%
+        - text-align: left
+  extra_styles: |-
+    [[[
+      const P = (variables.pages || {})[variables.page];
+      const n = Array.isArray(P) ? P.length : (P && P.sections ? P.sections.length : 0);
+      return n ? '' : ':host { display: none !important; }';
+    ]]]
+
+# ---------------------------------------------------------------------------
+# Kopfbereich mit Kennzahlen.  variables.page = heating | lights | …
+# ---------------------------------------------------------------------------
+pl_hero:
+  template: pl_html
+  update_timer: 10000
+  tap_action:
+    action: none
+  variables:
+    page: ''
+  styles:
+    card:
+      - padding: 16px 20px
+  custom_fields:
+    ui: |-
+      [[[
+        const V = variables, L = V.lang, T = (k) => PH.t(k, L), S = states, page = V.page;
+        const n = (id) => PH.num(S, id), f = (v, d = 0) => PH.fmt(v, d, L), U = PH.unit;
+        const P = (V.pages || {})[page]; const secs = Array.isArray(P) ? P : (P && P.sections) || [];
+        const items = secs.flatMap((s) => [...(s.auto ? PH.auto(hass, s.auto, V) : []), ...(s.items || [])]).map((i) => typeof i === 'string' ? { entity: i } : i);
+        const dom = (id) => String(id || '').split('.')[0];
+        const off = (id) => !S[id] || ['unknown', 'unavailable'].includes(S[id].state);
+        const avg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+        const W = V.weather && S[V.weather];
+        let icon = 'mdi:orbit', col = '#ffb547', title = T(page), sub = '', kpi = [], ring = null, acts = [];
+        const K = (k, v, c) => kpi.push({ k, v, c });
+        const act = (label, icon, service, data, c) => acts.push({ label, icon, k: PH.reg({ do: 'call', service, data }), c: c || '#ffb547' });
+        switch (page) {
+          case 'heating': {
+            const H = V.heating || {};
+            const rooms = items.filter((i) => dom(i.entity) === 'climate');
+            const temps = (H.temperatures || []).map(n).concat(rooms.map((r) => r.temp ? n(r.temp) : S[r.entity]?.attributes?.current_temperature)).filter((v) => v != null && !isNaN(v));
+            const valves = [...new Set([...(H.valves || []), ...rooms.flatMap((r) => r.valves || [])])].map(n).filter((v) => v !== null);
+            const re = new RegExp((V.windows || {}).match || 'window|fenster', 'i');
+            const wins = [...new Set([...Object.keys(S).filter((id) => id.startsWith('binary_sensor.') && re.test(id)), ...rooms.flatMap((r) => r.windows || [])])].filter((id) => S[id]?.state === 'on');
+            icon = 'mdi:radiator'; col = '#ff7a3d';
+            const t = avg(temps);
+            K(T('avg_inside'), t === null ? '—' : f(t, 1) + U('°C'), '#ff9d2e');
+            if (W) K(T('outside_now'), f(W.attributes?.temperature, 1) + U('°C'), '#42cfff');
+            K(T('valves_active'), valves.filter((v) => v > 0).length + U('/ ' + valves.length), '#ff7a3d');
+            K(T('windows_open_k'), String(wins.length), wins.length ? '#ffaa14' : '#3dffb5');
+            sub = rooms.length + ' ' + T('rooms');
+            break;
+          }
+          case 'sensors': {
+            const v = items.filter((i) => !off(i.entity) && S[i.entity]?.attributes?.unit_of_measurement === '°C').map((i) => ({ v: n(i.entity), nm: PH.name(S[i.entity], i) }));
+            icon = 'mdi:thermometer-lines'; col = '#42cfff'; title = T('sensors_tech');
+            K(T('sensors_n'), String(items.length), '#42cfff');
+            if (v.length) { const mn = v.reduce((a, b) => a.v < b.v ? a : b), mx = v.reduce((a, b) => a.v > b.v ? a : b);
+              K('Min · ' + PH.esc(mn.nm), f(mn.v, 1) + U('°C'), '#42cfff'); K('Max · ' + PH.esc(mx.nm), f(mx.v, 1) + U('°C'), '#ff7a3d'); }
+            K(T('offline'), String(items.filter((i) => off(i.entity)).length), '#8fa3bf');
+            break;
+          }
+          case 'lights': {
+            const ids = [...new Set([...((V.lights || {}).entities || []), ...items.filter((i) => ['light', 'switch'].includes(dom(i.entity)) && (i.type || 'auto') !== 'action').map((i) => i.entity)])];
+            const onl = ids.filter((id) => S[id]?.state === 'on');
+            icon = 'mdi:lightbulb-group'; col = '#ffd36b';
+            K(T('lights_on'), onl.length + U('/ ' + ids.length), '#ffd36b');
+            sub = onl.slice(0, 4).map((id) => PH.esc(PH.name(S[id], items.find((i) => i.entity === id)))).join(' · ') || T('all_lights_off');
+            if (onl.length) act(T('all_off'), 'mdi:lightbulb-off', 'homeassistant.turn_off', { entity_id: onl }, '#ff4b3a');
+            break;
+          }
+          case 'kitchen': {
+            const K0 = V.kitchen || {};
+            const ap = (K0.appliances || []).map((id, i) => ({ id, nm: (K0.appliance_names || [])[i] || PH.name(S[id]) }));
+            const run = ap.filter((a) => S[a.id] && !/(ready|inactive|finished|off|standby|unavailable|unknown|bereit|aus)/i.test(S[a.id].state));
+            const pw = items.filter((i) => i.power || i.today).map((i) => n(i.power || i.entity) || 0).reduce((a, b) => a + b, 0);
+            icon = 'mdi:silverware-fork-knife'; col = '#ff5e7a';
+            K(T('appliances'), run.length ? run.length + ' ' + T(run.length === 1 ? 'running_1' : 'running_n') : T('all_ready'), run.length ? '#ff7a3d' : '#3dffb5');
+            if (K0.freezer_temp) K(T('freezer'), f(n(K0.freezer_temp), 0) + U('°C'), '#8fdcff');
+            if (K0.room_temp) K(T('kitchen_temp'), f(n(K0.room_temp), 1) + U('°C'), '#ff9d2e');
+            K(T('kitchen_power'), f(pw, 0) + U('W'), '#ffb547');
+            sub = run.map((a) => PH.esc(a.nm)).join(' · ');
+            break;
+          }
+          case 'media': {
+            const ids = [...new Set([...((V.media || {}).players || []), ...items.filter((i) => dom(i.entity) === 'media_player').map((i) => i.entity)])];
+            const pl = ids.filter((id) => S[id]?.state === 'playing'), act0 = ids.filter((id) => S[id] && !['off', 'unavailable', 'unknown', 'standby'].includes(S[id].state));
+            icon = 'mdi:play-circle'; col = '#b89aff';
+            K(T('playing'), String(pl.length), '#b89aff'); K(T('active'), act0.length + U('/ ' + ids.length), '#42cfff');
+            const np = pl.map((id) => S[id].attributes?.media_title).filter(Boolean)[0];
+            K(T('now_playing'), np ? '<span style="font-size:15px">' + PH.esc(np) + '</span>' : '<span style="font-size:15px;color:#8fa3bf">' + T('nothing_playing') + '</span>', '#b89aff');
+            break;
+          }
+          case 'presence': {
+            const pp = V.people || [];
+            const h = pp.filter((p) => PH.home(S, p.trackers || []));
+            icon = 'mdi:home-account'; col = '#3dffb5';
+            K(T('people_home'), h.length + U('/ ' + pp.length), '#3dffb5');
+            sub = h.map((p) => PH.esc(p.name)).join(' · ') || T('nobody_home');
+            const dv = items.filter((i) => ['device_tracker'].includes(dom(i.entity)));
+            if (dv.length) K(T('devices'), dv.filter((i) => S[i.entity]?.state === 'home').length + U('/ ' + dv.length), '#42cfff');
+            break;
+          }
+          case 'batteries': {
+            const b = PH.auto(hass, 'batteries', V).filter((x) => x.v !== null);
+            const lo = b.filter((x) => x.v < 20);
+            icon = 'mdi:battery-heart-variant'; col = '#3dffb5';
+            K(T('sensors_n'), String(b.length), '#42cfff'); K(T('avg_level'), f(avg(b.map((x) => x.v)) || 0, 0) + U('%'), '#3dffb5');
+            K(T('below_20'), String(lo.length), lo.length ? '#ff4b3a' : '#3dffb5');
+            if (b[0]) K(T('lowest'), f(b[0].v, 0) + U('%') + '<div class="kn">' + PH.esc(PH.name(S[b[0].entity])) + '</div>', b[0].v < 20 ? '#ff4b3a' : '#ffaa14');
+            break;
+          }
+          case 'network': {
+            const N = V.network || {};
+            const on = S[N.wan]?.state === 'on' || S[N.wan]?.state === 'connected';
+            icon = 'mdi:router-network'; col = '#42cfff';
+            K(T('internet'), N.wan ? (on ? T('online') : T('offline')) : '—', on ? '#3dffb5' : '#ff4b3a');
+            if (N.download) K(T('download'), f(n(N.download), 0) + U(S[N.download]?.attributes?.unit_of_measurement || 'kB/s'), '#2fa8ff');
+            if (N.upload) K(T('upload'), f(n(N.upload), 0) + U(S[N.upload]?.attributes?.unit_of_measurement || 'kB/s'), '#b89aff');
+            const dv = items.filter((i) => ['device_tracker', 'binary_sensor'].includes(dom(i.entity)));
+            if (dv.length) K(T('devices'), dv.filter((i) => ['home', 'on'].includes(S[i.entity]?.state)).length + U('/ ' + dv.length), '#42cfff');
+            break;
+          }
+          case 'vacuum': {
+            const Vc = V.vacuum || {}, e = S[Vc.entity];
+            const st = e?.state || '';
+            icon = 'mdi:robot-vacuum'; col = '#2ee6e6'; title = Vc.name || T('vacuum');
+            const b = n(Vc.battery) ?? e?.attributes?.battery_level;
+            if (b != null) ring = { v: b, c: b < 20 ? '#ff4b3a' : '#2ee6e6', t: f(b, 0) + '%', l: T('battery') };
+            K(T('status'), Vc.status && !off(Vc.status) ? PH.esc(S[Vc.status].state) : PH.state(hass, e, L), '#2ee6e6');
+            if (Vc.area) K(T('last_area'), f(n(Vc.area), 0) + U('m²'), '#42cfff');
+            if (e) { act(T('start_clean'), 'mdi:play', 'vacuum.start', { entity_id: Vc.entity }, '#3dffb5'); act(T('pause'), 'mdi:pause', 'vacuum.pause', { entity_id: Vc.entity }, '#ffb547'); act(T('dock'), 'mdi:home-import-outline', 'vacuum.return_to_base', { entity_id: Vc.entity }, '#42cfff'); }
+            break;
+          }
+          case 'ev': {
+            const E = V.ev || {};
+            const soc = Math.max(n(E.soc) ?? -1, n(E.soc_alt) ?? -1);
+            const pw = PH.kw(S, E.charger_power);
+            icon = 'mdi:car-electric'; col = '#2ee6e6'; title = E.name || T('ev');
+            if (soc >= 0) ring = { v: soc, c: soc < 20 ? '#ff4b3a' : '#2ee6e6', t: f(soc, 0) + '%', l: T('soc') };
+            if (E.range) K(T('range'), f(n(E.range), 0) + U('km'), '#2ee6e6');
+            K(T('charge_power'), f(pw || 0, 2) + U('kW'), pw > 0.05 ? '#3dffb5' : '#8fa3bf');
+            if (E.energy_today) K(T('charged_today'), f(n(E.energy_today), 1) + U('kWh'), '#ffb547');
+            const bits = [E.plugged ? (S[E.plugged]?.state === 'on' ? T('ev_plugged') : '') : '', E.lock ? (S[E.lock]?.state === 'locked' ? T('ev_locked') : T('ev_unlocked')) : '', E.location ? PH.state(hass, S[E.location], L) : ''];
+            sub = bits.filter(Boolean).join(' · ');
+            break;
+          }
+          case 'oil': {
+            const O = V.oil || {};
+            const p = n(O.percent), l = n(O.liters), pr = PH.price(S, V.prices, 'oil', null);
+            icon = 'mdi:oil'; col = '#ff9d2e';
+            if (p !== null) ring = { v: p, c: p < 20 ? '#ff4b3a' : '#ff9d2e', t: f(p, 0) + '%', l: T('tank') };
+            if (l !== null) K(T('fill_level'), f(l, 0) + U('L'), '#ff9d2e');
+            if (O.days_left) K(T('days_left'), f(n(O.days_left), 0) + U(T('days_n')), '#3dffb5');
+            if (pr) K(T('oil_price'), f(pr * 100, 1) + U('ct/L'), '#42cfff');
+            if (pr && l !== null) K(T('value'), f(l * pr, 0) + U('€'), '#ffb547');
+            const cap = Number(O.capacity) || (p > 0 && l !== null ? l / (p / 100) : 0);
+            if (pr && l !== null && cap > l) K(T('refill_cost'), f((cap - l) * pr, 0) + U('€'), '#ff7a3d');
+            break;
+          }
+          case 'garden': {
+            const C = V.cistern || {};
+            const p = n(C.percent), l = n(C.liters), pr = PH.price(S, V.prices, 'water', null);
+            icon = 'mdi:flower'; col = '#2fe0a0';
+            if (p !== null) ring = { v: p, c: p < 15 ? '#ff4b3a' : '#42cfff', t: f(p, 0) + '%', l: T('cistern') };
+            if (l !== null) K(T('fill_level'), f(l, 0) + U('L'), '#42cfff');
+            if (pr && l !== null) K(T('value'), f(l / 1000 * pr, 2) + U('€'), '#3dffb5');
+            if (W) { K(T('outside_now'), f(W.attributes?.temperature, 1) + U('°C'), '#ffb547'); K(T('wind'), f(W.attributes?.wind_speed, 0) + U(W.attributes?.wind_speed_unit || 'km/h'), '#2fe0a0'); }
+            break;
+          }
+          case 'settings': {
+            icon = 'mdi:cog'; col = '#ffb547';
+            K(T('version'), 'Perihel ' + PH.version, '#ffb547'); K(T('language'), PH.lang(L).toUpperCase(), '#42cfff');
+            const pp = PH.price(S, V.prices, 'power', null), fi = PH.price(S, V.prices, 'feed_in', null);
+            if (pp) K(T('power_price'), f(pp, 3) + U('€/kWh'), '#ff9d2e'); if (fi) K(T('feed_in_comp'), f(fi, 4) + U('€/kWh'), '#b89aff');
+            sub = PH.lite ? 'Lite-Modus aktiv' : '';
+            break;
+          }
+          case 'energy_pv': {
+            const E = V.energy || {};
+            const pv = PH.kw(S, E.pv_power) || 0, td = n(E.pv_today) || 0, fc = n(E.forecast_today), pk = Number(E.pv_peak_kw) || 0;
+            icon = 'mdi:solar-power-variant'; col = '#ffb547'; title = T('photovoltaics');
+            if (pk) ring = { v: pv / pk * 100, c: '#ffb547', t: f(pv / pk * 100, 0) + '%', l: T('of_peak') };
+            K(T('now'), f(pv, 2) + U('kW'), '#ffb547'); K(T('today_h'), f(td, 1) + U('kWh'), '#ff9d2e');
+            if (fc !== null) K(T('forecast'), f(fc, 1) + U('kWh'), '#ffd36b');
+            if (E.forecast_tomorrow) K(T('forecast_tomorrow'), f(n(E.forecast_tomorrow), 1) + U('kWh'), '#ffd36b');
+            break;
+          }
+          case 'energy_storage': {
+            const E = V.energy || {};
+            const soc = n(E.battery_soc), bp = E.battery_power ? PH.kw(S, E.battery_power) : (PH.kw(S, E.battery_discharge_power) || 0) - (PH.kw(S, E.battery_charge_power) || 0);
+            icon = 'mdi:home-battery'; col = '#3dffb5'; title = T('battery_storage');
+            if (soc !== null) ring = { v: soc, c: soc < 20 ? '#ff4b3a' : '#3dffb5', t: f(soc, 0) + '%', l: T('soc') };
+            K(bp < -0.02 ? T('bat_chg_short') : bp > 0.02 ? T('bat_dis_short') : T('battery'), f(Math.abs(bp || 0), 2) + U('kW'), bp < -0.02 ? '#3dffb5' : bp > 0.02 ? '#ffaa14' : '#8fa3bf');
+            if (E.battery_energy) K(T('stored'), f(n(E.battery_energy), 1) + U(E.battery_capacity ? '/ ' + f(n(E.battery_capacity), 1) + ' kWh' : 'kWh'), '#3dffb5');
+            if (E.battery_charged_today) K(T('bat_charged'), f(n(E.battery_charged_today), 1) + U('kWh'), '#3dffb5');
+            if (E.battery_discharged_today) K(T('bat_discharged'), f(n(E.battery_discharged_today), 1) + U('kWh'), '#2ee6e6');
+            break;
+          }
+          case 'energy_grid': {
+            const E = V.energy || {};
+            const g = PH.kw(S, E.grid_power) || 0, thr = (Number(E.grid_threshold_w) || 50) / 1000;
+            const cons = PH.consToday(S, E), imp = n(E.grid_import_today) || 0;
+            icon = 'mdi:transmission-tower'; col = '#b46bff'; title = T('power_grid');
+            const aut = cons > 0 ? Math.max(0, Math.min(100, (1 - imp / cons) * 100)) : 0;
+            ring = { v: aut, c: '#3dffb5', t: f(aut, 0) + '%', l: T('autarky') };
+            K(g > thr ? T('grid_import') : g < -thr ? T('grid_export') : T('grid_neutral'), f(Math.abs(g), 2) + U('kW'), g > thr ? '#b46bff' : g < -thr ? '#b89aff' : '#8fa3bf');
+            K(T('import_today_s'), f(imp, 1) + U('kWh'), '#b46bff'); K(T('export_today_s'), f(n(E.grid_export_today) || 0, 1) + U('kWh'), '#b89aff');
+            break;
+          }
+          case 'energy_consumers': {
+            const E = V.energy || {};
+            const house = PH.kw(S, E.house_power) || 0;
+            const pl = items.filter((i) => i.power || i.today).map((i) => ({ nm: PH.name(S[i.power || i.entity], i), w: n(i.power || i.entity) || 0 }));
+            const meas = pl.reduce((a, b) => a + b.w, 0) / 1000;
+            const top = pl.sort((a, b) => b.w - a.w)[0];
+            icon = 'mdi:power-plug'; col = '#42cfff'; title = T('consumers');
+            K(T('house_consumption'), f(house, 2) + U('kW'), '#42cfff'); K(T('measured'), f(meas, 2) + U('kW'), '#3dffb5');
+            K(T('unmeasured'), f(Math.max(0, house - meas), 2) + U('kW'), '#8fa3bf');
+            if (top && top.w > 0) K(PH.esc(top.nm), f(top.w, 0) + U('W'), '#ffb547');
+            break;
+          }
+          case 'energy_stats': {
+            const E = V.energy || {};
+            icon = 'mdi:chart-bar'; col = '#ffb547'; title = T('statistics');
+            if (E.pv_total) { const t = n(E.pv_total); K(T('pv_generated') + ' · ' + T('total'), f(t >= 10000 ? t / 1000 : t, t >= 10000 ? 2 : 0) + U(t >= 10000 ? 'MWh' : 'kWh'), '#ffb547');
+              K(T('co2_saved'), f(t * (E.co2_kg_per_kwh ?? 0.38) / 1000, 2) + U('t'), '#3dffb5'); }
+            const cons = PH.consToday(S, E), imp = n(E.grid_import_today) || 0;
+            K(T('autarky') + ' ' + T('today'), f(cons > 0 ? Math.max(0, (1 - imp / cons) * 100) : 0, 0) + U('%'), '#3dffb5');
+            break;
+          }
+          case 'energy_costs': {
+            const E = V.energy || {};
+            const pp = PH.price(S, V.prices, 'power', 0.30), fi = PH.price(S, V.prices, 'feed_in', 0.08);
+            const imp = n(E.grid_import_today) || 0, exp = n(E.grid_export_today) || 0, own = PH.ownToday(S, E);
+            icon = 'mdi:cash-multiple'; col = '#ffb547'; title = T('costs');
+            K(T('bill_today'), f(imp * pp, 2) + U('€'), '#b46bff'); K(T('pv_savings'), f(own * pp, 2) + U('€'), '#3dffb5');
+            K(T('feed_in_comp'), f(exp * fi, 2) + U('€'), '#b89aff'); K(T('total_benefit'), f(own * pp + exp * fi, 2) + U('€'), '#ffb547');
+            break;
+          }
+        }
+        if (V.title) title = V.title;
+        const R = 34, C = 2 * Math.PI * R;
+        const rg = ring ? `<div class="rg"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="${R}" class="rb"/><circle cx="44" cy="44" r="${R}" class="rv" style="stroke:${ring.c};--c:${ring.c}" stroke-dasharray="${(C * Math.max(0, Math.min(100, ring.v)) / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 44 44)"/>
+          <text x="44" y="50" text-anchor="middle">${ring.t}</text></svg><span>${ring.l}</span></div>` : '';
+        return `<div class="hr" style="--c:${col}">
+          <div class="hl"><div class="hi"><ha-icon icon="${icon}"></ha-icon></div><div class="ht"><b>${PH.esc(title)}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>
+          ${rg}<div class="ks">${kpi.map((x) => `<div class="k" style="--k:${x.c}"><span>${x.k}</span><b>${x.v}</b></div>`).join('')}</div>
+          ${acts.length ? `<div class="as">${acts.map((a) => `<span class="a" style="--a:${a.c}" onclick="PH.tap(event,'${a.k}')"><ha-icon icon="${a.icon}"></ha-icon>${a.label}</span>`).join('')}</div>` : ''}
+        </div>`;
+      ]]]
+  extra_styles: |
+    .hr { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f2f6fb; }
+    .hl { display: flex; align-items: center; gap: 14px; min-width: 220px; flex: 1 1 240px; }
+    .hi { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; flex: none;
+          background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%); border: 2px solid var(--c); box-shadow: 0 0 20px var(--c), 0 4px 12px rgba(0,0,0,.5); }
+    .hi ha-icon { --mdc-icon-size: 32px; color: var(--c); filter: drop-shadow(0 0 6px var(--c)); animation: hrPulse 4s ease-in-out infinite; }
+    .ht { display: flex; flex-direction: column; min-width: 0; } .ht b { font-size: 24px; font-weight: 700; letter-spacing: .01em; }
+    .ht span { font-size: 13px; color: var(--c); font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rg { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+    .rg svg { width: 88px; height: 88px; } .rb { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 8; }
+    .rv { fill: none; stroke-width: 8; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--c)); animation: hrRing 1.3s ease-out both; }
+    .rg text { fill: #fff; font-size: 18px; font-weight: 800; } .rg span { font-size: 10.5px; color: #8fa3bf; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .ks { display: flex; flex-wrap: wrap; gap: 10px 26px; flex: 3 1 420px; justify-content: flex-end; }
+    .k { display: flex; flex-direction: column; min-width: 110px; padding-left: 12px; border-left: 2px solid var(--k); }
+    .k span { font-size: 12px; color: #c9d6e8; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    .k b { font-size: 22px; font-weight: 700; color: #fff; white-space: nowrap; text-shadow: 0 0 10px color-mix(in srgb, var(--k) 45%, transparent); }
+    .k .kn { font-size: 11px; color: #8fa3bf; font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+    .as { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; justify-content: flex-end; }
+    .a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+         border: 1px solid var(--a); background: rgba(10,14,24,.55); box-shadow: 0 0 10px color-mix(in srgb, var(--a) 40%, transparent); }
+    .a:hover { box-shadow: 0 0 18px var(--a); } .a ha-icon { --mdc-icon-size: 18px; color: var(--a); }
+    @keyframes hrPulse { 50% { filter: drop-shadow(0 0 12px var(--c)); } }
+    @keyframes hrRing { from { stroke-dasharray: 0 300; } }
+    @media (max-width: 700px) { .ks { justify-content: flex-start; flex-basis: 100%; } .k b { font-size: 18px; } .ht b { font-size: 20px; } .hi { width: 50px; height: 50px; } }
+
+# ---------------------------------------------------------------------------
+# Balken je Tag / Monat (HA-Langzeitstatistik, „Änderung“ pro Zeitraum)
+#   variables.series [{ id, key|name, color, factor, price: power|feed_in }]
+#   variables.days (30) | months (12) · unit (kWh) · stacked · title_key | title
+# ---------------------------------------------------------------------------
+pl_bars:
+  template: pl_html
+  update_timer: 300000
+  variables:
+    series: []
+    days: 30
+    months: 0
+    unit: kWh
+    stacked: false
+    title: ''
+    title_key: ''
+    height: 220
+  styles:
+    card:
+      - padding: 12px 14px 8px
+  custom_fields:
+    ui: '[[[ return PH.bars(hass, variables, this) ]]]'
+  extra_styles: '[[[ return (variables.series || []).some((s) => s && s.id) ? "" : ":host { display: none !important; }" ]]]'
+
+# ---------------------------------------------------------------------------
+# Wetter: jetzt, nächste Stunden, nächste Tage (Entität aus config → weather)
+# ---------------------------------------------------------------------------
+pl_weather:
+  template: pl_html
+  update_timer: 60000
+  variables:
+    mode: all   # all | now | hours | days
+  custom_fields:
+    ui: |-
+      [[[
+        const V = variables, L = V.lang, T = (k) => PH.t(k, L), loc = PH.loc(L), id = V.weather, w = states[id];
+        if (!w) return `<div class="wx none">${T('weather_na')}</div>`;
+        const a = w.attributes || {}, f = (v, d = 0) => v == null ? '—' : PH.fmt(v, d, L);
+        const tu = a.temperature_unit || '°C', wu = a.wind_speed_unit || 'km/h';
+        const sun = states['sun.sun']?.attributes || {};
+        const tm = (t) => t ? new Date(t).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : '—';
+        const hours = PH.forecast(hass, id, 'hourly', this) || [], days = PH.forecast(hass, id, 'daily', this) || [];
+        const now = `<div class="nw0"><ha-icon class="big" icon="${PH.wicon(w.state)}"></ha-icon><div class="tt"><b>${f(a.temperature, 1)}<small>${tu}</small></b><span>${T('w.' + w.state)}</span></div>
+          <div class="dt">${[[T('feels_like'), a.apparent_temperature != null ? f(a.apparent_temperature, 1) + ' ' + tu : null, 'mdi:thermometer'], [T('humidity'), f(a.humidity) + ' %', 'mdi:water-percent'],
+            [T('wind'), f(a.wind_speed) + ' ' + wu, 'mdi:weather-windy'], [T('pressure'), a.pressure != null ? f(a.pressure) + ' ' + (a.pressure_unit || 'hPa') : null, 'mdi:gauge'],
+            [T('sunrise'), tm(sun.next_rising), 'mdi:weather-sunset-up'], [T('sunset'), tm(sun.next_setting), 'mdi:weather-sunset-down']].filter((x) => x[1]).map(([k, v, i]) => `<div><ha-icon icon="${i}"></ha-icon><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>`;
+        const hs = hours.slice(0, 24);
+        const tmin = Math.min(...hs.map((h) => h.temperature)), tmax = Math.max(...hs.map((h) => h.temperature));
+        const hh = hs.length ? `<div class="sec"><div class="lb">${T('next_hours')}</div><div class="hrs">${hs.map((h) => { const y = tmax > tmin ? (1 - (h.temperature - tmin) / (tmax - tmin)) * 26 : 13;
+          return `<div class="h"><span>${new Date(h.datetime).getHours()}:00</span><ha-icon icon="${PH.wicon(h.condition)}"></ha-icon><b style="margin-top:${y.toFixed(0)}px">${f(h.temperature)}°</b>${h.precipitation ? `<i>${f(h.precipitation, 1)} mm</i>` : '<i>&nbsp;</i>'}</div>`; }).join('')}</div></div>` : '';
+        const ds = days.slice(0, 7);
+        const lo = Math.min(...ds.map((d) => d.templow ?? d.temperature)), hi = Math.max(...ds.map((d) => d.temperature));
+        const dd = ds.length ? `<div class="sec"><div class="lb">${T('next_days')}</div><div class="days">${ds.map((d) => { const l0 = d.templow ?? d.temperature, x1 = (l0 - lo) / Math.max(1, hi - lo) * 100, x2 = (d.temperature - lo) / Math.max(1, hi - lo) * 100;
+          return `<div class="d"><span class="wd">${new Date(d.datetime).toLocaleDateString(loc, { weekday: 'short' })}</span><ha-icon icon="${PH.wicon(d.condition)}"></ha-icon><span class="lo">${f(l0)}°</span>
+            <div class="bar"><i style="left:${x1.toFixed(0)}%;width:${Math.max(4, x2 - x1).toFixed(0)}%"></i></div><span class="hi">${f(d.temperature)}°</span><span class="pr">${d.precipitation ? f(d.precipitation, 1) + ' mm' : ''}</span></div>`; }).join('')}</div></div>` : '';
+        const m = V.mode;
+        return `<div class="wx">${m === 'all' || m === 'now' ? now : ''}${m === 'all' || m === 'hours' ? hh : ''}${m === 'all' || m === 'days' ? dd : ''}</div>`;
+      ]]]
+  extra_styles: |
+    .wx { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f2f6fb; display: flex; flex-direction: column; gap: 18px; width: 100%; min-width: 0; overflow: hidden; }
+    .sec { min-width: 0; }
+    .nw0 { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .big { --mdc-icon-size: 84px; color: #ffb547; filter: drop-shadow(0 0 14px rgba(255,138,31,.7)); animation: wxF 6s ease-in-out infinite; }
+    .tt { display: flex; flex-direction: column; } .tt b { font-size: 52px; font-weight: 800; line-height: 1; } .tt small { font-size: 20px; color: #c9d6e8; margin-left: 4px; }
+    .tt span { font-size: 16px; color: #ffb547; font-weight: 600; margin-top: 4px; }
+    .dt { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 10px 22px; flex: 1; }
+    .dt div { display: grid; grid-template-columns: 22px 1fr; column-gap: 8px; } .dt ha-icon { --mdc-icon-size: 20px; color: #42cfff; grid-row: span 2; align-self: center; }
+    .dt span { font-size: 12px; color: #8fa3bf; } .dt b { font-size: 16px; }
+    .lb { font-size: 13px; color: #c9d6e8; font-weight: 600; margin-bottom: 8px; letter-spacing: .04em; }
+    .hrs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; width: 100%; }
+    .h { flex: 0 0 58px; display: flex; flex-direction: column; align-items: center; padding: 8px 0; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,138,31,.18); }
+    .h span { font-size: 11.5px; color: #8fa3bf; } .h ha-icon { --mdc-icon-size: 24px; color: #ffd36b; margin: 4px 0; } .h b { font-size: 15px; } .h i { font-size: 10px; color: #42cfff; font-style: normal; margin-top: 2px; }
+    .days { display: flex; flex-direction: column; gap: 6px; }
+    .d { display: grid; grid-template-columns: 46px 30px 40px minmax(0, 1fr) 40px 64px; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.03); }
+    .wd { font-weight: 700; } .d ha-icon { --mdc-icon-size: 24px; color: #ffd36b; } .lo { color: #42cfff; text-align: right; } .hi { color: #ff9d2e; font-weight: 700; } .pr { font-size: 12px; color: #42cfff; text-align: right; }
+    .bar { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.07); }
+    .bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #42cfff, #ffb547, #ff7a3d); box-shadow: 0 0 8px rgba(255,138,31,.5); }
+    .none { color: #8fa3bf; padding: 18px; }
+    @keyframes wxF { 50% { transform: translateY(-4px); } }
+    @media (max-width: 700px) { .dt { grid-template-columns: 1fr 1fr; } .tt b { font-size: 42px; } .big { --mdc-icon-size: 64px; } .d { grid-template-columns: 40px 26px 34px 1fr 34px; } .pr { display: none; } }
