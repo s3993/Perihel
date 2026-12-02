@@ -13,6 +13,25 @@ Kein Suchen in hunderten Zeilen YAML.
 
 > 🇬🇧 English below.
 
+## Vorschau
+
+> Beispieldaten an einem Wintertag um 14:20 Uhr. Mit deinen Entitäten sieht es genauso aus – nur mit deinen Werten.
+
+### Startseite
+<p align="center"><img src="docs/screenshots/start-de.jpg" alt="Perihel Startseite" width="100%"></p>
+
+### Energie · Übersicht
+<p align="center"><img src="docs/screenshots/energie-de.jpg" alt="Perihel Energie-Übersicht" width="100%"></p>
+
+### Auf dem Handy
+<p align="center">
+  <img src="docs/screenshots/start-mobile.jpg" alt="Startseite mobil" width="300">
+  &nbsp;
+  <img src="docs/screenshots/energie-mobile.jpg" alt="Energie mobil" width="300">
+</p>
+
+Weitere Dashboards bekommen ihre Vorschau, sobald sie fertig portiert sind.
+
 ## Was drin ist (v0.2)
 
 | Teil | Inhalt |
@@ -66,6 +85,11 @@ MIT © Tobi · Let-IT-Worxx
 **Perihel** is a complete dark-glass dashboard package with orange accents: animated energy flow,
 greeting with presence, alert chips and link tiles for every area of your home – in English and German.
 Everything about **your** home lives in **one file**: `config.yaml`.
+
+**Preview** (sample data):
+
+<p align="center"><img src="docs/screenshots/start-en.jpg" alt="Perihel start page" width="100%"></p>
+<p align="center"><img src="docs/screenshots/energie-en.jpg" alt="Perihel energy overview" width="100%"></p>
 
 **Requirements:** button-card, layout-card and Bubble Card (HACS → Frontend).
 
