@@ -82,6 +82,10 @@ views:
         columns: full
       variables:
         page: settings
+    - type: custom:button-card
+      template: pa_cfg_hero
+      grid_options:
+        columns: full
   - type: grid
     column_span: 4
     cards:

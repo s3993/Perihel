@@ -71,6 +71,10 @@ perihel_config:
       battery_soc: sensor.battery_level             # Akku-Ladestand %
       battery_energy: ''                            # gespeicherte kWh (optional)
       battery_capacity: ''                          # Kapazität kWh (optional)
+      battery_reserve: ''                           # Backup-Reserve % (number.…, optional – Akku-Animation zeigt die Reservezone)
+      battery_min_soc: ''                           # Minimaler Ladestand % (optional)
+      battery_backup_mode: ''                       # Backup-Modus (select.…, optional)
+      inverter_name: ''                             # Beschriftung des Wechselrichters in der PV-Animation (leer = "WR")
       pv_today: sensor.pv_energy_today              # kWh heute
       consumption_today: ''                         # kWh heute
       grid_import_today: sensor.grid_import_today
@@ -100,6 +104,17 @@ perihel_config:
       forecast_tomorrow: ''                         # kWh morgen
       forecast_power_now: ''                        # W jetzt
       co2_kg_per_kwh: 0.38                          # vermiedene CO₂-Emission je kWh Solarstrom
+      # Verbraucher-Animation, Kosten- und Statistikkarten. Leer = automatisch aus pages → energy_consumers
+      # (jeder Abschnitt wird eine Gruppe, jede Steckdose ein Gerät; total = Gesamtzähler kWh).
+      consumer_groups: []
+      #  - name: Küche & Kühlen
+      #    icon: kueche                              # kueche · waesche · wallbox · heizen · licht · buero · server
+      #    color: '#ff8a1f'
+      #    running:                                  # optional: "… läuft"-Hinweis
+      #      - { id: sensor.dishwasher_status, label: Spüler läuft }
+      #    devices:
+      #      - { name: Kaffeemaschine, power: sensor.plug_coffee_power, today: sensor.plug_coffee_energy_today, total: sensor.plug_coffee_energy_total }
+      rack_group: Server                            # Gruppe für die Server-Kostenkarte auf der Statistik-Seite
 
     # --- Preise · Prices (input_number, optional) ---------------------------
     prices:
@@ -178,10 +193,20 @@ perihel_config:
       days_left: ''
       low: ''                                       # binary_sensor "knapp"
       unusual: ''                                   # binary_sensor "ungewöhnlicher Verbrauch"
+      level: ''                                     # Füllhöhe (optional, für die Tank-Animation)
+      level_factor: 1                               # Füllhöhe umrechnen (z. B. 100 für m → cm)
+      level_unit: cm
+      use_24h: ''                                   # Verbrauch 24 h / 7 Tage / 30 Tage / Ø pro Tag in L (für die Heizkessel-Animation)
+      use_7d: ''
+      use_30d: ''
+      use_day: ''
 
     cistern:
       enabled: false
       percent: sensor.cistern_percent
+      level: ''                                     # Füllhöhe (optional)
+      level_factor: 1
+      level_unit: cm
       liters: ''
       low: ''
 
@@ -203,6 +228,12 @@ perihel_config:
       enabled: false
       temperatures: []                              # Raumtemperaturen für den Mittelwert
       valves: []                                    # Ventil-Öffnung in %
+      # Haus-Animation: leer = automatisch aus pages → heating (Räume mit climate-Entität).
+      rooms: []
+      #  - { name: Wohnzimmer, climate: climate.living, temp: sensor.living_temp, valves: [sensor.living_valve], windows: [binary_sensor.living_window], floor: eg }   # floor: eg | og
+      # Thermostat-Animation (Sensoren-Seite): leer = automatisch aus valves.
+      thermostats: []
+      #  - { name: Wohnz. 1, temp: sensor.trv_living_temp, valve: sensor.trv_living_valve }
 
     lights:
       enabled: false

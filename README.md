@@ -80,7 +80,7 @@ Kein Suchen in hunderten Zeilen YAML.
   <img src="docs/screenshots/heizung-mobile.jpg" alt="Heizung mobil" width="260">
 </p>
 
-## Was drin ist (v0.3)
+## Was drin ist (v0.5)
 
 | Teil | Inhalt |
 |---|---|
@@ -88,6 +88,7 @@ Kein Suchen in hunderten Zeilen YAML.
 | Energie | Übersicht, Photovoltaik, Speicher, Netz, Verbraucher, Statistik (30 Tage / 12 Monate), Kosten |
 | E-Auto | Übersicht (Wallbox live, Fahrzeug-Draufsicht mit Türen/Fenstern/Reifen, Aktionen, Ladelimit, Karte), Laden (Verlauf, letzte Ladung, Gesamt) und Statistik (Kilometer, Laden & Kosten pro Monat mit Vorjahresvergleich) – alles über `ev:` in der Config |
 | 13 weitere Dashboards | Heizung, Thermostate & Technik, Lampen, Küche, Medien, Anwesenheit, Batterien, Netzwerk, Saugroboter, Heizöl, Garten, Wetter, Einstellungen |
+| Animierte Karten | Akku mit Flüssigkeit und Backup-Reserve, PV-Module mit Sonne und Strings, Strommast mit Phasen, Verbraucher-Haus mit Gruppen, Kosten live/Verlauf/Aufteilung, Monatskalender, Server-Kosten, Öltank und Zisterne, Heizungs-Haus mit Räumen, Heizkessel, Thermostate, Wetter jetzt/Stunden/Tage, Netzwerk-Geräte, Einstellungen – jede Karte blendet sich aus, solange ihre Entitäten fehlen |
 | Kopfbereich je Seite | rechnet die wichtigsten Kennzahlen automatisch aus (z. B. Ø Innentemperatur, offene Fenster, Lichter an, Reichweite …) |
 | Kacheln aus der Config | Räume mit Soll-Temperatur ±, Lampen/Schalter zum Antippen, Player mit Play/Weiter, Steckdosen mit Kosten, Geräte mit Fortschritt, Aktionen, Personen, Server online/offline |
 | Perihel-Diagramme | Verläufe direkt aus der HA-Historie und Balken aus der Langzeitstatistik – kein apexcharts nötig |
@@ -243,6 +244,26 @@ Die Art der Kachel erkennt Perihel selbst (Licht, Raum, Player, Aktion, Wert …
 Möglichkeiten – Steckdosen mit Kosten, Geräte mit Fortschritt, Server online/offline,
 Preisumrechnung – stehen kommentiert in `config.example.yaml`.
 
+### Animierte Karten
+
+Die animierten Karten (Akku, PV, Netz, Verbraucher, Kosten, Statistik, Öltank, Zisterne, Heizung,
+Thermostate, Wetter, Netzwerk, Einstellungen) nehmen ihre Werte aus den Blöcken `energy:`, `oil:`,
+`cistern:`, `heating:`, `prices:` und `ev:`. Was nicht eingetragen ist, blendet die jeweilige Karte aus.
+
+| Karte | Braucht | Optional |
+|---|---|---|
+| Akku | `energy.battery_soc` | `battery_energy`, `battery_capacity`, `battery_reserve`, `battery_min_soc`, `battery_backup_mode` |
+| PV | `energy.pv_power` | `strings` (bis 3), `forecast_power_now`, `forecast_today`, `inverter_name` |
+| Netz | `energy.grid_power` | `phases`, Monats-/Jahreskacheln über `grid_import_total` / `grid_export_total` und `ev.wb_energy_total` |
+| Verbraucher, Kosten, Server-Kosten | `energy.house_power` bzw. `consumption_total` | `consumer_groups` – leer = automatisch aus `pages → energy_consumers` (jeder Abschnitt eine Gruppe, jede Steckdose ein Gerät) |
+| Öltank / Zisterne | `oil.percent` / `cistern.percent` | `liters`, `level`, `level_factor`, `low` |
+| Heizkessel | `oil.use_24h` oder `oil.percent` | `use_7d`, `use_30d`, `use_day`, `heating.valves` |
+| Heizungs-Haus | Räume mit `climate`-Entität unter `pages → heating` | `heating.rooms` mit `floor: eg` / `og` |
+| Thermostate | `heating.valves` | `heating.thermostats` mit Namen und Temperatur |
+| Wetter | `weather` | Solarprognose aus `energy.forecast_today` / `forecast_tomorrow` |
+
+Beispiele für alle Schlüssel stehen kommentiert in `config.example.yaml`.
+
 ## Aktualisieren
 
 Perihel kann sich selbst die neueste Version von GitHub holen – per Skript „Perihel aktualisieren“.
@@ -327,6 +348,10 @@ Bar charts use Home Assistant's long-term statistics (works with any sensor that
 **Pages:** every page has a header with key figures calculated from your config, followed by sections of tiles you define under
 `pages:` in `config.yaml` (rooms, lights, players, plugs, appliances, actions, people, servers …).
 All options are documented in `config.example.yaml`.
+
+**Animated cards** (battery, solar, grid, consumers, costs, calendar, oil tank, cistern, heating house, boiler, thermostats, weather, network, settings) read the same config blocks
+(`energy:`, `oil:`, `cistern:`, `heating:`, `prices:`, `ev:`) and hide themselves until their entities are set. Consumer groups are built automatically from
+`pages → energy_consumers` unless you set `energy.consumer_groups`. Their labels are currently German.
 
 **Updating:** copy `install/perihel_update.py` to `/config/` and `install/perihel_update.yaml` to `/config/packages/`
 (packages must be enabled, see snippet), restart HA, then run the script **"Perihel aktualisieren"**

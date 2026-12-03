@@ -170,7 +170,7 @@
   };
 
   const PH = {
-    version: '0.4.2',
+    version: '0.5.0',
     I18N,
     lang: pick,
     t: (key, lang) => { const l = pick(lang); return (I18N[l] && I18N[l][key]) ?? I18N.de[key] ?? key; },
@@ -741,6 +741,68 @@
       if (SUF.test(o)) return o.replace(SUF, '');
     }
     return 'ev';
+  };
+  /* Ist die Entität eingetragen und in HA vorhanden? */
+  PH.has = (S, id) => !!(id && S && S[id]);
+  /* Symbol-Schlüssel der Verbraucher-Animation aus Name/Icon raten */
+  PH.icKey = (g) => {
+    const s = ((g && (g.name || g.title)) || '') + ' ' + ((g && g.icon) || '');
+    if (/küche|kueche|kitchen|kühl|kuehl|fridge|freez|stove|herd|ofen|kaffee|coffee/i.test(s)) return 'kueche';
+    if (/wäsche|waesche|wasch|laundry|wash|trockn|dryer/i.test(s)) return 'waesche';
+    if (/wallbox|e-?auto|\bev\b|car|charger|lade/i.test(s)) return 'wallbox';
+    if (/heiz|heat|radiator|wärme|waerme/i.test(s)) return 'heizen';
+    if (/licht|light|lamp|bulb/i.test(s)) return 'licht';
+    if (/server|netz|network|rack|nas|router|pve/i.test(s)) return 'server';
+    return 'buero';
+  };
+  /* Verbraucher-Gruppen: energy.consumer_groups oder automatisch aus pages.energy_consumers */
+  PH.cgroups = (v, mode) => {
+    v = v || {};
+    const E = v.energy || {}, EV = v.ev || {}, PAL = ['#ff8a1f', '#7aa8ff', '#3dffb5', '#ff7a3d', '#ffd36b', '#c38bff', '#ff5e7a', '#42cfff'];
+    let G = Array.isArray(E.consumer_groups) && E.consumer_groups.length ? E.consumer_groups : null;
+    if (!G) {
+      G = [];
+      for (const sec of ((v.pages || {}).energy_consumers || [])) {
+        const items = sec.items || [];
+        const devices = items.filter((it) => it && (it.type === 'plug' || it.today || it.total)).map((it) => ({ name: it.name || it.entity, power: it.entity, today: it.today, total: it.total }));
+        const running = items.filter((it) => it && it.type === 'appliance').map((it) => ({ id: it.entity, label: (it.name || '') + ' läuft' }));
+        if (devices.length) G.push({ name: sec.title || '', icon: sec.icon, color: (items.find((it) => it && it.color) || {}).color, devices, running });
+      }
+      if (EV.charger_power && !G.some((g) => PH.icKey(g) === 'wallbox')) G.push({ name: 'Wallbox', icon: 'wallbox', color: '#3dffb5', devices: [{ name: EV.name || 'E-Auto', power: EV.charger_power, today: EV.energy_today, total: EV.wb_energy_total }] });
+    }
+    return G.map((g, i) => {
+      const key = g.key || g.icon && /^[a-z]+$/.test(g.icon) && g.icon || PH.icKey(g);
+      const dev = (g.devices || g.dev || []).map((d) => {
+        const t = d.today || d.t;
+        return { name: d.name || '', p: d.power || d.p, t, e: d.total || d.e || (typeof t === 'string' && /_today$/.test(t) ? t.replace(/_today$/, '_total') : undefined) };
+      });
+      const col = g.color || g.col || PAL[i % PAL.length];
+      if (mode === 'cost') return { name: g.name, col, dev: dev.filter((d) => d.e).map((d) => ({ name: d.name, e: d.e })) };
+      return { key, name: g.name, ic: key, col, running: g.running || [], dev: dev.filter((d) => d.p || d.t).map((d) => ({ name: d.name, p: d.p, t: d.t })) };
+    }).filter((g) => g.dev.length);
+  };
+  /* Räume fürs Heizungs-Haus: heating.rooms oder automatisch aus pages.heating */
+  PH.rooms = (v) => {
+    const H = (v && v.heating) || {};
+    if (Array.isArray(H.rooms) && H.rooms.length) return H.rooms;
+    const out = [];
+    for (const sec of ((v && v.pages) || {}).heating || []) {
+      const up = /\bog\b|ober|upper|1\.\s*(og|stock)|dach|attic/i.test(sec.title || '');
+      for (const it of sec.items || []) {
+        if (!it || !(it.type === 'room' || String(it.entity || '').startsWith('climate.'))) continue;
+        out.push({ name: it.name || it.entity, climate: it.entity, temp: it.temp, valves: it.valves || [], windows: it.windows || [], floor: it.floor || (up ? 'og' : null) });
+      }
+    }
+    const half = Math.ceil(out.length / 2);
+    if (!out.some((r) => r.floor)) out.forEach((r, i) => { r.floor = i < half ? 'eg' : 'og'; });
+    else out.forEach((r) => { r.floor = r.floor || 'eg'; });
+    return out;
+  };
+  /* Heizkörper-Thermostate: heating.thermostats oder automatisch aus heating.valves */
+  PH.thermostats = (v) => {
+    const H = (v && v.heating) || {};
+    if (Array.isArray(H.thermostats) && H.thermostats.length) return H.thermostats;
+    return (H.valves || []).map((id, i) => ({ name: 'HK ' + (i + 1), valve: id }));
   };
   window.PH = PH;
 

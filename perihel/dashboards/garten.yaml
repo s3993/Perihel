@@ -83,6 +83,19 @@ views:
       variables:
         page: garden
     - type: custom:button-card
+      template: pa_tank
+      grid_options:
+        columns: full
+      variables:
+        pct: '[[[ return (variables.cistern || {}).percent ]]]'
+        liter: '[[[ return (variables.cistern || {}).liters ]]]'
+        level: '[[[ return (variables.cistern || {}).level ]]]'
+        warn: '[[[ return (variables.cistern || {}).low ]]]'
+        level_factor: '[[[ return Number((variables.cistern || {}).level_factor) || 1 ]]]'
+        level_unit: '[[[ return (variables.cistern || {}).level_unit || ''cm'' ]]]'
+        c1: '#42cfff'
+        c2: '#0b3a7a'
+    - type: custom:button-card
       template: pl_weather
       grid_options:
         columns: full

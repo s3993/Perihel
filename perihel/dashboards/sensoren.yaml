@@ -82,6 +82,10 @@ views:
         columns: full
       variables:
         page: sensors
+    - type: custom:button-card
+      template: pa_valves
+      grid_options:
+        columns: full
   - type: grid
     column_span: 4
     cards:

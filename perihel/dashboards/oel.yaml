@@ -82,6 +82,19 @@ views:
         columns: full
       variables:
         page: oil
+    - type: custom:button-card
+      template: pa_tank
+      grid_options:
+        columns: full
+      variables:
+        pct: '[[[ return (variables.oil || {}).percent ]]]'
+        liter: '[[[ return (variables.oil || {}).liters ]]]'
+        level: '[[[ return (variables.oil || {}).level ]]]'
+        warn: '[[[ return (variables.oil || {}).low ]]]'
+        level_factor: '[[[ return Number((variables.oil || {}).level_factor) || 1 ]]]'
+        level_unit: '[[[ return (variables.oil || {}).level_unit || ''cm'' ]]]'
+        c1: '#ffb547'
+        c2: '#8a3a05'
   - type: grid
     column_span: 4
     cards:

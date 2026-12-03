@@ -82,6 +82,14 @@ views:
         columns: full
       variables:
         page: heating
+    - type: custom:button-card
+      template: pa_heat_house
+      grid_options:
+        columns: full
+    - type: custom:button-card
+      template: pa_boiler
+      grid_options:
+        columns: full
   - type: grid
     column_span: 4
     cards:

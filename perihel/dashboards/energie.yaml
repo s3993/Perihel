@@ -482,6 +482,10 @@ views:
           columns: full
         variables:
           page: energy_pv
+      - type: custom:button-card
+        template: pa_pv_anim
+        grid_options:
+          columns: full
     - type: grid
       column_span: 4
       cards:
@@ -613,6 +617,10 @@ views:
           columns: full
         variables:
           page: energy_storage
+      - type: custom:button-card
+        template: pa_battery
+        grid_options:
+          columns: full
     - type: grid
       column_span: 4
       cards:
@@ -733,6 +741,101 @@ views:
           columns: full
         variables:
           page: energy_grid
+      - type: custom:button-card
+        template: pa_grid_anim
+        grid_options:
+          columns: full
+    - type: grid
+      column_span: 4
+      cards:
+      - type: custom:button-card
+        template: pa_bezug_split
+        grid_options:
+          columns: 6
+        variables:
+          mode: bezug
+          period: month
+        name: '[[[ return PH.loc(variables.lang) === ''de-DE'' ? ''Bezug Monat'' : ''Import month'' ]]]'
+        icon: mdi:calendar-month
+        tap_action:
+          action: none
+      - type: custom:button-card
+        template: pa_bezug_split
+        grid_options:
+          columns: 6
+        variables:
+          mode: einsp
+          period: month
+        name: '[[[ return PH.loc(variables.lang) === ''de-DE'' ? ''Einspeisung Monat'' : ''Export month'' ]]]'
+        icon: mdi:calendar-month
+        tap_action:
+          action: none
+      - type: custom:button-card
+        template: pa_bezug_split
+        grid_options:
+          columns: 6
+        variables:
+          mode: bezug
+          period: year
+        name: '[[[ return PH.loc(variables.lang) === ''de-DE'' ? ''Bezug Jahr'' : ''Import year'' ]]]'
+        icon: mdi:calendar
+        tap_action:
+          action: none
+      - type: custom:button-card
+        template: pa_bezug_split
+        grid_options:
+          columns: 6
+        variables:
+          mode: einsp
+          period: year
+        name: '[[[ return PH.loc(variables.lang) === ''de-DE'' ? ''Einspeisung Jahr'' : ''Export year'' ]]]'
+        icon: mdi:calendar
+        tap_action:
+          action: none
+      - type: custom:button-card
+        template: pa_bezug_split
+        grid_options:
+          columns: 6
+        variables:
+          mode: bezug
+          period: d30
+        name: '[[[ return PH.loc(variables.lang) === ''de-DE'' ? ''Bezug 30 Tage'' : ''Import 30 days'' ]]]'
+        icon: mdi:calendar-range
+        tap_action:
+          action: none
+      - type: custom:button-card
+        template: pa_bezug_split
+        grid_options:
+          columns: 6
+        variables:
+          mode: einsp
+          period: d30
+        name: '[[[ return PH.loc(variables.lang) === ''de-DE'' ? ''Einspeisung 30 Tage'' : ''Export 30 days'' ]]]'
+        icon: mdi:calendar-range
+        tap_action:
+          action: none
+      - type: custom:button-card
+        template: pa_bezug_split
+        grid_options:
+          columns: 6
+        variables:
+          mode: bezug
+          period: d365
+        name: '[[[ return PH.loc(variables.lang) === ''de-DE'' ? ''Bezug 365 Tage'' : ''Import 365 days'' ]]]'
+        icon: mdi:calendar-clock
+        tap_action:
+          action: none
+      - type: custom:button-card
+        template: pa_bezug_split
+        grid_options:
+          columns: 6
+        variables:
+          mode: einsp
+          period: d365
+        name: '[[[ return PH.loc(variables.lang) === ''de-DE'' ? ''Einspeisung 365 Tage'' : ''Export 365 days'' ]]]'
+        icon: mdi:calendar-clock
+        tap_action:
+          action: none
     - type: grid
       column_span: 4
       cards:
@@ -865,6 +968,10 @@ views:
           columns: full
         variables:
           page: energy_consumers
+      - type: custom:button-card
+        template: pa_cons_anim
+        grid_options:
+          columns: full
     - type: grid
       column_span: 4
       cards:
@@ -949,6 +1056,14 @@ views:
           columns: full
         variables:
           page: energy_stats
+      - type: custom:button-card
+        template: pa_month_cal
+        grid_options:
+          columns: full
+      - type: custom:button-card
+        template: pa_rack_cost
+        grid_options:
+          columns: full
     - type: grid
       column_span: 4
       cards:
@@ -1052,6 +1167,18 @@ views:
           columns: full
         variables:
           page: energy_costs
+      - type: custom:button-card
+        template: pa_cost_live
+        grid_options:
+          columns: full
+      - type: custom:button-card
+        template: pa_cost_chart
+        grid_options:
+          columns: full
+      - type: custom:button-card
+        template: pa_cost_split
+        grid_options:
+          columns: full
     - type: grid
       column_span: 4
       cards:

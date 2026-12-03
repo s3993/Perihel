@@ -77,11 +77,17 @@ views:
       grid_options:
         columns: full
     - type: custom:button-card
-      template: pl_weather
+      template: pa_wx_now
       grid_options:
         columns: full
-      variables:
-        mode: all
+    - type: custom:button-card
+      template: pa_wx_hours
+      grid_options:
+        columns: full
+    - type: custom:button-card
+      template: pa_wx_days
+      grid_options:
+        columns: full
   - type: grid
     column_span: 4
     cards:
