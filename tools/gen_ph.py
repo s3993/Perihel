@@ -10,7 +10,7 @@ guard = ("(() => { const P = window.PH; if (!P || !P.version) return false; "
          "const a = String(P.version).split('.').map(Number), b = '%s'.split('.').map(Number); "
          "for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); return true; })()") % ver
 inner = "if (!%s) {\n  (() => {\n%s\n  })();\n}\ntry { window.PH.bg(variables); } catch (e) { /* egal */ }\nreturn true;" % (guard, body)
-ind = '\n'.join(('      ' + l) if l.strip() else '' for l in ('[[[\n' + inner + '\n]]]').split('\n'))
+ind = '\n'.join(('        ' + l) if l.strip() else '' for l in ('[[[\n' + inner + '\n]]]').split('\n'))
 head = """# ============================================================================
 #  PERIHEL – Kern-Helfer (PH) direkt in jeder Karte verfügbar machen.
 #  Automatisch aus www/perihel/perihel.js erzeugt (tools/gen_ph.py) – nicht von Hand bearbeiten.
@@ -19,7 +19,9 @@ head = """# ====================================================================
 # ============================================================================
 pl_ph:
   variables:
-    __ph: |-
+    __ph:
+      force_eval: true   # button-card 7+: sonst würde dieser Code nie ausgeführt
+      value: |-
 """
 (root / 'perihel/templates/ph.yaml').write_text(head + ind + '\n')
 print('ph.yaml', ver, len(ind.splitlines()), 'Zeilen')

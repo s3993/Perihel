@@ -51,7 +51,11 @@ def view(title, path, icon, cur, page, charts=(), nav=NAV, extra_top=(), compact
     for c in charts:
         span = c.pop('_span', 2)
         sec.append({'type': 'grid', 'column_span': span, 'cards': [c]})
-    return {'title': title, 'path': path, 'icon': icon, 'type': 'sections', 'max_columns': 4, 'theme': 'Perihel', 'sections': sec}
+    v = {'title': title, 'path': path, 'icon': icon, 'type': 'sections', 'max_columns': 4, 'theme': 'Perihel', 'sections': sec}
+    if nav is ENAV:  # Energie-Unterseiten: keine doppelten HA-Reiter oben, stattdessen Zurück-Pfeil
+        v['subview'] = True
+        v['back_path'] = '/perihel-energie/uebersicht'
+    return v
 
 def dash(fname, title, views):
     head = f"""# ============================================================================

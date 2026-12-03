@@ -553,6 +553,8 @@ views:
             return [{ id: E.pv_today, key: 'pv_yield', color: '#ff9d2e' }].filter((s) => s.id);
             ]]]
           months: 12
+    subview: true
+    back_path: /perihel-energie/uebersicht
   - title: Speicher
     path: speicher
     icon: mdi:home-battery
@@ -671,6 +673,8 @@ views:
             return [{ id: E.battery_charged_today, key: 'bat_charged', color: '#3dffb5' }, { id: E.battery_discharged_today, key: 'bat_discharged', color: '#ffaa14' }].filter((s) => s.id);
             ]]]
           days: 30
+    subview: true
+    back_path: /perihel-energie/uebersicht
   - title: Netz
     path: netz
     icon: mdi:transmission-tower
@@ -801,6 +805,8 @@ views:
             return [{ id: E.grid_import_today, key: 'grid_import', color: '#b46bff' }, { id: E.grid_export_today, key: 'grid_export', color: '#b89aff' }].filter((s) => s.id);
             ]]]
           months: 12
+    subview: true
+    back_path: /perihel-energie/uebersicht
   - title: Verbraucher
     path: verbraucher
     icon: mdi:power-plug
@@ -883,6 +889,8 @@ views:
             return [{ id: E.house_power, key: 'house_short', color: '#42cfff' }].filter((s) => s.id);
             ]]]
           height: 240
+    subview: true
+    back_path: /perihel-energie/uebersicht
   - title: Statistik
     path: statistik
     icon: mdi:chart-bar
@@ -984,6 +992,8 @@ views:
             ]]]
           months: 12
           height: 260
+    subview: true
+    back_path: /perihel-energie/uebersicht
   - title: Kosten
     path: kosten
     icon: mdi:cash-multiple
@@ -1085,3 +1095,5 @@ views:
           months: 12
           unit: €
           decimals: 0
+    subview: true
+    back_path: /perihel-energie/uebersicht

@@ -96,7 +96,7 @@ Kein Suchen in hunderten Zeilen YAML.
 ## Voraussetzungen
 
 Über HACS → Frontend installieren:
-- [button-card](https://github.com/custom-cards/button-card)
+- [button-card](https://github.com/custom-cards/button-card) (getestet mit 4.x bis 7.x)
 - [layout-card](https://github.com/thomasloven/lovelace-layout-card)
 - [Bubble Card](https://github.com/Clooos/Bubble-Card) (für die Detail-Popups)
 

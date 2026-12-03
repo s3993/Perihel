@@ -21,12 +21,13 @@ pl_navbar:
     ui: |-
       [[[
         const L = variables.lang, D = variables.dashboards || {};
-        const go = (p) => `history.pushState(null,'','${p}');window.dispatchEvent(new CustomEvent('location-changed'))`;
+        // echte Links (funktionieren immer); das onclick navigiert ohne Neuladen innerhalb von HA
+        const go = (p) => `event.preventDefault();history.pushState(null,'','${p}');window.dispatchEvent(new CustomEvent('location-changed'));return false`;
         const items = (variables.items || []).map((it) => ({ ...it, to: it.path || D[it.link] || '' })).filter((it) => it.to);
         const home = D.start || '';
         return `<div class="nb">
-          <img class="em" src="/local/perihel/perihel-emblem.svg?v=1" alt="Perihel" ${home ? `onclick="${go(home)}"` : ''}>
-          <div class="pills ${variables.compact ? 'cp' : ''}">${items.map((it) => `<span class="pl ${it.key === variables.cur ? 'on' : ''}" onclick="${go(it.to)}" title="${PH.t(it.key, L)}"><ha-icon icon="${it.icon}"></ha-icon><b>${PH.t(it.key, L)}</b></span>`).join('')}</div>
+          ${home ? `<a class="eml" href="${home}" onclick="${go(home)}">` : ''}<img class="em" src="/local/perihel/perihel-emblem.svg?v=1" alt="Perihel">${home ? '</a>' : ''}
+          <div class="pills ${variables.compact ? 'cp' : ''}">${items.map((it) => `<a class="pl ${it.key === variables.cur ? 'on' : ''}" href="${it.to}" onclick="${go(it.to)}" title="${PH.t(it.key, L)}"><ha-icon icon="${it.icon}"></ha-icon><b>${PH.t(it.key, L)}</b></a>`).join('')}</div>
         </div>`;
       ]]]
   styles:
@@ -47,6 +48,7 @@ pl_navbar:
     .nb { display: flex; align-items: center; gap: 12px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     .em { height: 48px; width: auto; cursor: pointer; flex: none; }
     .pills { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    a.pl, a.eml { text-decoration: none; color: inherit; } a.eml { display: flex; }
     .pl { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; cursor: pointer; flex: 1 1 auto; justify-content: center;
           color: #f2f6fb; font-size: 14px; background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72));
           -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255,138,31,.75); box-shadow: 0 0 10px rgba(255,120,20,.22);
