@@ -287,7 +287,7 @@ pl_hero:
         return `<div class="hr" style="--c:${col}">
           <div class="hl"><div class="hi"><ha-icon icon="${icon}"></ha-icon></div><div class="ht"><b>${PH.esc(title)}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>
           ${rg}<div class="ks">${kpi.map((x) => `<div class="k" style="--k:${x.c}"><span>${x.k}</span><b>${x.v}</b></div>`).join('')}</div>
-          ${acts.length ? `<div class="as">${acts.map((a) => `<span class="a" style="--a:${a.c}" onclick="PH.tap(event,'${a.k}')"><ha-icon icon="${a.icon}"></ha-icon>${a.label}</span>`).join('')}</div>` : ''}
+          ${acts.length ? `<div class="as">${acts.map((a) => `<span class="a" style="--a:${a.c}" onpointerup="if(event.button===0)PH.tap(event,'${a.k}')"><ha-icon icon="${a.icon}"></ha-icon>${a.label}</span>`).join('')}</div>` : ''}
         </div>`;
       ]]]
   extra_styles: |
@@ -308,7 +308,7 @@ pl_hero:
     .k b { font-size: 22px; font-weight: 700; color: #fff; white-space: nowrap; text-shadow: 0 0 10px color-mix(in srgb, var(--k) 45%, transparent); }
     .k .kn { font-size: 11px; color: #8fa3bf; font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
     .as { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; justify-content: flex-end; }
-    .a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+    .a { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: 13.5px; font-weight: 600;
          border: 1px solid var(--a); background: rgba(10,14,24,.55); box-shadow: 0 0 10px color-mix(in srgb, var(--a) 40%, transparent); }
     .a:hover { box-shadow: 0 0 18px var(--a); } .a ha-icon { --mdc-icon-size: 18px; color: var(--a); }
     @keyframes hrPulse { 50% { filter: drop-shadow(0 0 12px var(--c)); } }

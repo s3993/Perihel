@@ -1,131 +1,1560 @@
 # ============================================================================
 #  PERIHEL – E-Auto  ·  by Let-IT-Worxx  ·  MIT
-#  Erzeugt mit tools/gen_dashboards.py. Inhalte kommen aus
-#  /config/perihel/templates/config.yaml (pages, Module, energy …).
+#  Inhalte kommen aus /config/perihel/templates/config.yaml (ev:, energy:, prices:).
 # ============================================================================
 button_card_templates: !include_dir_merge_named ../templates
 
 views:
-- title: E-Auto
-  path: eauto
+- title: Übersicht
+  path: uebersicht
   icon: mdi:car-electric
   type: sections
-  max_columns: 4
-  theme: Perihel
+  max_columns: 3
   sections:
   - type: grid
-    column_span: 4
+    column_span: 3
     cards:
-    - type: custom:button-card
-      template: pl_navbar
+    - type: horizontal-stack
       grid_options:
         columns: full
-      variables:
-        cur: ev
-        compact: true
-        items:
-        - key: start
-          icon: mdi:home-variant
-          link: start
-        - key: energy
-          icon: mdi:solar-power-variant
-          link: energy
-        - key: ev
-          icon: mdi:car-electric
-          link: ev
-        - key: oil
-          icon: mdi:oil
-          link: oil
-        - key: garden
-          icon: mdi:flower
-          link: garden
-        - key: network
-          icon: mdi:router-network
-          link: network
-        - key: heating
-          icon: mdi:radiator
-          link: heating
-        - key: sensors
-          icon: mdi:thermometer-lines
-          link: sensors
-        - key: lights
-          icon: mdi:lightbulb-group
-          link: lights
-        - key: kitchen
-          icon: mdi:silverware-fork-knife
-          link: kitchen
-        - key: media
-          icon: mdi:play-circle
-          link: media
-        - key: presence
-          icon: mdi:home-account
-          link: presence
-        - key: batteries
-          icon: mdi:battery-heart-variant
-          link: batteries
-        - key: vacuum
-          icon: mdi:robot-vacuum
-          link: vacuum
-        - key: weather
-          icon: mdi:weather-partly-cloudy
-          link: weather
-        - key: settings
-          icon: mdi:cog
-          link: settings
+      cards:
+      - type: custom:button-card
+        template: pe_brand
+      - type: custom:button-card
+        template: pe_nav_start
+        variables:
+          cur: uebersicht
+      - type: custom:button-card
+        template: pe_nav_ea_uebersicht
+        variables:
+          cur: uebersicht
+      - type: custom:button-card
+        template: pe_nav_ea_laden
+        variables:
+          cur: uebersicht
+      - type: custom:button-card
+        template: pe_nav_ea_statistik
+        variables:
+          cur: uebersicht
+      - type: custom:button-card
+        template: pe_nav_ea_energie
+        variables:
+          cur: uebersicht
+      - type: custom:button-card
+        template: pe_nav
+        name: Einstellungen
+        icon: mdi:cog
+        show_name: false
+        tap_action:
+          action: navigate
+          navigation_path: /dashboard-config
+        variables:
+          cur: uebersicht
+          path: config
     - type: custom:button-card
       template: pl_problem
       grid_options:
         columns: full
-    - type: custom:button-card
-      template: pl_hero
+  - type: grid
+    column_span: 3
+    cards:
+    - type: custom:layout-card
+      layout_type: custom:grid-layout
       grid_options:
         columns: full
-      variables:
-        page: ev
+      layout:
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr)
+        grid-template-areas: '"h1 h2" "w f" "b b"'
+        grid-gap: 14px
+        align-items: stretch
+        margin: '0'
+        padding: '0'
+        mediaquery:
+          '(max-width: 1100px)':
+            grid-template-columns: minmax(0, 1fr)
+            grid-template-areas: '"h1" "w" "h2" "f" "b"'
+      cards:
+      - type: custom:button-card
+        template: pe_head
+        name: Wallbox live
+        icon: mdi:ev-station
+        view_layout:
+          grid-area: h1
+      - type: custom:button-card
+        template: pe_head
+        name: '[[[ return (variables.ev || {}).name || ''E-Auto'' ]]]'
+        icon: mdi:car-electric
+        view_layout:
+          grid-area: h2
+      - type: custom:button-card
+        template: pe_ev
+        entity: '[[[ return (variables.ev || {}).charger_power ]]]'
+        tap_action:
+          action: more-info
+        styles:
+          card:
+          - height: 100%
+          grid:
+          - align-content: center
+        extra_styles: |-
+          :host { display: block; height: 100%; }
+          .evw { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f2f6fb; }
+          .evs { display: block; width: 100%; height: auto; overflow: visible; border-radius: 10px; }
+          .img { filter: brightness(.62) saturate(.8); transition: filter 1.2s ease; }
+          .evw.on .img { filter: brightness(1) saturate(1.05); }
+
+          /* Schimmer über die Karosserie */
+          .sw rect { animation: evSweep 6s ease-in-out infinite; }
+          .evw:not(.on) .sw { display: none; }
+          @keyframes evSweep { 0%, 40% { transform: skewX(-18deg) translateX(0); } 100% { transform: skewX(-18deg) translateX(2300px); } }
+
+          /* Lichter */
+          .hl, .ub { fill: none; stroke-linecap: round; opacity: 0; }
+          .hl { stroke: #e9fdff; stroke-width: 10; filter: drop-shadow(0 0 14px #bff8ff) drop-shadow(0 0 30px #7ff6ff); }
+          .ub { stroke: #2ee6e6; stroke-width: 8; filter: drop-shadow(0 0 16px #2ee6e6); }
+          .tl { fill: #ff3b4e; opacity: 0; filter: blur(10px); }
+          .wbr { fill: none; stroke: #2ee6e6; stroke-width: 7; stroke-dasharray: 10 14; opacity: 0; transform-box: fill-box; transform-origin: center; }
+          .evw.on .wbr { opacity: 1; filter: drop-shadow(0 0 8px #2ee6e6); animation: evSpin 2.4s linear infinite; }
+          @keyframes evSpin { to { transform: rotate(360deg); } }
+          .evw.on .hl { animation: evBreath 2.8s ease-in-out infinite; }
+          .evw.on .ub { animation: evBreath 2.8s ease-in-out infinite .6s; }
+          .evw.on .tl { animation: evBreath 2.8s ease-in-out infinite 1.2s; }
+          @keyframes evBreath { 0%, 100% { opacity: .15; } 50% { opacity: .75; } }
+
+          /* Ladeanschluss */
+          .port, .port2 { fill: none; stroke: #2ee6e6; stroke-width: 6; opacity: 0; transform-box: fill-box; transform-origin: center; }
+          .evw.on .port { opacity: .9; filter: drop-shadow(0 0 12px #2ee6e6); animation: evBreath 1.6s ease-in-out infinite; }
+          .evw.on .port2 { animation: evRing 2s ease-out infinite; }
+          @keyframes evRing { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+
+          /* Kabel */
+          .cbl { fill: none; stroke: #7ff6ff; stroke-width: 9; stroke-linecap: round; opacity: 0; }
+          .cbl.on { opacity: .9; stroke-dasharray: 26 54; animation: evDash var(--sp) linear infinite; filter: drop-shadow(0 0 10px #2ee6e6); }
+          @keyframes evDash { to { stroke-dashoffset: -160; } }
+          .pd { fill: #fff; filter: drop-shadow(0 0 10px #2ee6e6) drop-shadow(0 0 3px #fff); }
+
+          /* Ladebalken */
+          .cbar { opacity: .35; }
+          .cbar.on { opacity: 1; filter: drop-shadow(0 0 14px rgba(127,246,255,.55)); }
+          .sg { fill: #2ee6e6; opacity: .15; }
+          .cbar.soc { opacity: 1; }
+          .cbar.soc > rect:first-child { stroke: var(--sc); }
+          .sg.full { fill: var(--sc); opacity: 1; filter: drop-shadow(0 0 6px var(--sc)); }
+          .sg.next { fill: var(--sc); animation: evNext 1.2s ease-in-out infinite !important; }
+          @keyframes evNext { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+          .soct { font-size: 46px; font-weight: 800; paint-order: stroke; stroke: rgba(0,0,0,.6); stroke-width: 4px; }
+          .socr { fill: #e6f2ff; font-size: 34px; font-weight: 600; }
+          .ttc { fill: #bff8ff; font-size: 26px; font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,.6); stroke-width: 3px; }
+          .evsoc { display: block; font-size: 13px; font-weight: 700; margin-top: 2px; }
+          .cbar.on:not(.soc) .sg { animation: evSeg 1.8s linear infinite; }
+          @keyframes evSeg { 0%, 10% { opacity: .15; } 25%, 85% { opacity: 1; } 100% { opacity: .15; } }
+          .blz { filter: drop-shadow(0 0 10px #ffe27a); animation: evBlink 1.3s ease-in-out infinite; }
+          @keyframes evBlink { 50% { opacity: .35; } }
+
+          /* Phasen */
+          .ph { fill: #8fa3bf; font-size: 24px; font-weight: 600; }
+          .pb { fill: rgba(255,255,255,.06); stroke: rgba(127,246,255,.3); stroke-width: 2; }
+          .pf { fill: url(#evPf); opacity: .4; }
+          .pf.on { opacity: 1; filter: drop-shadow(0 0 10px #2ee6e6); }
+          .pl { fill: #c9d6e8; font-size: 26px; font-weight: 700; }
+          .pv { fill: #f2f6fb; font-size: 24px; font-weight: 600; }
+
+          /* Infozeile */
+          .evi { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.3fr; gap: 12px; margin-top: 8px; align-items: stretch; }
+          .evst { display: flex; flex-direction: column; justify-content: center; gap: 2px; font-size: 15px; font-weight: 700; color: #c9d6e8; padding-left: 4px; }
+          .evst i { width: 10px; height: 10px; border-radius: 50%; background: #6b7a90; display: inline-block; margin-bottom: 4px; }
+          .evst.on { color: #2ee6e6; } .evst.on i { background: #2ee6e6; box-shadow: 0 0 8px #2ee6e6; animation: evBlink 1.6s ease-in-out infinite; }
+          .evst b { font-size: 30px; color: #fff; text-shadow: 0 0 12px rgba(46,230,230,.6); }
+          .evk { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(127,246,255,.18); min-width: 0; }
+          .evk span { font-size: 12px; color: #8fa3bf; }
+          .evk b { font-size: 21px; font-weight: 700; white-space: nowrap; }
+          .evk em { font-style: normal; font-size: 12px; color: #c9d6e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .mb { height: 9px; border-radius: 5px; background: #b46bff; overflow: hidden; margin: 6px 0 4px; }
+          .mb i { display: block; height: 100%; background: linear-gradient(90deg, #ffb547, #3dffb5); }
+          .pvc { font-size: 12px !important; color: #ffd27a; } .gc { font-size: 12px !important; color: #d5b8ff; }
+          @media (max-width: 900px) { .evi { grid-template-columns: 1fr 1fr; } }
+          @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+          .odo rect { fill: rgba(4,12,22,.72); stroke: rgba(127,246,255,.35); stroke-width: 2; }
+          .odo1 { fill: #f2f6fb; font-size: 32px; font-weight: 700; }
+          .odo2 { fill: #9fb3c8; font-size: 20px; font-weight: 600; }
+          .odo.old rect { stroke: rgba(255,170,20,.7); } .odo.old .odo2 { fill: #ffc65a; }
+
+          .lmk { fill: #ffb547; filter: drop-shadow(0 0 6px #ff8a1f); }
+          .lmt { fill: #ffd27a; font-size: 22px; font-weight: 700; paint-order: stroke; stroke: rgba(0,0,0,.6); stroke-width: 3px; }
+        view_layout:
+          grid-area: w
+      - type: custom:button-card
+        entity: '[[[ return (variables.ev || {}).soc_alt ]]]'
+        show_icon: false
+        show_name: false
+        show_state: false
+        tap_action:
+          action: more-info
+        hold_action:
+          action: more-info
+          entity: '[[[ return (variables.ev || {}).location ]]]'
+        update_timer: 60000
+        triggers_update: all
+        custom_fields:
+          ui: |-
+            [[[
+              const S = (k) => PH.st(states, 'K'.replace('K', k));
+              const id = (d, k) => d + '.' + ((variables.ev || {}).prefix || 'ev') + '_' + k;
+              const st = (d, k) => PH.st(states, id(d, k));
+              const on = (k) => st('binary_sensor', k)?.state === 'on';
+              const num = (d, k) => { const v = parseFloat(st(d, k)?.state); return isNaN(v) ? null : v; };
+              const unit = (d, k) => st(d, k)?.attributes?.unit_of_measurement || '';
+              const de = (v, n = 0) => (Number(v) || 0).toLocaleString('de-DE', { minimumFractionDigits: n, maximumFractionDigits: n });
+              const ago = (k) => { const s = st('sensor', k)?.state; const t = Date.parse(s); if (isNaN(t)) return null; return (Date.now() - t) / 60000; };
+              const agoTxt = (m) => m === null ? 'unbekannt' : m < 1.5 ? 'gerade eben' : m < 60 ? 'vor ' + Math.round(m) + ' min' : m < 48 * 60 ? 'vor ' + de(m / 60, m < 600 ? 1 : 0) + ' h' : 'vor ' + Math.round(m / 1440) + ' Tagen';
+
+              const soc = (() => { const a = num('sensor', 'hvbattery_charge'), b = num('sensor', 'extrapolated_battery'); if (a === null && b === null) return null; return Math.max(0, Math.min(100, Math.max(a ?? 0, b ?? 0))); })();
+              const plug = on('ev_charger'), chg = on('charging'), pre = st('switch', 'precondition')?.state === 'on';
+              const lockS = st('lock', 'doors_lock')?.state || 'unknown', locked = lockS === 'locked';
+              const drive = on('ignition') || on('ev_running');
+              const dOpen = { fl: on('door_driver'), fr: on('door_passenger'), rl: on('door_rear_left'), rr: on('door_rear_right') };
+              const wOpen = { l: on('window_driver'), r: on('window_passenger') };
+              const trunk = on('trunk');
+              const tire = { fl: on('tire_pressure_front_left_warning'), fr: on('tire_pressure_front_right_warning'), rl: on('tire_pressure_rear_left_warning'), rr: on('tire_pressure_rear_right_warning') };
+              const range = num('sensor', 'driving_range');
+              const rate = num('sensor', 'charging_rate');
+              const ttc = num('sensor', 'time_to_charge_l2');
+              const v12 = num('sensor', '12v_battery');
+              const odo = num('sensor', 'odometer');
+              const svcKm = num('sensor', 'distance_to_service'), svcD = num('sensor', 'days_till_service_needed');
+              const loc = PH.st(states, ((variables.ev || {}).location))?.state;
+              const pref = PH.st(states, ((variables.ev || {}).charge_level_pref))?.state;
+              const upd = ago('last_status_update_at');
+              const socCol = soc === null ? '#6b7a90' : soc <= 20 ? '#ff4b3a' : soc < 50 ? '#ffaa14' : '#3dffb5';
+
+              // --- Draufsicht ---
+              const R = '#ff5a4a', OK = 'rgba(160,190,220,.35)';
+              const door = (x, y, h, side, open, key) => {
+                const ang = side === 'l' ? 35 : -35;
+                return open ? `<g class="door op"><rect x="${side === 'l' ? x - 5 : x}" y="${y}" width="5" height="${h}" rx="2" fill="${R}" stroke="#ffd0c8" stroke-width=".8" transform="rotate(${ang} ${x} ${y})"/></g>`
+                  : `<rect x="${side === 'l' ? x - 1 : x - 2}" y="${y}" width="3" height="${h}" rx="1.5" fill="${OK}"/>`;
+              };
+              const wheel = (x, y, warn) => `<g class="wh ${warn ? 'warn' : ''}"><rect x="${x}" y="${y}" width="14" height="34" rx="5" fill="${warn ? '#3a0d0d' : '#06090f'}" stroke="${warn ? R : '#2a3446'}" stroke-width="1.5"/>${warn ? `<text x="${x + 7}" y="${y + 21}" text-anchor="middle" font-size="12" font-weight="800" fill="${R}">!</text>` : ''}</g>`;
+              const cable = plug ? `<g class="cab"><path d="M138 238 C 168 246 172 286 196 300" fill="none" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/>
+                  <path d="M138 238 C 168 246 172 286 196 300" fill="none" stroke="${chg ? '#2ee6e6' : '#5c6b80'}" stroke-width="4" stroke-linecap="round" ${chg ? 'class="flow"' : ''}/>
+                  <rect x="128" y="231" width="14" height="14" rx="3" fill="${chg ? '#2ee6e6' : '#5c6b80'}"/></g>` : '';
+              const car = `<svg viewBox="-20 -14 230 330" class="car">
+                <defs><linearGradient id="fbB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e6f82"/><stop offset=".5" stop-color="#19c0d6"/><stop offset="1" stop-color="#0e6f82"/></linearGradient>
+                  <linearGradient id="fbG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a2c"/><stop offset="1" stop-color="#173452"/></linearGradient>
+                  <radialGradient id="fbL"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient></defs>
+                ${pre ? `<g class="air">${[0, 1, 2].map((i) => `<circle cx="95" cy="150" r="70" fill="none" stroke="#7fd8ff" stroke-width="2" opacity="0" style="animation-delay:${i * .9}s"/>`).join('')}</g>` : ''}
+                ${drive ? '<ellipse cx="66" cy="2" rx="22" ry="14" fill="url(#fbL)" class="hl"/><ellipse cx="124" cy="2" rx="22" ry="14" fill="url(#fbL)" class="hl"/>' : ''}
+                ${wheel(19, 50, tire.fl)}${wheel(157, 50, tire.fr)}${wheel(19, 214, tire.rl)}${wheel(157, 214, tire.rr)}
+                <path d="M60 18 Q95 4 130 18 Q156 30 158 70 L160 230 Q160 270 140 284 Q95 300 50 284 Q30 270 30 230 L32 70 Q34 30 60 18 Z" fill="url(#fbB)" stroke="#bff6ff" stroke-opacity=".55" stroke-width="1.5"/>
+                <path d="M52 86 Q95 70 138 86 L132 112 Q95 102 58 112 Z" fill="url(#fbG)" stroke="#7fd8ff" stroke-opacity=".3"/>
+                <rect x="58" y="114" width="74" height="104" rx="14" fill="#0d5e70" stroke="#7fd8ff" stroke-opacity=".25"/>
+                <path d="M58 222 Q95 230 132 222 L136 248 Q95 258 54 248 Z" fill="url(#fbG)" stroke="#7fd8ff" stroke-opacity=".3"/>
+                <path d="M44 112 L54 114 L54 172 L44 176 Z" fill="${wOpen.l ? R : 'url(#fbG)'}" opacity="${wOpen.l ? .9 : 1}" class="${wOpen.l ? 'blink' : ''}"/>
+                <path d="M146 112 L136 114 L136 172 L146 176 Z" fill="${wOpen.r ? R : 'url(#fbG)'}" opacity="${wOpen.r ? .9 : 1}" class="${wOpen.r ? 'blink' : ''}"/>
+                ${door(32, 104, 76, 'l', dOpen.fl)}${door(158, 104, 76, 'r', dOpen.fr)}${door(32, 184, 34, 'l', dOpen.rl)}${door(158, 184, 34, 'r', dOpen.rr)}
+                <g class="${trunk ? 'blink' : ''}"><path d="M54 262 Q95 276 136 262 L132 280 Q95 292 58 280 Z" fill="${trunk ? R : 'rgba(255,255,255,.06)'}" ${trunk ? 'transform="translate(0 10)"' : ''}/></g>
+                <rect x="50" y="10" width="14" height="6" rx="3" fill="${drive ? '#fffbe0' : '#c9d6e8'}" opacity=".85"/><rect x="126" y="10" width="14" height="6" rx="3" fill="${drive ? '#fffbe0' : '#c9d6e8'}" opacity=".85"/>
+                <rect x="44" y="282" width="16" height="5" rx="2.5" fill="#ff4b3a" opacity=".85"/><rect x="130" y="282" width="16" height="5" rx="2.5" fill="#ff4b3a" opacity=".85"/>
+                ${cable}
+                <g transform="translate(95 166)" class="lk ${locked ? 'ok' : 'open'}"><circle r="19" fill="#05080f" stroke="${locked ? '#3dffb5' : '#ffaa14'}" stroke-width="2"/>
+                  <path d="${locked ? 'M-6 -3 V-8 A6 6 0 0 1 6 -8 V-3' : 'M-6 -3 V-8 A6 6 0 0 1 6 -8 V-10'}" fill="none" stroke="${locked ? '#3dffb5' : '#ffaa14'}" stroke-width="2.6" stroke-linecap="round" ${locked ? '' : 'transform="translate(5 -2) rotate(18)"'}/>
+                  <rect x="-9" y="-3" width="18" height="13" rx="3" fill="${locked ? '#3dffb5' : '#ffaa14'}"/></g>
+              </svg>`;
+
+              // --- Akku-Ring ---
+              const C = 2 * Math.PI * 54, f = soc === null ? 0 : soc / 100;
+              const ring = `<svg viewBox="0 0 140 140" class="ring ${chg ? 'chg' : ''}"><circle cx="70" cy="70" r="54" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="11"/>
+                <circle cx="70" cy="70" r="54" fill="none" stroke="${socCol}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)" class="arc" style="--c:${socCol}"/>
+                ${chg ? `<circle cx="70" cy="70" r="54" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-dasharray="10 ${(C - 10).toFixed(1)}" transform="rotate(-90 70 70)" class="sweep"/>` : ''}
+                <text x="70" y="70" text-anchor="middle" font-size="30" font-weight="800" fill="#f2f6fb">${soc === null ? '–' : de(soc)}<tspan font-size="15" fill="#c9d6e8"> %</tspan></text>
+                <text x="70" y="92" text-anchor="middle" font-size="12.5" font-weight="600" fill="${socCol}">${range === null ? '' : de(range) + ' ' + (unit('sensor', 'driving_range') || 'km')}</text>
+                ${chg ? '<path d="M70 104 L64 116 H69 L66 126 L76 112 H71 L74 104 Z" fill="#fff6c2" class="bolt"/>' : ''}</svg>`;
+
+              const state = drive ? ['Fährt', '#42cfff', 'mdi:car-arrow-right'] : chg ? ['Lädt' + (rate !== null ? ' · ' + de(rate, 1) + ' ' + (unit('sensor', 'charging_rate') || 'kW') : ''), '#2ee6e6', 'mdi:ev-station'] : plug ? ['Ladekabel eingesteckt', '#8fa3bf', 'mdi:power-plug'] : ['Geparkt', '#c9d6e8', 'mdi:parking'];
+              const fmtMin = (m) => m === null || m <= 0 ? null : m >= 60 ? Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0') + ' min' : Math.round(m) + ' min';
+              const chip = (ic, l, v, c = '') => `<div class="ch ${c}"><ha-icon icon="${ic}"></ha-icon><div><span>${l}</span><b>${v}</b></div></div>`;
+              const ttcU = unit('sensor', 'time_to_charge_l2');
+              const ttcMin = ttc === null ? null : /h/i.test(ttcU) ? ttc * 60 : ttc;
+              const warn = [];
+              if (Object.values(dOpen).some(Boolean)) warn.push('Tür offen');
+              if (wOpen.l || wOpen.r) warn.push('Fenster offen');
+              if (trunk) warn.push('Kofferraum offen');
+              if (Object.values(tire).some(Boolean)) warn.push('Reifendruck prüfen');
+              if (!locked && !drive && lockS !== 'unknown') warn.push('nicht verriegelt');
+              if (on('stolen_vehicle_status')) warn.push('Diebstahlalarm!');
+              if (v12 !== null && unit('sensor', '12v_battery') === 'V' && v12 < 11.8) warn.push('12-V-Batterie schwach');
+              const LOC = { home: 'Zuhause', not_home: 'Unterwegs' };
+              return `<div class="fbw"><div class="fb">
+                <div class="cw">${car}</div>
+                <div class="info">
+                  <div class="top">${ring}<div class="ttl"><span class="st" style="--c:${state[1]}"><ha-icon icon="${state[2]}"></ha-icon>${state[0]}</span>
+                    <b>${locked ? 'Verriegelt' : lockS === 'unlocked' ? 'Entriegelt' : lockS === 'unknown' ? 'Schloss unbekannt' : lockS}</b>
+                    <small class="${upd !== null && upd > 180 ? 'old' : ''}">Daten ${agoTxt(upd)}</small>
+                    ${warn.length ? `<div class="wn">${warn.map((w) => `<span>⚠ ${w}</span>`).join('')}</div>` : '<div class="okk">✓ Alles geschlossen</div>'}</div></div>
+                  <div class="chips">
+                    ${chg && fmtMin(ttcMin) ? chip('mdi:timer-sand', 'Voll in', fmtMin(ttcMin), 'c') : chip('mdi:map-marker', 'Standort', LOC[loc] || (loc && loc !== 'unknown' ? loc : '–'))}
+                    ${chip('mdi:car-battery', '12-V-Batterie', v12 === null ? '–' : de(v12, unit('sensor', '12v_battery') === 'V' ? 1 : 0) + ' ' + unit('sensor', '12v_battery'))}
+                    ${chip('mdi:counter', 'Kilometerstand', odo === null ? '–' : de(odo) + ' ' + (unit('sensor', 'odometer') || 'km'))}
+                    ${chip('mdi:wrench-clock', 'Service', [svcKm !== null ? 'in ' + de(svcKm) + ' km' : '', svcD !== null ? de(svcD) + ' Tage' : ''].filter(Boolean).join(' · ') || '–', (svcKm !== null && svcKm < 1000) || (svcD !== null && svcD < 30) ? 'o' : '')}
+                    ${chip('mdi:battery-charging-high', 'Ladestufe', !pref || ['unknown', 'unavailable'].includes(pref) ? '–' : ({ LEVEL_ONE: 'Stufe 1', LEVEL_TWO: 'Stufe 2', LEVEL_THREE: 'Stufe 3' }[pref] || pref.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())))}
+                    ${chip(pre ? 'mdi:fan' : 'mdi:fan-off', 'Klimatisierung', pre ? 'läuft' : 'aus', pre ? 'c spin' : '')}
+                  </div>
+                </div></div></div>`;
+            ]]]
+        styles:
+          card:
+          - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+          - -webkit-backdrop-filter: blur(16px) saturate(140%)
+          - backdrop-filter: blur(16px) saturate(140%)
+          - border: 1px solid rgba(255,138,31,.75)
+          - border-radius: 14px
+          - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)
+          - color: '#f2f6fb'
+          - padding: 16px 18px
+          - height: 100%
+          grid:
+          - grid-template-areas: '"ui"'
+          - grid-template-columns: minmax(0, 1fr)
+          - align-content: center
+          custom_fields:
+            ui:
+            - width: 100%
+            - min-width: '0'
+        extra_styles: |
+          :host { display: block; height: 100%; }
+          .fbw { container-type: inline-size; }
+          .fb { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr); gap: 18px; align-items: center; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f2f6fb; text-align: left; }
+          .cw { display: flex; justify-content: center; }
+          .car { width: 100%; max-width: 230px; height: auto; overflow: visible; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
+          .door rect { transition: transform .5s; }
+          .blink { animation: fbBlink 1.2s ease-in-out infinite; }
+          .wh.warn rect { animation: fbBlink 1s ease-in-out infinite; }
+          .flow { stroke-dasharray: 6 8; animation: fbFlow .7s linear infinite; filter: drop-shadow(0 0 5px #2ee6e6); }
+          .lk.ok circle { filter: drop-shadow(0 0 6px rgba(61,255,181,.7)); }
+          .lk.open circle { animation: fbPulse 1.6s ease-in-out infinite; }
+          .air circle { animation: fbAir 2.7s ease-out infinite; transform-origin: 95px 150px; }
+          .hl { animation: fbBlink 2.5s ease-in-out infinite; }
+          .info { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+          .top { display: flex; align-items: center; gap: 16px; }
+          .ring { width: 140px; height: 140px; flex: none; }
+          .ring .arc { filter: drop-shadow(0 0 6px var(--c)); transition: stroke-dasharray 1s; }
+          .ring.chg .sweep { animation: fbSweep 2.2s linear infinite; transform-origin: 70px 70px; }
+          .ring .bolt { animation: fbBlink 1.1s ease-in-out infinite; }
+          .ttl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+          .ttl .st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--c); }
+          .ttl .st ha-icon { --mdc-icon-size: 18px; }
+          .ttl b { font-size: 22px; font-weight: 800; }
+          .ttl small { font-size: 12px; color: #8fa3bf; } .ttl small.old { color: #ffaa14; }
+          .wn { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+          .wn span { font-size: 11.5px; font-weight: 700; color: #ff7a6b; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255,90,74,.6); background: rgba(255,90,74,.12); animation: fbPulse 2s ease-in-out infinite; }
+          .okk { font-size: 12px; font-weight: 600; color: #3dffb5; margin-top: 4px; }
+          .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+          .ch { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); min-width: 0; }
+          .ch ha-icon { --mdc-icon-size: 20px; color: #ffb547; flex: none; }
+          .ch div { display: flex; flex-direction: column; min-width: 0; }
+          .ch span { font-size: 11px; color: #8fa3bf; white-space: nowrap; }
+          .ch b { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .ch.c ha-icon, .ch.c b { color: #2ee6e6; } .ch.o ha-icon, .ch.o b { color: #ffaa14; }
+          .ch.spin ha-icon { animation: fbSpin 1.4s linear infinite; }
+          @keyframes fbBlink { 50% { opacity: .35; } }
+          @keyframes fbFlow { to { stroke-dashoffset: -14; } }
+          @keyframes fbPulse { 50% { box-shadow: 0 0 12px rgba(255,90,74,.55); filter: drop-shadow(0 0 6px #ffaa14); } }
+          @keyframes fbAir { 0% { opacity: .7; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.25); } }
+          @keyframes fbSweep { to { transform: rotate(360deg); } }
+          @keyframes fbSpin { to { transform: rotate(360deg); } }
+          @container (max-width: 620px) { .fb { grid-template-columns: 1fr; } .car { max-width: 170px; } .chips { grid-template-columns: 1fr 1fr; } .ring { width: 118px; height: 118px; } .ttl b { font-size: 19px; } }
+          @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+          .ch { justify-content: flex-start; text-align: left; }
+          .ch ha-icon, .ttl .st ha-icon { flex: 0 0 auto; width: 20px; height: 20px; display: inline-flex; }
+          .ch > div { flex: 1 1 auto; align-items: flex-start; }
+          .ttl { text-align: left; align-items: flex-start; }
+        view_layout:
+          grid-area: f
+        template: pe_einstellungen
+      - type: custom:layout-card
+        layout_type: custom:grid-layout
+        view_layout:
+          grid-area: b
+        layout:
+          grid-template-columns: repeat(8, minmax(0, 1fr))
+          grid-gap: 12px
+          margin: '0'
+          padding: '0'
+          mediaquery:
+            '(max-width: 1100px)':
+              grid-template-columns: repeat(4, minmax(0, 1fr))
+        cards:
+        - type: custom:button-card
+          entity: '[[[ return (variables.ev || {}).btn_deep_refresh ]]]'
+          name: Akkustand abfragen
+          icon: mdi:battery-sync
+          show_state: false
+          show_label: true
+          label: '[[[ return PH.st(states, ((variables.ev || {}).plugged))?.state === ''on'' ? ''weckt das Auto'' : ''nur mit Ladekabel'' ]]]'
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: '[[[ return (variables.ev || {}).btn_deep_refresh ]]]'
+            haptic: medium
+          hold_action:
+            action: more-info
+          styles:
+            card:
+            - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+            - -webkit-backdrop-filter: blur(16px) saturate(140%)
+            - backdrop-filter: blur(16px) saturate(140%)
+            - border: 1px solid rgba(255,138,31,.75)
+            - border-radius: 14px
+            - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)
+            - color: '#f2f6fb'
+            - padding: 12px 6px 10px
+            - --bc: '#3dffb5'
+            - animation: '[[[ return (false) ? ''fbGlow 2s ease-in-out infinite'' : ''none'' ]]]'
+            - height: 100%
+            grid:
+            - grid-template-areas: '"i" "n" "l"'
+            - grid-template-rows: auto auto auto
+            - row-gap: 4px
+            img_cell:
+            - width: 44px
+            - height: 44px
+            - border-radius: 50%
+            - justify-self: center
+            - background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%)
+            - border: '[[[ return ''2px solid '' + ((false) ? ''#3dffb5'' : ''rgba(140,160,190,.35)'') ]]]'
+            - box-shadow: '[[[ return (false) ? ''0 0 14px #3dffb5'' : ''0 4px 10px rgba(0,0,0,.5)'' ]]]'
+            icon:
+            - width: 22px
+            - color: '#3dffb5'
+            name:
+            - font-size: 12.5px
+            - font-weight: '700'
+            - white-space: normal
+            - line-height: '1.2'
+            label:
+            - font-size: 10.5px
+            - color: '#8fa3bf'
+            - white-space: normal
+          extra_styles: |
+            :host { display: block; height: 100%; }
+            ha-card { transition: transform .15s, box-shadow .3s; }
+            ha-card:active { transform: scale(.95); }
+            #img-cell { position: relative; }
+            #img-cell::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--bc); opacity: 0; }
+            ha-card:active #img-cell::after { animation: fbRip .6s ease-out; }
+            @keyframes fbRip { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.5); } }
+            @keyframes fbGlow { 50% { box-shadow: 0 0 22px var(--bc); } }
+          template: pe_einstellungen
+        - type: custom:button-card
+          entity: '[[[ return (variables.ev || {}).btn_update ]]]'
+          name: Daten holen
+          icon: mdi:cloud-refresh
+          show_state: false
+          show_label: true
+          label: '[[[ const t = Date.parse(PH.st(states, ((variables.ev || {}).last_update))?.state); if (isNaN(t)) return ''aus der Cloud''; const m = (Date.now() - t) / 60000; return m < 60 ? ''Stand vor '' + Math.round(m) + '' min'' : ''Stand vor '' + Math.round(m / 60) + '' h''; ]]]'
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: '[[[ return (variables.ev || {}).btn_update ]]]'
+            haptic: medium
+          hold_action:
+            action: more-info
+          styles:
+            card:
+            - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+            - -webkit-backdrop-filter: blur(16px) saturate(140%)
+            - backdrop-filter: blur(16px) saturate(140%)
+            - border: 1px solid rgba(255,138,31,.75)
+            - border-radius: 14px
+            - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)
+            - color: '#f2f6fb'
+            - padding: 12px 6px 10px
+            - --bc: '#42cfff'
+            - animation: '[[[ return (false) ? ''fbGlow 2s ease-in-out infinite'' : ''none'' ]]]'
+            - height: 100%
+            grid:
+            - grid-template-areas: '"i" "n" "l"'
+            - grid-template-rows: auto auto auto
+            - row-gap: 4px
+            img_cell:
+            - width: 44px
+            - height: 44px
+            - border-radius: 50%
+            - justify-self: center
+            - background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%)
+            - border: '[[[ return ''2px solid '' + ((false) ? ''#42cfff'' : ''rgba(140,160,190,.35)'') ]]]'
+            - box-shadow: '[[[ return (false) ? ''0 0 14px #42cfff'' : ''0 4px 10px rgba(0,0,0,.5)'' ]]]'
+            icon:
+            - width: 22px
+            - color: '#42cfff'
+            name:
+            - font-size: 12.5px
+            - font-weight: '700'
+            - white-space: normal
+            - line-height: '1.2'
+            label:
+            - font-size: 10.5px
+            - color: '#8fa3bf'
+            - white-space: normal
+          extra_styles: |
+            :host { display: block; height: 100%; }
+            ha-card { transition: transform .15s, box-shadow .3s; }
+            ha-card:active { transform: scale(.95); }
+            #img-cell { position: relative; }
+            #img-cell::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--bc); opacity: 0; }
+            ha-card:active #img-cell::after { animation: fbRip .6s ease-out; }
+            @keyframes fbRip { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.5); } }
+            @keyframes fbGlow { 50% { box-shadow: 0 0 22px var(--bc); } }
+          template: pe_einstellungen
+        - type: custom:button-card
+          entity: '[[[ return (variables.ev || {}).btn_locate ]]]'
+          name: Standort
+          icon: mdi:crosshairs-gps
+          show_state: false
+          show_label: true
+          label: '[[[ const s = PH.st(states, ((variables.ev || {}).location))?.state; return s === ''home'' ? ''Zuhause'' : s === ''not_home'' ? ''Unterwegs'' : (s || ''–''); ]]]'
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: '[[[ return (variables.ev || {}).btn_locate ]]]'
+            haptic: medium
+          hold_action:
+            action: more-info
+          styles:
+            card:
+            - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+            - -webkit-backdrop-filter: blur(16px) saturate(140%)
+            - backdrop-filter: blur(16px) saturate(140%)
+            - border: 1px solid rgba(255,138,31,.75)
+            - border-radius: 14px
+            - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)
+            - color: '#f2f6fb'
+            - padding: 12px 6px 10px
+            - --bc: '#b89aff'
+            - animation: '[[[ return (false) ? ''fbGlow 2s ease-in-out infinite'' : ''none'' ]]]'
+            - height: 100%
+            grid:
+            - grid-template-areas: '"i" "n" "l"'
+            - grid-template-rows: auto auto auto
+            - row-gap: 4px
+            img_cell:
+            - width: 44px
+            - height: 44px
+            - border-radius: 50%
+            - justify-self: center
+            - background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%)
+            - border: '[[[ return ''2px solid '' + ((false) ? ''#b89aff'' : ''rgba(140,160,190,.35)'') ]]]'
+            - box-shadow: '[[[ return (false) ? ''0 0 14px #b89aff'' : ''0 4px 10px rgba(0,0,0,.5)'' ]]]'
+            icon:
+            - width: 22px
+            - color: '#b89aff'
+            name:
+            - font-size: 12.5px
+            - font-weight: '700'
+            - white-space: normal
+            - line-height: '1.2'
+            label:
+            - font-size: 10.5px
+            - color: '#8fa3bf'
+            - white-space: normal
+          extra_styles: |
+            :host { display: block; height: 100%; }
+            ha-card { transition: transform .15s, box-shadow .3s; }
+            ha-card:active { transform: scale(.95); }
+            #img-cell { position: relative; }
+            #img-cell::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--bc); opacity: 0; }
+            ha-card:active #img-cell::after { animation: fbRip .6s ease-out; }
+            @keyframes fbRip { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.5); } }
+            @keyframes fbGlow { 50% { box-shadow: 0 0 22px var(--bc); } }
+          template: pe_einstellungen
+        - type: custom:button-card
+          entity: '[[[ return (variables.ev || {}).btn_lights ]]]'
+          name: Lichthupe
+          icon: mdi:car-light-high
+          show_state: false
+          show_label: true
+          label: Auto wiederfinden
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: '[[[ return (variables.ev || {}).btn_lights ]]]'
+            confirmation:
+              text: Scheinwerfer am Auto blinken lassen?
+            haptic: medium
+          hold_action:
+            action: more-info
+          styles:
+            card:
+            - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+            - -webkit-backdrop-filter: blur(16px) saturate(140%)
+            - backdrop-filter: blur(16px) saturate(140%)
+            - border: 1px solid rgba(255,138,31,.75)
+            - border-radius: 14px
+            - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)
+            - color: '#f2f6fb'
+            - padding: 12px 6px 10px
+            - --bc: '#ffd25a'
+            - animation: '[[[ return (false) ? ''fbGlow 2s ease-in-out infinite'' : ''none'' ]]]'
+            - height: 100%
+            grid:
+            - grid-template-areas: '"i" "n" "l"'
+            - grid-template-rows: auto auto auto
+            - row-gap: 4px
+            img_cell:
+            - width: 44px
+            - height: 44px
+            - border-radius: 50%
+            - justify-self: center
+            - background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%)
+            - border: '[[[ return ''2px solid '' + ((false) ? ''#ffd25a'' : ''rgba(140,160,190,.35)'') ]]]'
+            - box-shadow: '[[[ return (false) ? ''0 0 14px #ffd25a'' : ''0 4px 10px rgba(0,0,0,.5)'' ]]]'
+            icon:
+            - width: 22px
+            - color: '#ffd25a'
+            name:
+            - font-size: 12.5px
+            - font-weight: '700'
+            - white-space: normal
+            - line-height: '1.2'
+            label:
+            - font-size: 10.5px
+            - color: '#8fa3bf'
+            - white-space: normal
+          extra_styles: |
+            :host { display: block; height: 100%; }
+            ha-card { transition: transform .15s, box-shadow .3s; }
+            ha-card:active { transform: scale(.95); }
+            #img-cell { position: relative; }
+            #img-cell::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--bc); opacity: 0; }
+            ha-card:active #img-cell::after { animation: fbRip .6s ease-out; }
+            @keyframes fbRip { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.5); } }
+            @keyframes fbGlow { 50% { box-shadow: 0 0 22px var(--bc); } }
+          template: pe_einstellungen
+        - type: custom:button-card
+          entity: '[[[ return (variables.ev || {}).lock ]]]'
+          name: '[[[ return PH.st(states, ((variables.ev || {}).lock))?.state === ''locked'' ? ''Entriegeln'' : ''Verriegeln'' ]]]'
+          icon: '[[[ return PH.st(states, ((variables.ev || {}).lock))?.state === ''locked'' ? ''mdi:lock'' : ''mdi:lock-open-variant'' ]]]'
+          show_state: false
+          show_label: true
+          label: '[[[ const s = PH.st(states, ((variables.ev || {}).lock))?.state; return s === ''locked'' ? ''ist verriegelt'' : s === ''unlocked'' ? ''ist offen!'' : (s || ''–''); ]]]'
+          tap_action:
+            action: toggle
+            confirmation:
+              text: '[[[ return PH.st(states, ((variables.ev || {}).lock))?.state === ''locked'' ? ''Auto wirklich ENTRIEGELN?'' : ''Auto verriegeln?'' ]]]'
+            haptic: medium
+          hold_action:
+            action: more-info
+          styles:
+            card:
+            - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+            - -webkit-backdrop-filter: blur(16px) saturate(140%)
+            - backdrop-filter: blur(16px) saturate(140%)
+            - border: 1px solid rgba(255,138,31,.75)
+            - border-radius: 14px
+            - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)
+            - color: '#f2f6fb'
+            - padding: 12px 6px 10px
+            - --bc: '#3dffb5'
+            - animation: '[[[ return (PH.st(states, ((variables.ev || {}).lock))?.state === ''locked'') ? ''fbGlow 2s ease-in-out infinite'' : ''none'' ]]]'
+            - height: 100%
+            grid:
+            - grid-template-areas: '"i" "n" "l"'
+            - grid-template-rows: auto auto auto
+            - row-gap: 4px
+            img_cell:
+            - width: 44px
+            - height: 44px
+            - border-radius: 50%
+            - justify-self: center
+            - background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%)
+            - border: '[[[ return ''2px solid '' + ((PH.st(states, ((variables.ev || {}).lock))?.state === ''locked'') ? ''#3dffb5'' : ''rgba(140,160,190,.35)'') ]]]'
+            - box-shadow: '[[[ return (PH.st(states, ((variables.ev || {}).lock))?.state === ''locked'') ? ''0 0 14px #3dffb5'' : ''0 4px 10px rgba(0,0,0,.5)'' ]]]'
+            icon:
+            - width: 22px
+            - color: '#3dffb5'
+            name:
+            - font-size: 12.5px
+            - font-weight: '700'
+            - white-space: normal
+            - line-height: '1.2'
+            label:
+            - font-size: 10.5px
+            - color: '#8fa3bf'
+            - white-space: normal
+          extra_styles: |
+            :host { display: block; height: 100%; }
+            ha-card { transition: transform .15s, box-shadow .3s; }
+            ha-card:active { transform: scale(.95); }
+            #img-cell { position: relative; }
+            #img-cell::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--bc); opacity: 0; }
+            ha-card:active #img-cell::after { animation: fbRip .6s ease-out; }
+            @keyframes fbRip { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.5); } }
+            @keyframes fbGlow { 50% { box-shadow: 0 0 22px var(--bc); } }
+          template: pe_einstellungen
+        - type: custom:button-card
+          entity: '[[[ return (variables.ev || {}).precondition ]]]'
+          name: Vorklimatisieren
+          icon: mdi:fan
+          show_state: false
+          show_label: true
+          label: '[[[ return PH.st(states, ((variables.ev || {}).precondition))?.state === ''on'' ? ''läuft'' : ''aus'' ]]]'
+          tap_action:
+            action: perform-action
+            perform_action: switch.toggle
+            target:
+              entity_id: '[[[ return (variables.ev || {}).precondition ]]]'
+            confirmation:
+              text: '[[[ return PH.st(states, ((variables.ev || {}).precondition))?.state === ''on'' ? ''Vorklimatisierung beenden?'' : ''Vorklimatisierung starten?'' ]]]'
+            haptic: medium
+          hold_action:
+            action: more-info
+          styles:
+            card:
+            - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+            - -webkit-backdrop-filter: blur(16px) saturate(140%)
+            - backdrop-filter: blur(16px) saturate(140%)
+            - border: 1px solid rgba(255,138,31,.75)
+            - border-radius: 14px
+            - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)
+            - color: '#f2f6fb'
+            - padding: 12px 6px 10px
+            - --bc: '#7fd8ff'
+            - animation: '[[[ return (PH.st(states, ((variables.ev || {}).precondition))?.state === ''on'') ? ''fbGlow 2s ease-in-out infinite'' : ''none'' ]]]'
+            - height: 100%
+            grid:
+            - grid-template-areas: '"i" "n" "l"'
+            - grid-template-rows: auto auto auto
+            - row-gap: 4px
+            img_cell:
+            - width: 44px
+            - height: 44px
+            - border-radius: 50%
+            - justify-self: center
+            - background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%)
+            - border: '[[[ return ''2px solid '' + ((PH.st(states, ((variables.ev || {}).precondition))?.state === ''on'') ? ''#7fd8ff'' : ''rgba(140,160,190,.35)'') ]]]'
+            - box-shadow: '[[[ return (PH.st(states, ((variables.ev || {}).precondition))?.state === ''on'') ? ''0 0 14px #7fd8ff'' : ''0 4px 10px rgba(0,0,0,.5)'' ]]]'
+            icon:
+            - width: 22px
+            - color: '#7fd8ff'
+            name:
+            - font-size: 12.5px
+            - font-weight: '700'
+            - white-space: normal
+            - line-height: '1.2'
+            label:
+            - font-size: 10.5px
+            - color: '#8fa3bf'
+            - white-space: normal
+          extra_styles: |
+            :host { display: block; height: 100%; }
+            ha-card { transition: transform .15s, box-shadow .3s; }
+            ha-card:active { transform: scale(.95); }
+            #img-cell { position: relative; }
+            #img-cell::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--bc); opacity: 0; }
+            ha-card:active #img-cell::after { animation: fbRip .6s ease-out; }
+            @keyframes fbRip { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.5); } }
+            @keyframes fbGlow { 50% { box-shadow: 0 0 22px var(--bc); } }
+          template: pe_einstellungen
+        - type: custom:button-card
+          entity: '[[[ return (variables.ev || {}).btn_charge_now ]]]'
+          name: Jetzt laden
+          icon: mdi:ev-station
+          show_state: false
+          show_label: true
+          label: '[[[ return PH.st(states, ((variables.ev || {}).charging))?.state === ''on'' ? ''lädt gerade'' : PH.st(states, ((variables.ev || {}).plugged))?.state === ''on'' ? ''Kabel steckt'' : ''kein Kabel'' ]]]'
+          tap_action:
+            action: perform-action
+            perform_action: button.press
+            target:
+              entity_id: '[[[ return (variables.ev || {}).btn_charge_now ]]]'
+            confirmation:
+              text: Ladevorgang am Auto sofort starten (Ladeplan wird übergangen)?
+            haptic: medium
+          hold_action:
+            action: more-info
+          styles:
+            card:
+            - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+            - -webkit-backdrop-filter: blur(16px) saturate(140%)
+            - backdrop-filter: blur(16px) saturate(140%)
+            - border: 1px solid rgba(255,138,31,.75)
+            - border-radius: 14px
+            - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)
+            - color: '#f2f6fb'
+            - padding: 12px 6px 10px
+            - --bc: '#2ee6e6'
+            - animation: '[[[ return (PH.st(states, ((variables.ev || {}).charging))?.state === ''on'') ? ''fbGlow 2s ease-in-out infinite'' : ''none'' ]]]'
+            - height: 100%
+            grid:
+            - grid-template-areas: '"i" "n" "l"'
+            - grid-template-rows: auto auto auto
+            - row-gap: 4px
+            img_cell:
+            - width: 44px
+            - height: 44px
+            - border-radius: 50%
+            - justify-self: center
+            - background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%)
+            - border: '[[[ return ''2px solid '' + ((PH.st(states, ((variables.ev || {}).charging))?.state === ''on'') ? ''#2ee6e6'' : ''rgba(140,160,190,.35)'') ]]]'
+            - box-shadow: '[[[ return (PH.st(states, ((variables.ev || {}).charging))?.state === ''on'') ? ''0 0 14px #2ee6e6'' : ''0 4px 10px rgba(0,0,0,.5)'' ]]]'
+            icon:
+            - width: 22px
+            - color: '#2ee6e6'
+            name:
+            - font-size: 12.5px
+            - font-weight: '700'
+            - white-space: normal
+            - line-height: '1.2'
+            label:
+            - font-size: 10.5px
+            - color: '#8fa3bf'
+            - white-space: normal
+          extra_styles: |
+            :host { display: block; height: 100%; }
+            ha-card { transition: transform .15s, box-shadow .3s; }
+            ha-card:active { transform: scale(.95); }
+            #img-cell { position: relative; }
+            #img-cell::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--bc); opacity: 0; }
+            ha-card:active #img-cell::after { animation: fbRip .6s ease-out; }
+            @keyframes fbRip { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.5); } }
+            @keyframes fbGlow { 50% { box-shadow: 0 0 22px var(--bc); } }
+          template: pe_einstellungen
+        - type: custom:button-card
+          entity: '[[[ return (variables.ev || {}).trunk_lock ]]]'
+          name: Kofferraum
+          icon: '[[[ return PH.st(states, ((variables.ev || {}).trunk_lock))?.state === ''on'' ? ''mdi:car-back'' : ''mdi:car-door'' ]]]'
+          show_state: false
+          show_label: true
+          label: '[[[ const t = PH.st(states, ((variables.ev || {}).trunk))?.state === ''on''; const l = PH.st(states, ((variables.ev || {}).trunk_lock))?.state === ''on''; return t ? ''offen!'' : l ? ''verriegelt'' : ''entriegelt''; ]]]'
+          tap_action:
+            action: perform-action
+            perform_action: switch.toggle
+            target:
+              entity_id: '[[[ return (variables.ev || {}).trunk_lock ]]]'
+            confirmation:
+              text: '[[[ return PH.st(states, ((variables.ev || {}).trunk_lock))?.state === ''on'' ? ''Kofferraum entriegeln?'' : ''Kofferraum verriegeln?'' ]]]'
+            haptic: medium
+          hold_action:
+            action: more-info
+          styles:
+            card:
+            - background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72))
+            - -webkit-backdrop-filter: blur(16px) saturate(140%)
+            - backdrop-filter: blur(16px) saturate(140%)
+            - border: 1px solid rgba(255,138,31,.75)
+            - border-radius: 14px
+            - box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06)
+            - color: '#f2f6fb'
+            - padding: 12px 6px 10px
+            - --bc: '#ffb547'
+            - animation: '[[[ return (false) ? ''fbGlow 2s ease-in-out infinite'' : ''none'' ]]]'
+            - height: 100%
+            grid:
+            - grid-template-areas: '"i" "n" "l"'
+            - grid-template-rows: auto auto auto
+            - row-gap: 4px
+            img_cell:
+            - width: 44px
+            - height: 44px
+            - border-radius: 50%
+            - justify-self: center
+            - background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%)
+            - border: '[[[ return ''2px solid '' + ((false) ? ''#ffb547'' : ''rgba(140,160,190,.35)'') ]]]'
+            - box-shadow: '[[[ return (false) ? ''0 0 14px #ffb547'' : ''0 4px 10px rgba(0,0,0,.5)'' ]]]'
+            icon:
+            - width: 22px
+            - color: '#ffb547'
+            name:
+            - font-size: 12.5px
+            - font-weight: '700'
+            - white-space: normal
+            - line-height: '1.2'
+            label:
+            - font-size: 10.5px
+            - color: '#8fa3bf'
+            - white-space: normal
+          extra_styles: |
+            :host { display: block; height: 100%; }
+            ha-card { transition: transform .15s, box-shadow .3s; }
+            ha-card:active { transform: scale(.95); }
+            #img-cell { position: relative; }
+            #img-cell::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--bc); opacity: 0; }
+            ha-card:active #img-cell::after { animation: fbRip .6s ease-out; }
+            @keyframes fbRip { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.5); } }
+            @keyframes fbGlow { 50% { box-shadow: 0 0 22px var(--bc); } }
+          template: pe_einstellungen
   - type: grid
-    column_span: 4
+    column_span: 3
+    cards:
+    - type: custom:layout-card
+      layout_type: custom:grid-layout
+      grid_options:
+        columns: full
+      layout:
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr)
+        grid-template-areas: '"h h" "l c"'
+        grid-gap: 14px
+        align-items: stretch
+        margin: '0'
+        padding: '0'
+        mediaquery:
+          '(max-width: 1100px)':
+            grid-template-columns: minmax(0, 1fr)
+            grid-template-areas: '"h" "l" "c"'
+      cards:
+      - type: custom:button-card
+        template: pe_head
+        name: Ladelimit
+        icon: mdi:battery-charging-80
+        view_layout:
+          grid-area: h
+      - type: custom:button-card
+        template: pe_limit
+        styles:
+          card:
+          - height: 100%
+          grid:
+          - align-content: center
+        extra_styles: |-
+          :host { display: block; height: 100%; }
+          .lm { container-type: inline-size; display: flex; flex-direction: column; gap: 10px; color: #f2f6fb; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+          .hd { display: flex; align-items: center; gap: 18px; }
+          .lv { display: flex; flex-direction: column; flex: 0 0 auto; }
+          .lv span { font-size: 12px; color: #8fa3bf; }
+          .lv b { font-size: 38px; font-weight: 800; line-height: 1.05; color: #fff; text-shadow: 0 0 12px var(--c); }
+          .lv small { font-size: 18px; color: #ffb070; }
+          .stt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+          .stt b { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--c); }
+          .stt b i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+          .lm.chg .stt b i, .lm.lock .stt b i { animation: lmBlink 1.4s ease-in-out infinite; }
+          .stt em { font-style: normal; font-size: 12.5px; color: #c9d6e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .bar { position: relative; height: 26px; border-radius: 13px; background: #070d16; border: 1.5px solid rgba(220,236,255,.35); box-shadow: inset 0 0 10px rgba(0,0,0,.6); overflow: visible; }
+          .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px; transition: width 1.2s ease; background: linear-gradient(90deg, color-mix(in srgb, var(--s) 45%, #000), var(--s)); box-shadow: 0 0 12px var(--s); }
+          .lm.chg .fill { background-size: 200% 100%; background-image: linear-gradient(90deg, color-mix(in srgb, var(--s) 45%, #000), var(--s) 40%, color-mix(in srgb, var(--s) 50%, #fff) 50%, var(--s) 60%, color-mix(in srgb, var(--s) 45%, #000)); animation: lmFlow 2.4s linear infinite; }
+          .over { position: absolute; left: var(--l); right: 0; top: 0; bottom: 0; border-radius: 0 12px 12px 0; background: repeating-linear-gradient(135deg, rgba(255,138,31,.28) 0 6px, rgba(255,138,31,.06) 6px 12px); }
+          .mk { position: absolute; left: var(--l); top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; background: #ffb547; border-radius: 2px; box-shadow: 0 0 8px #ff8a1f; }
+          .mk span { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 2px; font-size: 11px; font-weight: 700; color: #ffd27a; white-space: nowrap; text-shadow: 0 1px 2px #000; }
+          .now { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px var(--s), 0 0 2px #fff; }
+          .sc { position: relative; height: 12px; margin-top: -4px; }
+          .sc em { position: absolute; transform: translateX(-50%); font-style: normal; font-size: 10px; color: #8fa3bf; }
+          .sc em:first-child { transform: none; } .sc em:last-child { transform: translateX(-100%); }
+          .rw { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+          .rw span { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,138,31,.25); min-width: 0; }
+          .rw i { font-style: normal; font-size: 11.5px; color: #8fa3bf; }
+          .rw b { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .rw b.ok { color: #3dffb5; } .rw b.lk { color: #ffaa14; }
+          .lm.off .lv b { color: #8fa3bf; text-shadow: none; }
+          .lm.done .bar { animation: lmDone 2.4s ease-in-out infinite; }
+          @container (max-width: 460px) { .rw { grid-template-columns: 1fr 1fr; } .lv b { font-size: 32px; } }
+          @keyframes lmBlink { 50% { opacity: .35; } }
+          @keyframes lmFlow { to { background-position: -200% 0; } }
+          @keyframes lmDone { 50% { box-shadow: 0 0 18px rgba(61,255,181,.55), inset 0 0 10px rgba(0,0,0,.6); } }
+          @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+        view_layout:
+          grid-area: l
+      - type: custom:layout-card
+        layout_type: custom:grid-layout
+        view_layout:
+          grid-area: c
+        layout:
+          grid-template-columns: repeat(2, minmax(0, 1fr))
+          grid-gap: 12px
+          margin: '0'
+          padding: '0'
+          align-content: space-between
+        cards:
+        - type: custom:button-card
+          template: pe_scene
+          name: Limit −5 %
+          icon: mdi:minus
+          variables:
+            col: '#ffb547'
+          tap_action:
+            action: perform-action
+            perform_action: input_number.decrement
+            target:
+              entity_id: '[[[ return (variables.ev || {}).limit ]]]'
+        - type: custom:button-card
+          template: pe_scene
+          name: Limit +5 %
+          icon: mdi:plus
+          variables:
+            col: '#ffb547'
+          tap_action:
+            action: perform-action
+            perform_action: input_number.increment
+            target:
+              entity_id: '[[[ return (variables.ev || {}).limit ]]]'
+        - type: custom:button-card
+          template: pe_tile
+          entity: '[[[ return (variables.ev || {}).limit_active ]]]'
+          name: Ladelimit
+          icon: '[[[ return entity?.state === ''on'' ? ''mdi:battery-lock'' : ''mdi:battery-lock-open'' ]]]'
+          tap_action:
+            action: toggle
+            haptic: light
+          hold_action:
+            action: more-info
+          variables:
+            col: '#3dffb5'
+            act: '[[[ return entity?.state === ''on'' ]]]'
+            text: '[[[ return entity?.state === ''on'' ? ''Aktiv'' : ''Aus'' ]]]'
+            sub: '[[[ return entity?.state === ''on'' ? ''Wallbox stoppt beim Limit'' : ''Auto lädt bis 100 %'' ]]]'
+        - type: custom:button-card
+          template: pe_tile
+          entity: '[[[ return (variables.ev || {}).full_charge ]]]'
+          name: Einmal vollladen
+          icon: mdi:battery-charging-100
+          tap_action:
+            action: toggle
+            haptic: light
+            confirmation:
+              text: '[[[ return entity?.state === ''on'' ? ''Vollladen beenden und Ladelimit wieder aktivieren?'' : ''Einmal auf 100 % laden? Das Limit gilt nach dem Abstecken wieder.'' ]]]'
+          hold_action:
+            action: more-info
+          variables:
+            col: '#ffb547'
+            act: '[[[ return entity?.state === ''on'' ]]]'
+            text: '[[[ return entity?.state === ''on'' ? ''Aktiv'' : ''Aus'' ]]]'
+            sub: '[[[ return entity?.state === ''on'' ? ''bis 100 % · Reset beim Abstecken'' : ''tippen für 100 %'' ]]]'
+        - type: custom:button-card
+          template: pe_tile
+          entity: '[[[ return (variables.ev || {}).charge_mode ]]]'
+          name: Lademodus
+          icon: '[[[ return entity?.state === ''Fast'' ? ''mdi:lightning-bolt'' : ''mdi:leaf'' ]]]'
+          triggers_update:
+          - '[[[ return (variables.ev || {}).wb_mode ]]]'
+          tap_action:
+            action: perform-action
+            perform_action: input_select.select_next
+            target:
+              entity_id: '[[[ return (variables.ev || {}).charge_mode ]]]'
+            haptic: light
+          hold_action:
+            action: more-info
+          variables:
+            col: '[[[ return entity?.state === ''Fast'' ? ''#2ee6e6'' : ''#3dffb5'' ]]]'
+            act: true
+            text: '[[[ return entity?.state === ''Fast'' ? ''Fast · 11 kW'' : ''ECO'' ]]]'
+            sub: '[[[ return entity?.state === ''Fast'' ? ''volle Leistung · tippen für ECO'' : ''PV/gedrosselt · tippen für Fast'' ]]]'
+        - type: custom:button-card
+          template: pe_tile
+          entity: '[[[ return (variables.ev || {}).wb_grid_draw ]]]'
+          name: Wallbox
+          icon: mdi:ev-plug-type2
+          triggers_update:
+          - '[[[ return (variables.ev || {}).charger_power ]]]'
+          - '[[[ return (variables.ev || {}).wb_mode ]]]'
+          tap_action:
+            action: more-info
+          variables:
+            col: '#2ee6e6'
+            act: '[[[ return entity?.state !== ''Disable'' ]]]'
+            text: '[[[ return entity?.state === ''Disable'' ? ''<span style="color:#ffaa14">Gesperrt</span>'' : ''Freigegeben'' ]]]'
+            sub: '[[[ const p = Number(PH.st(states, ((variables.ev || {}).charger_power))?.state) || 0; return entity?.state === ''Disable'' ? ''Limit erreicht'' : p > 50 ? ''lädt · '' + (p / 1000).toLocaleString(''de-DE'', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '' kW'' : ''bereit''; ]]]'
+  - type: grid
+    column_span: 3
     cards:
     - type: custom:button-card
-      template: pl_page
+      template: pe_head
+      name: Wo steht das Auto?
+      icon: mdi:map-marker-radius
       grid_options:
         columns: full
-      variables:
-        page: ev
+    - type: custom:button-card
+      template:
+      - perihel_config
+      - pl_ph
+      show_name: false
+      show_icon: false
+      styles:
+        card:
+        - padding: '0'
+        - overflow: hidden
+        - background: none
+        grid:
+        - grid-template-areas: '"map"'
+      custom_fields:
+        map:
+          card:
+            type: map
+            default_zoom: 15
+            hours_to_show: 0
+            aspect_ratio: '16:10'
+            entities:
+            - entity: '[[[ return (variables.ev || {}).location || ''zone.home'' ]]]'
+            - entity: zone.home
+  theme: Perihel
+- title: Laden
+  path: laden
+  icon: mdi:ev-station
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    column_span: 3
+    cards:
+    - type: horizontal-stack
+      grid_options:
+        columns: full
+      cards:
+      - type: custom:button-card
+        template: pe_brand
+      - type: custom:button-card
+        template: pe_nav_start
+        variables:
+          cur: laden
+      - type: custom:button-card
+        template: pe_nav_ea_uebersicht
+        variables:
+          cur: laden
+      - type: custom:button-card
+        template: pe_nav_ea_laden
+        variables:
+          cur: laden
+      - type: custom:button-card
+        template: pe_nav_ea_statistik
+        variables:
+          cur: laden
+      - type: custom:button-card
+        template: pe_nav_ea_energie
+        variables:
+          cur: laden
+      - type: custom:button-card
+        template: pe_nav
+        name: Einstellungen
+        icon: mdi:cog
+        show_name: false
+        tap_action:
+          action: navigate
+          navigation_path: /dashboard-config
+        variables:
+          cur: laden
+          path: config
+    - type: custom:button-card
+      template: pl_problem
+      grid_options:
+        columns: full
   - type: grid
     column_span: 2
     cards:
+    - type: custom:button-card
+      template: pe_head
+      name: Verlauf
+      icon: mdi:chart-areaspline
+      grid_options:
+        columns: full
     - type: custom:button-card
       template: pl_chart
       grid_options:
         columns: full
       variables:
-        title_key: soc_48h
-        series: '[[[ const E = variables.ev || {}; return [{ id: E.soc_alt || E.soc, key: ''soc'', color: ''#2ee6e6'', mode: ''raw'' }].filter((s) => s.id); ]]]'
-        hours: 48
-        unit: '%'
-        min: 0
-        max: 100
-        decimals: 0
-        height: 220
-  - type: grid
-    column_span: 2
-    cards:
-    - type: custom:button-card
-      template: pl_chart
-      grid_options:
-        columns: full
-      variables:
-        title_key: charge_power
-        series: '[[[ const E = variables.ev || {}; return E.charger_power ? [{ id: E.charger_power, key: ''wallbox'', color: ''#3dffb5'' }] : []; ]]]'
-        height: 220
-  - type: grid
-    column_span: 4
-    cards:
+        title: Ladeleistung heute
+        today: true
+        height: 260
+        series: |-
+          [[[
+          const E = variables.ev || {};
+          return [{ id: E.charger_power, name: 'Gesamt', color: '#2ee6e6' },
+            { id: E.wb_phase_1, name: 'L1', color: '#ffb547', invert: false },
+            { id: E.wb_phase_2, name: 'L2', color: '#b89aff' },
+            { id: E.wb_phase_3, name: 'L3', color: '#3dffb5' }].filter((s) => s.id);
+          ]]]
     - type: custom:button-card
       template: pl_bars
       grid_options:
         columns: full
       variables:
-        title_key: last_30d
-        series: '[[[ const E = variables.ev || {}; return E.energy_today ? [{ id: E.energy_today, key: ''charged_today'', color: ''#2ee6e6'' }] : []; ]]]'
+        title: Geladen pro Tag · letzte 30 Tage
+        height: 240
+        series: |-
+          [[[
+          const E = variables.ev || {};
+          return E.wb_energy_total ? [{ id: E.wb_energy_total, name: 'Geladen', color: '#2ee6e6', cost: 'power' }] : [];
+          ]]]
         days: 30
+    - type: custom:button-card
+      template: pl_bars
+      grid_options:
+        columns: full
+      variables:
+        title: Geladen pro Monat · letzte 12 Monate
+        height: 240
+        series: |-
+          [[[
+          const E = variables.ev || {};
+          return E.wb_energy_total ? [{ id: E.wb_energy_total, name: 'Geladen', color: '#2ee6e6', cost: 'power' }] : [];
+          ]]]
+        months: 12
+  - type: grid
+    cards:
+    - type: custom:button-card
+      template: pe_head
+      name: Letzte Ladung
+      icon: mdi:history
+      grid_options:
+        columns: full
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).wb_last_energy ]]]'
+      name: Geladen
+      icon: mdi:battery-charging-high
+      variables:
+        unit: kwh
+        col: '#2ee6e6'
+        sub: '[[[ return "≈ +" + Math.round((Number(entity?.state) || 0) / 15 * 100) + " km Reichweite"; ]]]'
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).wb_last_duration ]]]'
+      name: Dauer
+      icon: mdi:timer-outline
+      triggers_update:
+      - '[[[ return (variables.ev || {}).wb_last_energy ]]]'
+      variables:
+        col: '#2fa8ff'
+        text: |-
+          [[[
+            const m = Math.round(Number(entity?.state));
+            const U = (u) => '<span style="font-size:13px;font-weight:600;color:#c9d6e8;margin:0 6px 0 3px">' + u + '</span>';
+            if (!isFinite(m)) return '–';
+            return m < 60 ? m + U('min') : Math.floor(m / 60) + U('h') + (m % 60) + U('min');
+          ]]]
+        sub: |-
+          [[[
+            const e = Number(PH.st(states, ((variables.ev || {}).wb_last_energy))?.state), m = Number(entity?.state);
+            return e > 0 && m > 0 ? 'Ø ' + (e / (m / 60)).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' kW Ladeleistung' : '';
+          ]]]
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).wb_last_end ]]]'
+      name: Beendet
+      icon: mdi:calendar-check
+      triggers_update:
+      - '[[[ return (variables.ev || {}).wb_session_start ]]]'
+      variables:
+        col: '#b89aff'
+        text: |-
+          [[[
+            const d = new Date(entity?.state);
+            if (isNaN(d)) return '–';
+            return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + '<span style="font-size:13px;font-weight:600;color:#c9d6e8;margin-left:6px">' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr</span>';
+          ]]]
+        sub: |-
+          [[[
+            const s = new Date(PH.st(states, ((variables.ev || {}).wb_session_start))?.state);
+            return isNaN(s) ? '' : 'Start ' + s.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+          ]]]
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).wb_last_energy ]]]'
+      name: Kosten
+      icon: mdi:cash
+      variables:
+        col: '#ffb547'
+        text: '[[[ return ((Number(entity?.state) || 0) * variables.price_buy).toLocaleString("de-DE", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + "<span style=\"font-size:13px;font-weight:600;color:#c9d6e8;margin-left:4px\">€</span>"; ]]]'
+        sub: '[[[ return "zum Netzpreis " + variables.price_buy.toLocaleString("de-DE", {minimumFractionDigits: 2}) + " €/kWh"; ]]]'
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_head
+      name: Gesamt
+      icon: mdi:sigma
+      grid_options:
+        columns: full
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).wb_energy_total ]]]'
+      name: Insgesamt geladen
+      icon: mdi:ev-station
+      variables:
+        unit: kwh
+        col: '#2ee6e6'
+        sub: '[[[ return "≈ " + Math.round((Number(entity?.state) || 0) / 15 * 100).toLocaleString("de-DE") + " km"; ]]]'
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).wb_sessions ]]]'
+      name: Ladevorgänge
+      icon: mdi:counter
+      triggers_update:
+      - '[[[ return (variables.ev || {}).wb_energy_total ]]]'
+      variables:
+        col: '#3dffb5'
+        text: '[[[ return Math.round(Number(entity?.state) || 0); ]]]'
+        sub: |-
+          [[[
+            const n = Number(entity?.state) || 0, e = Number(PH.st(states, ((variables.ev || {}).wb_energy_total))?.state) || 0;
+            return n > 0 ? 'Ø ' + (e / n).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' kWh je Ladung' : '';
+          ]]]
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).energy_today ]]]'
+      name: Heute
+      icon: mdi:calendar-today
+      variables:
+        unit: kwh
+        col: '#ffb547'
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).wb_energy_month ]]]'
+      name: Dieser Monat
+      icon: mdi:calendar-month
+      variables:
+        unit: kwh
+        col: '#2fa8ff'
+        sub: '[[[ return ((Number(entity?.state) || 0) * variables.price_buy).toLocaleString("de-DE", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €"; ]]]'
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).wb_energy_year ]]]'
+      name: Dieses Jahr
+      icon: mdi:calendar-star
+      variables:
+        unit: kwh
+        col: '#b89aff'
+        sub: '[[[ return "≈ " + Math.round((Number(entity?.state) || 0) / 15 * 100).toLocaleString("de-DE") + " km"; ]]]'
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).charger_power ]]]'
+      name: Ladeleistung jetzt
+      icon: mdi:flash
+      variables:
+        col: '#2ee6e6'
+        act: '[[[ return Number(entity?.state) > 50 ]]]'
+        sub: '[[[ return Number(entity?.state) > 50 ? "lädt" : "nicht am Laden" ]]]'
+      grid_options:
+        columns: 6
+  theme: Perihel
+- title: Statistik
+  path: statistik
+  icon: mdi:chart-bar
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    column_span: 3
+    cards:
+    - type: horizontal-stack
+      grid_options:
+        columns: full
+      cards:
+      - type: custom:button-card
+        template: pe_brand
+      - type: custom:button-card
+        template: pe_nav_start
+        variables:
+          cur: statistik
+      - type: custom:button-card
+        template: pe_nav_ea_uebersicht
+        variables:
+          cur: statistik
+      - type: custom:button-card
+        template: pe_nav_ea_laden
+        variables:
+          cur: statistik
+      - type: custom:button-card
+        template: pe_nav_ea_statistik
+        variables:
+          cur: statistik
+      - type: custom:button-card
+        template: pe_nav_ea_energie
+        variables:
+          cur: statistik
+      - type: custom:button-card
+        template: pe_nav
+        name: Einstellungen
+        icon: mdi:cog
+        show_name: false
+        tap_action:
+          action: navigate
+          navigation_path: /dashboard-config
+        variables:
+          cur: statistik
+          path: config
+    - type: custom:button-card
+      template: pl_problem
+      grid_options:
+        columns: full
+  - type: grid
+    column_span: 3
+    cards:
+    - type: custom:button-card
+      template: pe_head
+      name: Kilometer, Laden & Kosten pro Monat
+      icon: mdi:counter
+      grid_options:
+        columns: full
+    - type: custom:button-card
+      template: pe_km_month
+      grid_options:
+        columns: full
+  - type: grid
+    column_span: 2
+    cards:
+    - type: custom:button-card
+      template: pe_head
+      name: Fahrstatistik
+      icon: mdi:chart-timeline-variant
+      grid_options:
+        columns: full
+    - type: custom:button-card
+      template: pe_ev_stats
+      grid_options:
+        columns: full
+  - type: grid
+    cards:
+    - type: custom:button-card
+      template: pe_head
+      name: Fahrzeug
+      icon: mdi:car-info
+      grid_options:
+        columns: full
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).soc ]]]'
+      name: Akku
+      icon: mdi:car-battery
+      variables:
+        col: '[[[ const s = Number(entity?.state); return isNaN(s) ? ''#2ee6e6'' : s <= 20 ? ''#ff4b3a'' : s < 50 ? ''#ffaa14'' : ''#3dffb5''; ]]]'
+        sub: '[[[ const r = PH.st(states, ((variables.ev || {}).range))?.state; const c = PH.st(states, ((variables.ev || {}).charging))?.state === ''on''; const t = Number(PH.st(states, ((variables.ev || {}).time_to_charge))?.state); return (c ? ''lädt'' + (t ? '' · voll in '' + (t < 60 ? t + '' min'' : Math.floor(t/60) + '' h '' + (t%60) + '' min'') : '''') : ''≈ '' + (r || ''–'') + '' km Reichweite''); ]]]'
+        act: '[[[ return true ]]]'
+        unit: pct
+      grid_options:
+        columns: 6
+      triggers_update:
+      - '[[[ return (variables.ev || {}).range ]]]'
+      - '[[[ return (variables.ev || {}).charging ]]]'
+      - '[[[ return (variables.ev || {}).time_to_charge ]]]'
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).range ]]]'
+      name: Reichweite
+      icon: mdi:map-marker-distance
+      variables:
+        col: '#2ee6e6'
+        text: '[[[ const v = Number(entity?.state); return isNaN(v) ? ''–'' : v.toLocaleString(''de-DE'') + ''<span style="font-size:13px;font-weight:600;color:#c9d6e8;margin-left:4px">km</span>''; ]]]'
+        sub: '[[[ const v = Number(entity?.state); return isNaN(v) ? '''' : v < 50 ? ''bald laden!'' : ''Herstellerangabe''; ]]]'
+        act: '[[[ return true ]]]'
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).plugged ]]]'
+      name: Ladestecker
+      icon: mdi:ev-plug-type2
+      variables:
+        col: '#2ee6e6'
+        text: '[[[ return entity?.state === ''on'' ? ''Eingesteckt'' : ''Nicht eingesteckt''; ]]]'
+        sub: '[[[ return PH.st(states, ((variables.ev || {}).charging))?.state === ''on'' ? ''Auto lädt'' : entity?.state === ''on'' ? ''bereit'' : ''''; ]]]'
+        act: '[[[ return entity?.state === ''on''; ]]]'
+      grid_options:
+        columns: 6
+      triggers_update:
+      - '[[[ return (variables.ev || {}).charging ]]]'
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).battery_12v ]]]'
+      name: 12-V-Batterie
+      icon: mdi:car-battery
+      variables:
+        col: '[[[ const v = Number(entity?.state); return isNaN(v) ? ''#8fa3bf'' : v < 12.2 ? ''#ff4b3a'' : ''#3dffb5''; ]]]'
+        text: '[[[ const v = Number(entity?.state); return isNaN(v) ? ''–'' : v.toLocaleString(''de-DE'', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ''<span style="font-size:13px;font-weight:600;color:#c9d6e8;margin-left:4px">V</span>''; ]]]'
+        sub: '[[[ const v = Number(entity?.state); return isNaN(v) ? '''' : v < 12.2 ? ''schwach – bitte prüfen'' : v > 13.2 ? ''wird geladen'' : ''OK''; ]]]'
+        act: '[[[ return true ]]]'
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).consumption ]]]'
+      name: Verbrauch Ø
+      icon: mdi:car-electric-outline
+      triggers_update:
+      - '[[[ return (variables.prices || {}).power ]]]'
+      variables:
+        col: '#3dffb5'
+        act: '[[[ return true ]]]'
+        text: '[[[ const v = Number(entity?.state); return isNaN(v) || entity?.state === '''' ? ''–'' : v.toLocaleString(''de-DE'', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ''<span style="font-size:13px;font-weight:600;color:#c9d6e8;margin-left:4px">kWh/100 km</span>''; ]]]'
+        sub: '[[[ const a = entity?.attributes || {}; const v = Number(entity?.state); const p = Number(PH.st(states, ((variables.prices || {}).power))?.state) || 0.31; if (isNaN(v)) return a.start_km == null ? ''wartet auf Fahrzeugdaten'' : ''ab '' + 20 + '' km · bisher '' + Math.round(a.strecke_km || 0) + '' km''; const d = new Date(a.start_datum); return ''≈ '' + (v * p).toLocaleString(''de-DE'', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '' €/100 km · '' + Math.round(a.strecke_km || 0).toLocaleString(''de-DE'') + '' km'' + (isNaN(d) ? '''' : '' seit '' + d.toLocaleDateString(''de-DE'', {day: ''2-digit'', month: ''2-digit'', year: ''2-digit''})); ]]]'
+      tap_action:
+        action: more-info
+      hold_action:
+        action: perform-action
+        perform_action: input_button.press
+        target:
+          entity_id: '[[[ return (variables.ev || {}).consumption_reset ]]]'
+        confirmation:
+          text: Verbrauchsberechnung neu starten? Der Durchschnitt beginnt dann wieder bei 0 km.
+      grid_options:
+        columns: full
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).odometer ]]]'
+      name: Gesamtkilometerstand
+      icon: mdi:counter
+      variables:
+        col: '#b89aff'
+        text: '[[[ const v = Number(entity?.state); return isNaN(v) ? ''–'' : v.toLocaleString(''de-DE'') + ''<span style="font-size:13px;font-weight:600;color:#c9d6e8;margin-left:4px">km</span>''; ]]]'
+        sub: '[[[ const d = new Date(PH.st(states, ((variables.ev || {}).last_update))?.state); return isNaN(d) ? '''' : ''Stand '' + d.toLocaleString(''de-DE'', {day: ''2-digit'', month: ''2-digit'', year: ''2-digit'', hour: ''2-digit'', minute: ''2-digit''}); ]]]'
+      grid_options:
+        columns: 6
+      triggers_update:
+      - '[[[ return (variables.ev || {}).last_update ]]]'
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).service_days ]]]'
+      name: Nächster Service
+      icon: mdi:wrench-clock
+      variables:
+        col: '#ffb547'
+        text: '[[[ const v = Number(entity?.state); return isNaN(v) ? ''–'' : v + ''<span style="font-size:13px;font-weight:600;color:#c9d6e8;margin-left:4px">Tage</span>''; ]]]'
+        sub: '[[[ const k = Number(PH.st(states, ((variables.ev || {}).service_km))?.state); return isNaN(k) ? '''' : ''oder in '' + k.toLocaleString(''de-DE'') + '' km''; ]]]'
+        act: '[[[ return Number(entity?.state) < 30 ]]]'
+      grid_options:
+        columns: 6
+      triggers_update:
+      - '[[[ return (variables.ev || {}).service_km ]]]'
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).location ]]]'
+      name: Standort
+      icon: mdi:map-marker
+      variables:
+        col: '#3dffb5'
+        text: '[[[ const s = entity?.state; return s === ''home'' ? ''Zuhause'' : s === ''not_home'' ? ''Unterwegs'' : (s || ''–''); ]]]'
+        sub: '[[[ const d = (Date.now() - new Date(PH.st(states, ((variables.ev || {}).last_location_update))?.state || entity?.last_changed || 0)) / 60000; return d < 60 ? ''vor '' + Math.round(d) + '' Min.'' : d < 1440 ? ''vor '' + Math.round(d / 60) + '' Std.'' : ''vor '' + Math.round(d / 1440) + '' Tagen''; ]]]'
+        act: '[[[ return entity?.state === ''home'' ]]]'
+      grid_options:
+        columns: 6
+    - type: custom:button-card
+      template: pe_tile
+      entity: '[[[ return (variables.ev || {}).last_update ]]]'
+      name: Letzte Fahrzeugdaten
+      icon: mdi:cloud-sync
+      variables:
+        col: '[[[ const d = (Date.now() - new Date(entity?.state)) / 60000; return d > 1440 ? ''#ffaa14'' : ''#3dffb5''; ]]]'
+        text: '[[[ const d = new Date(entity?.state); return isNaN(d) ? ''–'' : d.toLocaleDateString(''de-DE'', {day: ''2-digit'', month: ''2-digit''}) + ''<span style="font-size:13px;font-weight:600;color:#c9d6e8;margin-left:6px">'' + d.toLocaleTimeString(''de-DE'', {hour: ''2-digit'', minute: ''2-digit''}) + ''</span>''; ]]]'
+        sub: '[[[ const d = (Date.now() - new Date(entity?.state)) / 60000; if (isNaN(d)) return ''''; return d < 60 ? ''vor '' + Math.round(d) + '' Min.'' : d < 1440 ? ''vor '' + Math.round(d / 60) + '' Std.'' : ''vor '' + Math.round(d / 1440) + '' Tagen''; ]]]'
+        act: '[[[ return true ]]]'
+      grid_options:
+        columns: 6
+  theme: Perihel

@@ -58,7 +58,7 @@ Kein Suchen in hunderten Zeilen YAML.
 <td><b>Netzwerk &amp; Server</b><br><img src="docs/screenshots/netzwerk.jpg" alt="Netzwerk"></td>
 </tr>
 <tr>
-<td><b>E-Auto</b><br><img src="docs/screenshots/eauto.jpg" alt="E-Auto"></td>
+<td><b>E-Auto</b> (Übersicht · Laden · Statistik)<br><img src="docs/screenshots/eauto.jpg" alt="E-Auto"></td>
 <td><b>Saugroboter</b><br><img src="docs/screenshots/sauger.jpg" alt="Saugroboter"></td>
 </tr>
 <tr>
@@ -86,7 +86,8 @@ Kein Suchen in hunderten Zeilen YAML.
 |---|---|
 | Startseite | Kopfzeile, Hinweis-Chips, Störungsbanner, Energiefluss (PV, Akku, Netz, Haus, E-Auto), 14 Bereichs-Kacheln |
 | Energie | Übersicht, Photovoltaik, Speicher, Netz, Verbraucher, Statistik (30 Tage / 12 Monate), Kosten |
-| 14 weitere Dashboards | Heizung, Thermostate & Technik, Lampen, Küche, Medien, Anwesenheit, Batterien, Netzwerk, E-Auto, Saugroboter, Heizöl, Garten, Wetter, Einstellungen |
+| E-Auto | Übersicht (Wallbox live, Fahrzeug-Draufsicht mit Türen/Fenstern/Reifen, Aktionen, Ladelimit, Karte), Laden (Verlauf, letzte Ladung, Gesamt) und Statistik (Kilometer, Laden & Kosten pro Monat mit Vorjahresvergleich) – alles über `ev:` in der Config |
+| 13 weitere Dashboards | Heizung, Thermostate & Technik, Lampen, Küche, Medien, Anwesenheit, Batterien, Netzwerk, Saugroboter, Heizöl, Garten, Wetter, Einstellungen |
 | Kopfbereich je Seite | rechnet die wichtigsten Kennzahlen automatisch aus (z. B. Ø Innentemperatur, offene Fenster, Lichter an, Reichweite …) |
 | Kacheln aus der Config | Räume mit Soll-Temperatur ±, Lampen/Schalter zum Antippen, Player mit Play/Weiter, Steckdosen mit Kosten, Geräte mit Fortschritt, Aktionen, Personen, Server online/offline |
 | Perihel-Diagramme | Verläufe direkt aus der HA-Historie und Balken aus der Langzeitstatistik – kein apexcharts nötig |

@@ -216,10 +216,10 @@ pl_header:
         const home = (variables.dashboards || {}).start || '';
         return `
           <div class="hd">
-            <div class="logo" ${home ? `onclick="history.pushState(null,'','${home}');window.dispatchEvent(new CustomEvent('location-changed'))"` : ''}>
+            <div class="logo" ${home ? `onpointerup="if(event.button===0){history.pushState(null,'','${home}');window.dispatchEvent(new CustomEvent('location-changed'))}"` : ''}>
               <div class="bl">
                 <img class="ph" src="/local/perihel/perihel-logo.svg?v=1" alt="Perihel">
-                <a class="by" href="https://www.let-it-worxx.de" target="_blank" rel="noopener" title="www.let-it-worxx.de" onclick="event.stopPropagation()"><span>by</span><img class="lw" src="/local/perihel/letitworxx-logo.svg?v=1" alt="Let-IT-Worxx"></a>
+                <a class="by" href="https://www.let-it-worxx.de" target="_blank" rel="noopener" title="www.let-it-worxx.de" onpointerup="if(event.button===0){event.stopPropagation();window.open('https://www.let-it-worxx.de','_blank','noopener')}"><span>by</span><img class="lw" src="/local/perihel/letitworxx-logo.svg?v=1" alt="Let-IT-Worxx"></a>
               </div>
             </div>
             <div class="mid">
@@ -251,10 +251,10 @@ pl_header:
         - width: 100%
   extra_styles: |
     .hd { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
-    .logo { display: flex; align-items: center; cursor: pointer; }
+    .logo { pointer-events: auto; display: flex; align-items: center; cursor: pointer; }
     .bl { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .bl img.ph { display: block; height: 64px; width: auto; }
-    .by { display: flex; align-items: center; gap: 8px; margin-right: 6px; text-decoration: none; cursor: pointer; border-radius: 8px; transition: filter .2s, transform .2s; }
+    .by { pointer-events: auto; display: flex; align-items: center; gap: 8px; margin-right: 6px; text-decoration: none; cursor: pointer; border-radius: 8px; transition: filter .2s, transform .2s; }
     .by:hover { filter: drop-shadow(0 0 6px rgba(255,138,31,.75)); transform: translateY(-1px); }
     .by span { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #c9d6e8; opacity: .7; }
     .by img.lw { display: block; height: 28px; width: auto; }
@@ -327,7 +327,7 @@ pl_alerts:
         }
         const toner = ((variables.printer || {}).toner || []).filter((id) => { const v = Number(states[id]?.state); return !isNaN(v) && v <= 5; });
         if (toner.length) add('info', 'mdi:printer-alert', T('toner_empty') + ': ' + toner.map((id) => (states[id].attributes.friendly_name || id).replace(/.*(Black|Cyan|Magenta|Yellow).*/i, '$1')).join(', '), D.network);
-        const go = (p) => p ? ` onclick="history.pushState(null,'','${p}');window.dispatchEvent(new CustomEvent('location-changed'))"` : '';
+        const go = (p) => p ? ` onpointerup="if(event.button===0){history.pushState(null,'','${p}');window.dispatchEvent(new CustomEvent('location-changed'))}"` : '';
         if (!A.length) return `<div class="chips"><span class="chip ok"><ha-icon icon="mdi:check-circle"></ha-icon>${T('all_ok')}</span></div>`;
         const order = { crit: 0, warn: 1, info: 2 };
         A.sort((a, b2) => order[a.lvl] - order[b2.lvl]);
@@ -349,7 +349,7 @@ pl_alerts:
     .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
     .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
             color: #f2f6fb; font-family: 'Segoe UI', Roboto, Arial, sans-serif; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-    .chip.lk { cursor: pointer; }
+    .chip.lk { cursor: pointer; pointer-events: auto; }
     .chip ha-icon { --mdc-icon-size: 18px; }
     .chip.crit { background: rgba(120,16,10,.6); border: 1px solid #ff4b3a; box-shadow: 0 0 14px rgba(255,75,58,.5); animation: phCrit 1.8s ease-in-out infinite; }
     .chip.crit ha-icon { color: #ff7a6b; }

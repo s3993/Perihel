@@ -95,11 +95,7 @@ dash('netzwerk.yaml', 'Netzwerk', [view('Netzwerk', 'netzwerk', 'mdi:router-netw
 dash('sauger.yaml', 'Saugroboter', [view('Saugroboter', 'sauger', 'mdi:robot-vacuum', 'vacuum', 'vacuum', [
     chart('battery', S("const V = variables.vacuum || {}; return V.battery ? [{ id: V.battery, key: 'battery', color: '#2ee6e6', mode: 'raw' }] : [];"),
           hours=48, unit='%', min=0, max=100, decimals=0, height=200, _span=4)])])
-dash('eauto.yaml', 'E-Auto', [view('E-Auto', 'eauto', 'mdi:car-electric', 'ev', 'ev', [
-    chart('soc_48h', S("const E = variables.ev || {}; return [{ id: E.soc_alt || E.soc, key: 'soc', color: '#2ee6e6', mode: 'raw' }].filter((s) => s.id);"),
-          hours=48, unit='%', min=0, max=100, decimals=0, height=220),
-    chart('charge_power', S("const E = variables.ev || {}; return E.charger_power ? [{ id: E.charger_power, key: 'wallbox', color: '#3dffb5' }] : [];"), height=220),
-    bars('last_30d', S("const E = variables.ev || {}; return E.energy_today ? [{ id: E.energy_today, key: 'charged_today', color: '#2ee6e6' }] : [];"), days=30, _span=4)])])
+# eauto.yaml ist ein eigenes Dashboard (aus dem Let-IT-Worxx-Original): perihel/templates/eauto.yaml
 dash('oel.yaml', 'Heizöl', [view('Heizöl', 'oel', 'mdi:oil', 'oil', 'oil', [
     chart('fill_level', S("const O = variables.oil || {}; return O.liters ? [{ id: O.liters, key: 'fill_level', color: '#ff9d2e', mode: 'raw' }] : [];"),
           hours=720, group=360, unit='L', zero=False, decimals=0, height=220, live=False, _span=4)])])

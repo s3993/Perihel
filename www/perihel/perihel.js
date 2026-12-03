@@ -170,7 +170,7 @@
   };
 
   const PH = {
-    version: '0.3.2',
+    version: '0.4.0',
     I18N,
     lang: pick,
     t: (key, lang) => { const l = pick(lang); return (I18N[l] && I18N[l][key]) ?? I18N.de[key] ?? key; },
@@ -243,7 +243,8 @@
       hass.callService(d, s, a.data || {});
     }
   };
-  const on = (k, more) => `onclick="PH.tap(event,'${k}')"${more ? ` oncontextmenu="PH.tap(event,'${more}');return false"` : ''}`;
+  // pointerup statt click: button-card 7 unterdrückt auf Touch-Geräten (Echo Show, Handy) den click.
+  const on = (k, more) => `onpointerup="if(event.button===0)PH.tap(event,'${k}')"${more ? ` oncontextmenu="PH.tap(event,'${more}');return false"` : ''}`;
   PH.on = on;
   const BAD = ['unknown', 'unavailable', '', undefined, null];
   const dom = (id) => String(id || '').split('.')[0];
@@ -499,6 +500,7 @@
     return out.join('');
   };
   PH.CSS_ITEMS = `
+    .it, .bt span, [onpointerup], a { pointer-events: auto; }
     .pg0 { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f2f6fb; display: flex; flex-direction: column; gap: 14px; }
     section { display: flex; flex-direction: column; gap: 10px; }
     .hd { display: flex; align-items: center; gap: 10px; padding: 6px 2px 0; }
@@ -694,7 +696,8 @@
       });
     });
     const unit = V.unit || 'kWh';
-    const legend = rows.map((r) => `<span class="lg"><i style="background:${r.color};box-shadow:0 0 6px ${r.color}"></i>${r.key ? T(r.key) : esc(r.name || r.id)} <b>${PH.fmt(r.vals.reduce((a, b) => a + b, 0), unit === '€' ? 2 : dec, L)} ${unit}</b></span>`).join('');
+    const legend = rows.map((r) => { const sum = r.vals.reduce((a, b) => a + b, 0); const cp = r.cost ? PH.price(states, V.prices, r.cost, 0.30) : 0;
+      return `<span class="lg"><i style="background:${r.color};box-shadow:0 0 6px ${r.color}"></i>${r.key ? T(r.key) : esc(r.name || r.id)} <b>${PH.fmt(sum, unit === '€' ? 2 : dec, L)} ${unit}</b>${cp ? ` · ≈ <b>${PH.fmt(sum * cp, 2, L)} €</b>` : ''}</span>`; }).join('');
     return head + `<svg class="ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${g}${bars}</svg><div class="lgs">${legend}</div></div>`;
   };
   // Wettervorhersage abonnieren (daily | hourly)
@@ -726,6 +729,8 @@
     PH._bg = v;
     try { document.documentElement.style.setProperty('--perihel-bg', v); } catch (e) { /* egal */ }
   };
+  /* Zustand sicher lesen: fehlt die Entität (nicht konfiguriert), gibt es einen „nicht verfügbar“-Platzhalter. */
+  PH.st = (S, id) => (id && S && S[id]) || { entity_id: id || '', state: 'unavailable', attributes: {}, last_changed: new Date(0).toISOString(), last_updated: new Date(0).toISOString() };
   window.PH = PH;
 
   /* ---------------- Lite-Modus + Scrollbalken ---------------- */

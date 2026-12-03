@@ -79,6 +79,10 @@ perihel_config:
       pv_peak_kw: 10                                # Anlagen-Spitzenleistung kWp
       grid_threshold_w: 50                          # darunter gilt das Netz als "neutral"
       problem: ''                                   # binary_sensor für Störungen (Attribute: stufe, meldungen)
+      problem_messages: ''                                # Text der Störungsmeldungen (optional)
+      consumption_total: ''                               # Hausverbrauch gesamt kWh (Zähler)
+      grid_import_total: ''                               # Netzbezug gesamt kWh (Zähler)
+      grid_export_total: ''                               # Einspeisung gesamt kWh (Zähler)
       house_today: ''                               # Hausverbrauch heute kWh (optional, genauer)
       battery_discharged_today: ''
       consumption_includes_export: false            # true, wenn consumption_today die Einspeisung enthält (z. B. Sungrow)
@@ -104,21 +108,67 @@ perihel_config:
       oil: input_number.heizoelpreis                # €/L
       water: input_number.wasserpreis               # €/m³
 
-    # --- Module · Modules -----------------------------------------------------
+    # --- E-Auto & Wallbox · EV ---------------------------------------------
+    # prefix: Namensanfang der Fahrzeug-Entitäten (z. B. garage_mein_auto bei der Stellantis-
+    #         Integration) – daraus liest das Dashboard Türen, Fenster, Reifen, Zündung.
     ev:
       enabled: false
-      name: ''                                      # leer = "E-Auto" / "EV"
-      soc: sensor.car_battery                       # Ladestand %
-      soc_alt: ''                                   # zweiter Ladestand-Sensor (der höhere gewinnt)
-      range: sensor.car_range                       # km
-      charger_power: sensor.wallbox_power           # Wallbox-Leistung
-      energy_today: ''                              # kWh heute geladen
-      charging: ''                                  # binary_sensor lädt
-      plugged: ''                                   # binary_sensor Kabel steckt
-      ignition: ''                                  # binary_sensor Zündung
-      lock: ''                                      # lock-Entität
-      location: ''                                  # device_tracker
-      time_to_charge: ''                            # Minuten bis voll
+      name: ''                                            # leer = "E-Auto" / "EV"
+      prefix: ''                                          # Namensanfang der Fahrzeug-Entitäten
+      image: ''                                           # Foto deines Autos (/local/… = /config/www/…), leer = Grafik
+      battery_kwh: 50                                     # Akku-Kapazität kWh
+      consumption_kwh_100km: 16                           # Standard-Verbrauch
+      charge_efficiency: 0.9                              # Ladewirkungsgrad
+      max_km_per_hour: 150                                # max. km Reichweite pro Ladestunde (Anzeige)
+      wallbox_max_kw: 11                                  # max. Wallbox-Leistung
+      phase_max_w: 7360                                   # max. Leistung je Phase
+      house_max_w: 11000                                  # max. Hausanschluss (Anzeige)
+      soc: ''                                             # Ladestand %
+      soc_alt: ''                                         # zweiter Ladestand-Sensor (der höhere gewinnt)
+      range: ''                                           # Reichweite km
+      charger_power: ''                                   # Wallbox-Leistung (W)
+      energy_today: ''                                    # kWh heute geladen
+      charging: ''                                        # binary_sensor lädt
+      plugged: ''                                         # binary_sensor Kabel steckt
+      ignition: ''                                        # binary_sensor Zündung
+      lock: ''                                            # lock-Entität Türen
+      location: ''                                        # device_tracker Standort
+      time_to_charge: ''                                  # Minuten bis voll
+      precondition: ''                                    # switch Vorklimatisierung
+      trunk_lock: ''                                      # switch Kofferraum-Verriegelung
+      trunk: ''                                           # binary_sensor Kofferraum offen
+      odometer: ''                                        # Kilometerstand
+      last_update: ''                                     # Zeitpunkt letzte Fahrzeugdaten
+      last_location_update: ''                            # Zeitpunkt letzter Standort
+      service_km: ''                                      # km bis zur Inspektion
+      service_days: ''                                    # Tage bis zur Inspektion
+      battery_12v: ''                                     # 12-V-Batterie
+      charging_rate: ''                                   # Ladegeschwindigkeit
+      consumption: ''                                     # Verbrauch kWh/100 km
+      consumption_reset: ''                               # input_button Verbrauch neu starten
+      charge_level_pref: ''                               # select Ladestufe
+      limit: ''                                           # input_number Ladelimit %
+      limit_active: ''                                    # input_boolean Ladelimit aktiv
+      charge_mode: ''                                     # input_select Lademodus
+      full_charge: ''                                     # input_boolean einmal voll laden
+      btn_update: ''                                      # button Daten aktualisieren
+      btn_locate: ''                                      # button Standort abrufen
+      btn_lights: ''                                      # button Lichthupe
+      btn_deep_refresh: ''                                # button Tiefen-Aktualisierung
+      btn_charge_now: ''                                  # button Jetzt laden
+      wb_energy_total: ''                                 # Wallbox Energie gesamt (kWh-Zähler)
+      wb_energy_month: ''                                 # Wallbox Energie Monat
+      wb_energy_year: ''                                  # Wallbox Energie Jahr
+      wb_sessions: ''                                     # Anzahl Ladevorgänge
+      wb_session_start: ''                                # Start der aktuellen Ladung
+      wb_last_energy: ''                                  # letzte Ladung kWh
+      wb_last_end: ''                                     # letzte Ladung Ende
+      wb_last_duration: ''                                # letzte Ladung Dauer
+      wb_mode: ''                                         # select Wallbox-Lademodus
+      wb_grid_draw: ''                                    # select Wallbox-Netzbezug
+      wb_phase_1: ''                                      # Wallbox Leistung L1
+      wb_phase_2: ''                                      # Wallbox Leistung L2
+      wb_phase_3: ''                                      # Wallbox Leistung L3
 
     oil:
       enabled: false
