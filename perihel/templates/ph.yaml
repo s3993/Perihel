@@ -10,7 +10,7 @@ pl_ph:
       force_eval: true   # button-card 7+: sonst würde dieser Code nie ausgeführt
       value: |-
         [[[
-        if (!(() => { const P = window.PH; if (!P || !P.version) return false; const a = String(P.version).split('.').map(Number), b = '0.4.1'.split('.').map(Number); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); return true; })()) {
+        if (!(() => { const P = window.PH; if (!P || !P.version) return false; const a = String(P.version).split('.').map(Number), b = '0.4.2'.split('.').map(Number); for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); return true; })()) {
           (() => {
           const I18N = {
             de: {
@@ -162,7 +162,7 @@ pl_ph:
           };
 
           const PH = {
-            version: '0.4.1',
+            version: '0.4.2',
             I18N,
             lang: pick,
             t: (key, lang) => { const l = pick(lang); return (I18N[l] && I18N[l][key]) ?? I18N.de[key] ?? key; },

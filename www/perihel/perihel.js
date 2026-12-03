@@ -170,7 +170,7 @@
   };
 
   const PH = {
-    version: '0.4.1',
+    version: '0.4.2',
     I18N,
     lang: pick,
     t: (key, lang) => { const l = pick(lang); return (I18N[l] && I18N[l][key]) ?? I18N.de[key] ?? key; },

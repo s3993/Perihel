@@ -318,24 +318,7 @@ pe_ev:
     car_limit: '[[[ return (variables.ev || {}).limit ]]]'
     car_limit_on: '[[[ return (variables.ev || {}).limit_active ]]]'
   update_timer: 60000
-  triggers_update:
-  - '[[[ return (variables.ev || {}).charger_power ]]]'
-  - '[[[ return (variables.ev || {}).wb_phase_1 ]]]'
-  - '[[[ return (variables.ev || {}).wb_phase_2 ]]]'
-  - '[[[ return (variables.ev || {}).wb_phase_3 ]]]'
-  - '[[[ return (variables.energy || {}).grid_power ]]]'
-  - '[[[ return (variables.ev || {}).wb_energy_total ]]]'
-  - '[[[ return (variables.ev || {}).wb_session_start ]]]'
-  - '[[[ return (variables.ev || {}).wb_last_energy ]]]'
-  - '[[[ return (variables.ev || {}).soc ]]]'
-  - '[[[ return (variables.ev || {}).range ]]]'
-  - '[[[ return (variables.ev || {}).charging ]]]'
-  - '[[[ return (variables.ev || {}).plugged ]]]'
-  - '[[[ return (variables.ev || {}).time_to_charge ]]]'
-  - '[[[ return (variables.ev || {}).odometer ]]]'
-  - '[[[ return (variables.ev || {}).last_update ]]]'
-  - '[[[ return (variables.ev || {}).limit ]]]'
-  - '[[[ return (variables.ev || {}).limit_active ]]]'
+  triggers_update: all
   custom_fields:
     ui: |-
       [[[
@@ -555,16 +538,7 @@ pe_limit:
     plug: '[[[ return (variables.ev || {}).plugged ]]]'
     rate: '[[[ return (variables.ev || {}).charging_rate ]]]'
     power: '[[[ return (variables.ev || {}).charger_power ]]]'
-  triggers_update:
-  - '[[[ return (variables.ev || {}).soc ]]]'
-  - '[[[ return (variables.ev || {}).soc_alt ]]]'
-  - '[[[ return (variables.ev || {}).limit ]]]'
-  - '[[[ return (variables.ev || {}).limit_active ]]]'
-  - '[[[ return (variables.ev || {}).wb_grid_draw ]]]'
-  - '[[[ return (variables.ev || {}).wb_mode ]]]'
-  - '[[[ return (variables.ev || {}).plugged ]]]'
-  - '[[[ return (variables.ev || {}).charging_rate ]]]'
-  - '[[[ return (variables.ev || {}).charger_power ]]]'
+  triggers_update: all
   custom_fields:
     ui: |-
       [[[
@@ -661,8 +635,7 @@ pe_ev_stats:
     soc: '[[[ return (variables.ev || {}).soc ]]]'
     price: '[[[ return (variables.prices || {}).power ]]]'
     ev_energy: '[[[ return (variables.ev || {}).wb_energy_total ]]]'
-  triggers_update:
-  - '[[[ return (variables.prices || {}).power ]]]'
+  triggers_update: all
   custom_fields:
     ui: |-
       [[[
@@ -761,8 +734,7 @@ pe_km_month:
     odometer: '[[[ return (variables.ev || {}).odometer ]]]'
     jahre: 3
     ev_energy: '[[[ return (variables.ev || {}).wb_energy_total ]]]'
-  triggers_update:
-  - '[[[ return (variables.prices || {}).power ]]]'
+  triggers_update: all
   styles:
     card:
     - padding: 14px 16px
