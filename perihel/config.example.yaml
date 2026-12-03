@@ -25,14 +25,28 @@ perihel_config:
     # - binary_sensor.dwd_warning_1
 
     # --- Personen · People ------------------------------------------------
-    # Mehrere Tracker pro Person sind möglich (App + WLAN/Router).
+    # Mehrere Tracker pro Person sind möglich (App + WLAN/Router + Uhr …).
+    # Several trackers per person are possible (app + Wi-Fi/router + watch …).
+    #
+    # So entscheidet Perihel, ob jemand zuhause ist:
+    #   - Tracker mit „nicht verfügbar“/„unbekannt“ werden ignoriert.
+    #   - Es zählt der zuletzt aktualisierte Tracker (gleich aktuell = innerhalb 1 Minute).
+    #   - Router-Tracker (FritzBox, UniFi …) haben Vorrang vor GPS.
+    #   - Meldet einer davon „zuhause“, gilt die Person als anwesend.
+    # Tippen auf die Person öffnet die Details des ERSTEN Trackers in der Liste.
+    # Entitäts-IDs: Entwicklerwerkzeuge → Zustände → Filter „device_tracker.“
     people:
-      - name: Alex
+      - name: Alex                                   # ein Tracker – kurze Schreibweise
         color: '#3dffb5'
         trackers: [device_tracker.alex_phone]
-      - name: Sam
+      - name: Sam                                    # mehrere Tracker – untereinander
         color: '#ff5e7a'
-        trackers: [device_tracker.sam_phone]
+        trackers:
+          - device_tracker.sam_phone                 # Companion-App (GPS)
+          - device_tracker.sam_iphone_wlan           # FritzBox / Router
+          - device_tracker.sam_watch                 # Smartwatch
+      # Gleichwertig in einer Zeile · same in one line:
+      # trackers: [device_tracker.sam_phone, device_tracker.sam_iphone_wlan, device_tracker.sam_watch]
 
     # --- Energie · Energy ---------------------------------------------------
     # Leistungen in W oder kW (wird automatisch erkannt).
