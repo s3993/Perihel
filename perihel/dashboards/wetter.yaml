@@ -10,11 +10,11 @@ views:
   path: wetter
   icon: mdi:weather-partly-cloudy
   type: sections
-  max_columns: 4
+  max_columns: 3
   theme: Perihel
   sections:
   - type: grid
-    column_span: 4
+    column_span: 3
     cards:
     - type: custom:button-card
       template: pl_navbar
@@ -76,20 +76,56 @@ views:
       template: pl_problem
       grid_options:
         columns: full
+  - type: grid
+    column_span: 3
+    cards:
+    - type: custom:button-card
+      template: pl_head
+      icon: mdi:weather-partly-cloudy
+      grid_options:
+        columns: full
+      variables:
+        title:
+          de: Jetzt
+          en: Now
     - type: custom:button-card
       template: pa_wx_now
       grid_options:
         columns: full
+  - type: grid
+    column_span: 3
+    cards:
+    - type: custom:button-card
+      template: pl_head
+      icon: mdi:clock-outline
+      grid_options:
+        columns: full
+      variables:
+        title:
+          de: Nächste 24 Stunden
+          en: Next 24 hours
     - type: custom:button-card
       template: pa_wx_hours
       grid_options:
         columns: full
+  - type: grid
+    column_span: 3
+    cards:
+    - type: custom:button-card
+      template: pl_head
+      icon: mdi:calendar-week
+      grid_options:
+        columns: full
+      variables:
+        title:
+          de: Nächste Tage
+          en: Next days
     - type: custom:button-card
       template: pa_wx_days
       grid_options:
         columns: full
   - type: grid
-    column_span: 4
+    column_span: 3
     cards:
     - type: custom:button-card
       template: pl_page
@@ -97,3 +133,5 @@ views:
         columns: full
       variables:
         page: weather
+        from: 0
+        cols: 4

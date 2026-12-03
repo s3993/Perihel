@@ -80,7 +80,7 @@ Kein Suchen in hunderten Zeilen YAML.
   <img src="docs/screenshots/heizung-mobile.jpg" alt="Heizung mobil" width="260">
 </p>
 
-## Was drin ist (v0.5)
+## Was drin ist (v0.6)
 
 | Teil | Inhalt |
 |---|---|
@@ -89,8 +89,8 @@ Kein Suchen in hunderten Zeilen YAML.
 | E-Auto | Übersicht (Wallbox live, Fahrzeug-Draufsicht mit Türen/Fenstern/Reifen, Aktionen, Ladelimit, Karte), Laden (Verlauf, letzte Ladung, Gesamt) und Statistik (Kilometer, Laden & Kosten pro Monat mit Vorjahresvergleich) – alles über `ev:` in der Config |
 | 13 weitere Dashboards | Heizung, Thermostate & Technik, Lampen, Küche, Medien, Anwesenheit, Batterien, Netzwerk, Saugroboter, Heizöl, Garten, Wetter, Einstellungen |
 | Animierte Karten | Akku mit Flüssigkeit und Backup-Reserve, PV-Module mit Sonne und Strings, Strommast mit Phasen, Verbraucher-Haus mit Gruppen, Kosten live/Verlauf/Aufteilung, Monatskalender, Server-Kosten, Öltank und Zisterne, Heizungs-Haus mit Räumen, Heizkessel, Thermostate, Wetter jetzt/Stunden/Tage, Netzwerk-Geräte, Einstellungen – jede Karte blendet sich aus, solange ihre Entitäten fehlen |
-| Kopfbereich je Seite | rechnet die wichtigsten Kennzahlen automatisch aus (z. B. Ø Innentemperatur, offene Fenster, Lichter an, Reichweite …) |
-| Kacheln aus der Config | Räume mit Soll-Temperatur ±, Lampen/Schalter zum Antippen, Player mit Play/Weiter, Steckdosen mit Kosten, Geräte mit Fortschritt, Aktionen, Personen, Server online/offline |
+| Aufteilung | wie die Let-IT-Worxx-Originale: drei Spalten, animierte Karte links, Abschnitte rechts daneben und darunter, Verlauf unten |
+| Kacheln aus der Config | Großgeräte mit Fortschrittsring, Restzeit, Fertig-um, Leistung, Kosten und Tür, Steckdosen mit kWh/€ heute (Schloss, Laufzeit, Temperatur-Alarm), Summen-Kacheln, Räume mit Soll-Temperatur ±, Lampen/Schalter zum Antippen, Player mit Play/Weiter, Steckdosen mit Kosten, Geräte mit Fortschritt, Aktionen, Personen, Server online/offline |
 | Perihel-Diagramme | Verläufe direkt aus der HA-Historie und Balken aus der Langzeitstatistik – kein apexcharts nötig |
 | Theme „Perihel“ | Glas-Karten, heller Morgenhimmel oder Sternenhimmel als Hintergrund – oder dein eigenes Bild, passende Farben für HA-eigene Seiten |
 | `perihel.js` | Sprachen DE/EN, Hilfsfunktionen, **Lite-Modus** für Echo Show & alte Tablets |

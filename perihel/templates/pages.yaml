@@ -21,6 +21,16 @@ pl_page:
     action: none
   variables:
     page: ''
+    from: null        # nur einen Teil der Abschnitte zeigen (Spalten wie im Original)
+    to: null
+    cols: 2
+    skip_title: false
+  extra_styles: |-
+    [[[
+      const P = (variables.pages || {})[variables.page], A = Array.isArray(P) ? P : (P && P.sections) || [];
+      const n = A.slice(Number(variables.from) || 0, variables.to == null || variables.to === '' ? undefined : Number(variables.to)).filter((x) => x && ((x.items || []).length || x.auto || x.chart || x.bars)).length;
+      return n ? '' : ':host { display: none !important; }';
+    ]]]
   custom_fields:
     ui: |-
       [[[

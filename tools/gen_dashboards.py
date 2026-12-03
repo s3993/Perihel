@@ -45,14 +45,74 @@ def bars(title_key, series, _span=2, **v):
     c = card('pl_bars', d); c['_span'] = _span
     return c
 
+def head(de, en, icon):
+    return {'type': BC, 'template': 'pl_head', 'icon': icon, 'grid_options': {'columns': 'full'}, 'variables': {'title': {'de': de, 'en': en}}}
+
+def pslice(page, a=0, b=None, cols=2, skip_title=False):
+    v = {'page': page, 'from': a, 'cols': cols}
+    if b is not None: v['to'] = b
+    if skip_title: v['skip_title'] = True
+    return card('pl_page', v)
+
+# Aufteilung wie in den Let-IT-Worxx-Originaldashboards (max. 3 Spalten).
+#  ('H', Breite, Titel de, Titel en, Icon, [Karten])      Überschrift + Karten (A0/A1 … = animierte Karten der Seite, SPLIT:a:b = Netz-Kacheln)
+#  ('P', Breite, von, bis[, Spalten])                     Abschnitte aus pages:<seite> (von/bis = Abschnitts-Nummern)
+#  ('HP', Breite, Titel de, Titel en, Icon, A?, von, bis) Überschrift + animierte Karte + erster Abschnitt ohne eigenen Titel
+#  ('C', Breite, Titel de, Titel en, Icon)                Diagramme der Seite
+LAY = {
+ 'energy_pv': [('H', 2, 'Solar live', 'Solar live', 'mdi:solar-power-variant', ['A0']), ('P', 1, 0, 1), ('P', 2, 1, None), ('C', 3, 'Verlauf', 'History', 'mdi:chart-line')],
+ 'energy_storage': [('HP', 1, 'Batterie', 'Battery', 'mdi:home-battery', 'A0', 0, 1), ('P', 1, 1, 2), ('P', 1, 2, None), ('C', 3, 'Verlauf', 'History', 'mdi:chart-line')],
+ 'energy_grid': [('H', 2, 'Netz live', 'Grid live', 'mdi:transmission-tower', ['A0']), ('P', 1, 0, 1), ('PH', 2, 'Energie', 'Energy', 'mdi:lightning-bolt', 'SPLIT:0:4', 1, 2),
+                 ('C', 3, 'Verlauf', 'History', 'mdi:chart-line'), ('H', 3, 'Statistik', 'Statistics', 'mdi:chart-box-outline', ['SPLIT:4:8'])],
+ 'energy_consumers': [('H', 2, 'Verbraucher live', 'Consumers live', 'mdi:home-lightning-bolt', ['A0']), ('P', 1, 0, 3), ('P', 1, 3, 6), ('P', 2, 6, None), ('C', 3, 'Auswertung', 'Analysis', 'mdi:chart-line')],
+ 'energy_stats': [('H', 2, 'Monat im Überblick', 'Month overview', 'mdi:calendar-month', ['A0']), ('P', 1, 0, None), ('C', 3, 'Energiebilanz', 'Energy balance', 'mdi:chart-bar'),
+                  ('H', 3, 'Serverschrank', 'Server rack', 'mdi:server-network', ['A1'])],
+ 'energy_costs': [('H', 3, 'Kosten live', 'Costs live', 'mdi:cash-clock', ['A0']), ('H', 3, 'Kosten im Verlauf', 'Costs over time', 'mdi:chart-areaspline', ['A1']),
+                  ('H', 3, 'Kosten je Verbraucher', 'Costs per consumer', 'mdi:chart-donut', ['A2']), ('P', 3, 0, None), ('C', 3, 'Abrechnung', 'Billing', 'mdi:receipt-text-outline')],
+ 'heating': [('H', 2, 'Wärme im Haus', 'Heat in the house', 'mdi:home-thermometer', ['A0']), ('P', 1, 0, 1), ('H', 2, 'Heizkessel', 'Boiler', 'mdi:water-boiler', ['A1']),
+             ('P', 1, 1, 2), ('P', 1, 2, 3), ('P', 1, 3, 4), ('P', 1, 4, 5), ('P', 1, 5, None), ('C', 2, 'Verlauf', 'History', 'mdi:chart-line')],
+ 'sensors': [('H', 3, 'Heizkörper live', 'Radiators live', 'mdi:radiator', ['A0']), ('P', 1, 0, 1), ('P', 1, 1, None), ('C', 2, 'Verlauf', 'History', 'mdi:chart-line')],
+ 'kitchen': [('P', 1, 0, 1), ('P', 1, 1, None), ('C', 2, 'Auswertung', 'Analysis', 'mdi:chart-line')],
+ 'lights': [('P', 1, 0, 2), ('P', 1, 2, 6), ('P', 1, 6, None)],
+ 'media': [('P', 1, 0, 1), ('P', 1, 1, 2), ('P', 1, 2, None)],
+ 'presence': [('P', 1, 0, 1), ('P', 2, 1, None, 3)],
+ 'batteries': [('P', 3, 0, None, 4)],
+ 'network': [('P', 1, 0, 1), ('P', 2, 1, 2, 4), ('P', 1, 2, 3), ('P', 1, 3, 4), ('P', 1, 4, None), ('C', 3, 'Verlauf', 'History', 'mdi:chart-line'),
+             ('H', 3, 'Alle Netzwerkteilnehmer', 'All network devices', 'mdi:lan', ['A0'])],
+ 'vacuum': [('P', 1, 0, 1), ('P', 1, 1, 2), ('P', 1, 2, None), ('C', 3, 'Verlauf', 'History', 'mdi:chart-line')],
+ 'oil': [('H', 1, 'Öltank', 'Oil tank', 'mdi:oil', ['A0']), ('P', 1, 0, 1), ('P', 1, 1, None), ('C', 3, 'Verlauf', 'History', 'mdi:chart-line')],
+ 'garden': [('H', 1, 'Zisterne', 'Cistern', 'mdi:water', ['A0']), ('H', 1, 'Wetter', 'Weather', 'mdi:weather-partly-cloudy', ['X0']), ('P', 1, 0, None), ('C', 3, 'Verlauf', 'History', 'mdi:chart-line')],
+ 'settings': [('H', 3, '', '', '', ['A0']), ('P', 1, 0, 3), ('P', 1, 3, 5), ('P', 1, 5, None)],
+}
+
 def view(title, path, icon, cur, page, charts=(), nav=NAV, extra_top=(), compact=True, anim=(), tiles=()):
-    sec = [{'type': 'grid', 'column_span': 4, 'cards': [navbar(cur, nav, compact), card('pl_problem'), card('pl_hero', {'page': page}), *anim, *extra_top]}]
-    if tiles: sec.append({'type': 'grid', 'column_span': 4, 'cards': list(tiles)})
-    sec.append({'type': 'grid', 'column_span': 4, 'cards': [card('pl_page', {'page': page})]})
-    for c in charts:
-        span = c.pop('_span', 2)
-        sec.append({'type': 'grid', 'column_span': span, 'cards': [c]})
-    v = {'title': title, 'path': path, 'icon': icon, 'type': 'sections', 'max_columns': 4, 'theme': 'Perihel', 'sections': sec}
+    top = {'type': 'grid', 'column_span': 3, 'cards': [navbar(cur, nav, compact), card('pl_problem')]}
+    sec = [top]
+    def pick(x):
+        if isinstance(x, dict): return [x]
+        if x.startswith('A'): return [anim[int(x[1:])]] if int(x[1:]) < len(anim) else []
+        if x.startswith('X'): return [extra_top[int(x[1:])]]
+        if x.startswith('SPLIT:'): a, b = map(int, x.split(':')[1:]); return SPLIT[a:b]
+        return []
+    for e in LAY.get(page, [('P', 3, 0, None, 4)]):
+        k = e[0]
+        if k == 'H':
+            cs = [c for x in e[5] for c in pick(x)]
+            if not cs: continue
+            sec.append({'type': 'grid', 'column_span': e[1], 'cards': ([head(e[2], e[3], e[4])] if e[2] else []) + cs})
+        elif k in ('HP', 'PH'):
+            ps = [pslice(page, e[6], e[7], skip_title=True)]
+            sec.append({'type': 'grid', 'column_span': e[1], 'cards': [head(e[2], e[3], e[4]), *(ps + pick(e[5]) if k == 'PH' else pick(e[5]) + ps)]})
+        elif k == 'P':
+            sec.append({'type': 'grid', 'column_span': e[1], 'cards': [pslice(page, e[2], e[3], e[4] if len(e) > 4 else 2)]})
+        elif k == 'C' and charts:
+            cs = []
+            for c in charts:
+                c = dict(c); c.pop('_span', None)
+                if e[1] >= 2 and len(charts) > 1: c['grid_options'] = {'columns': 6}
+                cs.append(c)
+            sec.append({'type': 'grid', 'column_span': e[1], 'cards': [head(e[2], e[3], e[4])] + cs})
+    v = {'title': title, 'path': path, 'icon': icon, 'type': 'sections', 'max_columns': 3, 'theme': 'Perihel', 'sections': sec}
     if nav is ENAV:  # Energie-Unterseiten: keine doppelten HA-Reiter oben, stattdessen Zurück-Pfeil
         v['subview'] = True
         v['back_path'] = '/perihel-energie/uebersicht'
@@ -122,9 +182,12 @@ dash('garten.yaml', 'Garten & Zisterne', [view('Garten', 'garten', 'mdi:flower',
     chart('fill_level', S("const C = variables.cistern || {}; return C.liters || C.percent ? [{ id: C.liters || C.percent, key: 'fill_level', color: '#42cfff', mode: 'raw' }] : [];"),
           hours=168, group=60, unit='', zero=False, decimals=0, height=220, live=False, _span=4)],
     extra_top=[card('pl_weather', {'mode': 'days'})])])
-dash('wetter.yaml', 'Wetter', [{'title': 'Wetter', 'path': 'wetter', 'icon': 'mdi:weather-partly-cloudy', 'type': 'sections', 'max_columns': 4, 'theme': 'Perihel',
-    'sections': [{'type': 'grid', 'column_span': 4, 'cards': [navbar('weather'), card('pl_problem'), card('pa_wx_now'), card('pa_wx_hours'), card('pa_wx_days')]},
-                 {'type': 'grid', 'column_span': 4, 'cards': [card('pl_page', {'page': 'weather'})]}]}])
+dash('wetter.yaml', 'Wetter', [{'title': 'Wetter', 'path': 'wetter', 'icon': 'mdi:weather-partly-cloudy', 'type': 'sections', 'max_columns': 3, 'theme': 'Perihel',
+    'sections': [{'type': 'grid', 'column_span': 3, 'cards': [navbar('weather'), card('pl_problem')]},
+                 {'type': 'grid', 'column_span': 3, 'cards': [head('Jetzt', 'Now', 'mdi:weather-partly-cloudy'), card('pa_wx_now')]},
+                 {'type': 'grid', 'column_span': 3, 'cards': [head('Nächste 24 Stunden', 'Next 24 hours', 'mdi:clock-outline'), card('pa_wx_hours')]},
+                 {'type': 'grid', 'column_span': 3, 'cards': [head('Nächste Tage', 'Next days', 'mdi:calendar-week'), card('pa_wx_days')]},
+                 {'type': 'grid', 'column_span': 3, 'cards': [pslice('weather', 0, None, 4)]}]}])
 dash('einstellungen.yaml', 'Einstellungen', [view('Einstellungen', 'einstellungen', 'mdi:cog', 'settings', 'settings', anim=[card('pa_cfg_hero')])])
 
 # --------------------------------------------------------------------------- Energie-Unterseiten

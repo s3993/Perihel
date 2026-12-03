@@ -10,11 +10,11 @@ views:
   path: einstellungen
   icon: mdi:cog
   type: sections
-  max_columns: 4
+  max_columns: 3
   theme: Perihel
   sections:
   - type: grid
-    column_span: 4
+    column_span: 3
     cards:
     - type: custom:button-card
       template: pl_navbar
@@ -76,18 +76,15 @@ views:
       template: pl_problem
       grid_options:
         columns: full
-    - type: custom:button-card
-      template: pl_hero
-      grid_options:
-        columns: full
-      variables:
-        page: settings
+  - type: grid
+    column_span: 3
+    cards:
     - type: custom:button-card
       template: pa_cfg_hero
       grid_options:
         columns: full
   - type: grid
-    column_span: 4
+    column_span: 1
     cards:
     - type: custom:button-card
       template: pl_page
@@ -95,3 +92,29 @@ views:
         columns: full
       variables:
         page: settings
+        from: 0
+        cols: 2
+        to: 3
+  - type: grid
+    column_span: 1
+    cards:
+    - type: custom:button-card
+      template: pl_page
+      grid_options:
+        columns: full
+      variables:
+        page: settings
+        from: 3
+        cols: 2
+        to: 5
+  - type: grid
+    column_span: 1
+    cards:
+    - type: custom:button-card
+      template: pl_page
+      grid_options:
+        columns: full
+      variables:
+        page: settings
+        from: 5
+        cols: 2

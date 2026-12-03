@@ -10,11 +10,11 @@ views:
   path: heizung
   icon: mdi:radiator
   type: sections
-  max_columns: 4
+  max_columns: 3
   theme: Perihel
   sections:
   - type: grid
-    column_span: 4
+    column_span: 3
     cards:
     - type: custom:button-card
       template: pl_navbar
@@ -76,22 +76,24 @@ views:
       template: pl_problem
       grid_options:
         columns: full
+  - type: grid
+    column_span: 2
+    cards:
     - type: custom:button-card
-      template: pl_hero
+      template: pl_head
+      icon: mdi:home-thermometer
       grid_options:
         columns: full
       variables:
-        page: heating
+        title:
+          de: Wärme im Haus
+          en: Heat in the house
     - type: custom:button-card
       template: pa_heat_house
       grid_options:
         columns: full
-    - type: custom:button-card
-      template: pa_boiler
-      grid_options:
-        columns: full
   - type: grid
-    column_span: 4
+    column_span: 1
     cards:
     - type: custom:button-card
       template: pl_page
@@ -99,13 +101,100 @@ views:
         columns: full
       variables:
         page: heating
+        from: 0
+        cols: 2
+        to: 1
   - type: grid
     column_span: 2
     cards:
     - type: custom:button-card
-      template: pl_chart
+      template: pl_head
+      icon: mdi:water-boiler
       grid_options:
         columns: full
+      variables:
+        title:
+          de: Heizkessel
+          en: Boiler
+    - type: custom:button-card
+      template: pa_boiler
+      grid_options:
+        columns: full
+  - type: grid
+    column_span: 1
+    cards:
+    - type: custom:button-card
+      template: pl_page
+      grid_options:
+        columns: full
+      variables:
+        page: heating
+        from: 1
+        cols: 2
+        to: 2
+  - type: grid
+    column_span: 1
+    cards:
+    - type: custom:button-card
+      template: pl_page
+      grid_options:
+        columns: full
+      variables:
+        page: heating
+        from: 2
+        cols: 2
+        to: 3
+  - type: grid
+    column_span: 1
+    cards:
+    - type: custom:button-card
+      template: pl_page
+      grid_options:
+        columns: full
+      variables:
+        page: heating
+        from: 3
+        cols: 2
+        to: 4
+  - type: grid
+    column_span: 1
+    cards:
+    - type: custom:button-card
+      template: pl_page
+      grid_options:
+        columns: full
+      variables:
+        page: heating
+        from: 4
+        cols: 2
+        to: 5
+  - type: grid
+    column_span: 1
+    cards:
+    - type: custom:button-card
+      template: pl_page
+      grid_options:
+        columns: full
+      variables:
+        page: heating
+        from: 5
+        cols: 2
+  - type: grid
+    column_span: 2
+    cards:
+    - type: custom:button-card
+      template: pl_head
+      icon: mdi:chart-line
+      grid_options:
+        columns: full
+      variables:
+        title:
+          de: Verlauf
+          en: History
+    - type: custom:button-card
+      template: pl_chart
+      grid_options:
+        columns: 6
       variables:
         title_key: temperatures
         series: |-
@@ -119,13 +208,10 @@ views:
         fill: false
         decimals: 1
         height: 240
-  - type: grid
-    column_span: 2
-    cards:
     - type: custom:button-card
       template: pl_chart
       grid_options:
-        columns: full
+        columns: 6
       variables:
         title_key: valves_active
         series: |-

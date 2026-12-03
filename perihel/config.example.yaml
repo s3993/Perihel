@@ -316,7 +316,13 @@ perihel_config:
     # The tile kind is detected automatically. Override with type:
     #   type: room       entity: climate.x, temp: sensor, humidity: sensor, valves: [sensor %], windows: [binary_sensor]
     #   type: plug       entity: sensor Leistung (W), today: sensor kWh heute, switch: switch.steckdose
+    #                    optional: locked: true (🔒), tap: toggle (antippen schaltet), runtime: sensor Laufzeit s,
+    #                    temp: sensor °C (z. B. Gefrierschrank), alarms: [{ id: binary_sensor.tuer_offen, label: 'Tür offen!' }]
     #   type: appliance  entity: Betriebszustand, progress: sensor %, end: sensor Endzeit
+    #                    optional: door, temp, program, power (W), today (kWh), plug (switch), warn: [{ id, label }]
+    #   type: sum        entities: [sensor …] (Summe), unit: 'W' | 'kWh heute', month: [kWh Monat …], total: [kWh gesamt …],
+    #                    phases: [L1, L2, L3] (Zeile darunter), active_if: [switch …]
+    #   wide: true       Kachel über die ganze Spaltenbreite (Großgeräte sind immer breit)
     #   type: action     service: vacuum.start, data: { entity_id: vacuum.x }, confirm: 'Wirklich?'
     #   type: person     name: Anna, trackers: [device_tracker.a, device_tracker.b]
     #   type: online     device_tracker/binary_sensor als online/offline (Server, Geräte)
@@ -326,7 +332,8 @@ perihel_config:
     #
     # Seiten-Schlüssel · page keys: heating, sensors, lights, kitchen, media, presence, batteries,
     # network, vacuum, ev, oil, garden, weather, settings, energy_pv, energy_storage, energy_grid,
-    # energy_consumers. Fehlt eine Seite, zeigt sie nur den Kopfbereich.
+    # energy_consumers, energy_stats, energy_costs. Die Abschnitte verteilen sich der Reihe nach auf die Spalten
+    # wie in den Let-IT-Worxx-Originalen (z. B. Verbraucher: 1–3 rechts neben der Animation, 4–6 darunter, Rest breit).
     pages:
       heating:
         - title: Wohnbereich

@@ -10,11 +10,11 @@ views:
   path: oel
   icon: mdi:oil
   type: sections
-  max_columns: 4
+  max_columns: 3
   theme: Perihel
   sections:
   - type: grid
-    column_span: 4
+    column_span: 3
     cards:
     - type: custom:button-card
       template: pl_navbar
@@ -76,12 +76,18 @@ views:
       template: pl_problem
       grid_options:
         columns: full
+  - type: grid
+    column_span: 1
+    cards:
     - type: custom:button-card
-      template: pl_hero
+      template: pl_head
+      icon: mdi:oil
       grid_options:
         columns: full
       variables:
-        page: oil
+        title:
+          de: Öltank
+          en: Oil tank
     - type: custom:button-card
       template: pa_tank
       grid_options:
@@ -96,7 +102,7 @@ views:
         c1: '#ffb547'
         c2: '#8a3a05'
   - type: grid
-    column_span: 4
+    column_span: 1
     cards:
     - type: custom:button-card
       template: pl_page
@@ -104,9 +110,32 @@ views:
         columns: full
       variables:
         page: oil
+        from: 0
+        cols: 2
+        to: 1
   - type: grid
-    column_span: 4
+    column_span: 1
     cards:
+    - type: custom:button-card
+      template: pl_page
+      grid_options:
+        columns: full
+      variables:
+        page: oil
+        from: 1
+        cols: 2
+  - type: grid
+    column_span: 3
+    cards:
+    - type: custom:button-card
+      template: pl_head
+      icon: mdi:chart-line
+      grid_options:
+        columns: full
+      variables:
+        title:
+          de: Verlauf
+          en: History
     - type: custom:button-card
       template: pl_chart
       grid_options:

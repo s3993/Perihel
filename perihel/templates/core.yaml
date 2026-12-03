@@ -51,7 +51,8 @@ pl_head:
   show_name: true
   variables:
     key: ''
-  name: '[[[ return variables.key ? PH.t(variables.key, variables.lang) : "" ]]]'
+    title: ''        # fester Text oder { de: …, en: … }
+  name: '[[[ const t = variables.title; if (variables.key) return PH.t(variables.key, variables.lang); return t && typeof t === "object" ? (PH.loc(variables.lang) === "de-DE" ? t.de : t.en) : (t || ""); ]]]'
   tap_action:
     action: none
   hold_action:

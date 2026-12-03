@@ -10,11 +10,11 @@ views:
   path: batterien
   icon: mdi:battery-heart-variant
   type: sections
-  max_columns: 4
+  max_columns: 3
   theme: Perihel
   sections:
   - type: grid
-    column_span: 4
+    column_span: 3
     cards:
     - type: custom:button-card
       template: pl_navbar
@@ -76,14 +76,8 @@ views:
       template: pl_problem
       grid_options:
         columns: full
-    - type: custom:button-card
-      template: pl_hero
-      grid_options:
-        columns: full
-      variables:
-        page: batteries
   - type: grid
-    column_span: 4
+    column_span: 3
     cards:
     - type: custom:button-card
       template: pl_page
@@ -91,3 +85,5 @@ views:
         columns: full
       variables:
         page: batteries
+        from: 0
+        cols: 4

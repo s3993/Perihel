@@ -428,11 +428,11 @@ views:
     path: pv
     icon: mdi:solar-power-variant
     type: sections
-    max_columns: 4
+    max_columns: 3
     theme: Perihel
     sections:
     - type: grid
-      column_span: 4
+      column_span: 3
       cards:
       - type: custom:button-card
         template: pl_navbar
@@ -476,18 +476,24 @@ views:
         template: pl_problem
         grid_options:
           columns: full
+    - type: grid
+      column_span: 2
+      cards:
       - type: custom:button-card
-        template: pl_hero
+        template: pl_head
+        icon: mdi:solar-power-variant
         grid_options:
           columns: full
         variables:
-          page: energy_pv
+          title:
+            de: Solar live
+            en: Solar live
       - type: custom:button-card
         template: pa_pv_anim
         grid_options:
           columns: full
     - type: grid
-      column_span: 4
+      column_span: 1
       cards:
       - type: custom:button-card
         template: pl_page
@@ -495,13 +501,36 @@ views:
           columns: full
         variables:
           page: energy_pv
+          from: 0
+          cols: 2
+          to: 1
     - type: grid
       column_span: 2
       cards:
       - type: custom:button-card
-        template: pl_chart
+        template: pl_page
         grid_options:
           columns: full
+        variables:
+          page: energy_pv
+          from: 1
+          cols: 2
+    - type: grid
+      column_span: 3
+      cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:chart-line
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Verlauf
+            en: History
+      - type: custom:button-card
+        template: pl_chart
+        grid_options:
+          columns: 6
         variables:
           title_key: pv_generation
           series: |-
@@ -510,13 +539,10 @@ views:
             return [{ id: E.pv_power, key: 'pv_generation', color: '#ffb547' }, E.forecast_power_now ? { id: E.forecast_power_now, key: 'forecast', color: '#ffd36b' } : null].filter((s) => s && s.id);
             ]]]
           height: 260
-    - type: grid
-      column_span: 2
-      cards:
       - type: custom:button-card
         template: pl_chart
         grid_options:
-          columns: full
+          columns: 6
         variables:
           title_key: strings_today
           series: |-
@@ -527,13 +553,10 @@ views:
           unit: W
           decimals: 0
           height: 260
-    - type: grid
-      column_span: 2
-      cards:
       - type: custom:button-card
         template: pl_bars
         grid_options:
-          columns: full
+          columns: 6
         variables:
           title_key: last_30d
           series: |-
@@ -542,13 +565,10 @@ views:
             return [{ id: E.pv_today, key: 'pv_yield', color: '#ffb547' }].filter((s) => s.id);
             ]]]
           days: 30
-    - type: grid
-      column_span: 2
-      cards:
       - type: custom:button-card
         template: pl_bars
         grid_options:
-          columns: full
+          columns: 6
         variables:
           title_key: last_12m
           series: |-
@@ -563,11 +583,11 @@ views:
     path: speicher
     icon: mdi:home-battery
     type: sections
-    max_columns: 4
+    max_columns: 3
     theme: Perihel
     sections:
     - type: grid
-      column_span: 4
+      column_span: 3
       cards:
       - type: custom:button-card
         template: pl_navbar
@@ -611,18 +631,34 @@ views:
         template: pl_problem
         grid_options:
           columns: full
+    - type: grid
+      column_span: 1
+      cards:
       - type: custom:button-card
-        template: pl_hero
+        template: pl_head
+        icon: mdi:home-battery
         grid_options:
           columns: full
         variables:
-          page: energy_storage
+          title:
+            de: Batterie
+            en: Battery
       - type: custom:button-card
         template: pa_battery
         grid_options:
           columns: full
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_storage
+          from: 0
+          cols: 2
+          to: 1
+          skip_title: true
     - type: grid
-      column_span: 4
+      column_span: 1
       cards:
       - type: custom:button-card
         template: pl_page
@@ -630,13 +666,36 @@ views:
           columns: full
         variables:
           page: energy_storage
+          from: 1
+          cols: 2
+          to: 2
     - type: grid
-      column_span: 2
+      column_span: 1
       cards:
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_storage
+          from: 2
+          cols: 2
+    - type: grid
+      column_span: 3
+      cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:chart-line
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Verlauf
+            en: History
       - type: custom:button-card
         template: pl_chart
         grid_options:
-          columns: full
+          columns: 6
         variables:
           title_key: soc_48h
           series: |-
@@ -650,13 +709,10 @@ views:
           max: 100
           decimals: 0
           height: 240
-    - type: grid
-      column_span: 2
-      cards:
       - type: custom:button-card
         template: pl_chart
         grid_options:
-          columns: full
+          columns: 6
         variables:
           title_key: power
           series: |-
@@ -666,13 +722,10 @@ views:
               : [{ id: E.battery_charge_power, key: 'bat_chg_short', color: '#3dffb5' }, { id: E.battery_discharge_power, key: 'bat_dis_short', color: '#ffaa14', invert: true }].filter((s) => s.id);
             ]]]
           height: 240
-    - type: grid
-      column_span: 4
-      cards:
       - type: custom:button-card
         template: pl_bars
         grid_options:
-          columns: full
+          columns: 6
         variables:
           title_key: last_30d
           series: |-
@@ -687,11 +740,11 @@ views:
     path: netz
     icon: mdi:transmission-tower
     type: sections
-    max_columns: 4
+    max_columns: 3
     theme: Perihel
     sections:
     - type: grid
-      column_span: 4
+      column_span: 3
       cards:
       - type: custom:button-card
         template: pl_navbar
@@ -735,19 +788,56 @@ views:
         template: pl_problem
         grid_options:
           columns: full
+    - type: grid
+      column_span: 2
+      cards:
       - type: custom:button-card
-        template: pl_hero
+        template: pl_head
+        icon: mdi:transmission-tower
         grid_options:
           columns: full
         variables:
-          page: energy_grid
+          title:
+            de: Netz live
+            en: Grid live
       - type: custom:button-card
         template: pa_grid_anim
         grid_options:
           columns: full
     - type: grid
-      column_span: 4
+      column_span: 1
       cards:
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_grid
+          from: 0
+          cols: 2
+          to: 1
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:lightning-bolt
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Energie
+            en: Energy
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_grid
+          from: 1
+          cols: 2
+          to: 2
+          skip_title: true
       - type: custom:button-card
         template: pa_bezug_split
         grid_options:
@@ -792,6 +882,81 @@ views:
         icon: mdi:calendar
         tap_action:
           action: none
+    - type: grid
+      column_span: 3
+      cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:chart-line
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Verlauf
+            en: History
+      - type: custom:button-card
+        template: pl_chart
+        grid_options:
+          columns: 6
+        variables:
+          title_key: power
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [E.import_power ? { id: E.import_power, key: 'grid_import', color: '#b46bff' } : { id: E.grid_power, key: 'grid_import', color: '#b46bff', mode: 'pos' },
+              E.export_power ? { id: E.export_power, key: 'grid_export', color: '#b89aff', invert: true } : { id: E.grid_power, key: 'grid_export', color: '#b89aff', mode: 'neg', invert: true }].filter((s) => s.id);
+            ]]]
+          height: 240
+      - type: custom:button-card
+        template: pl_chart
+        grid_options:
+          columns: 6
+        variables:
+          title_key: phases
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return (E.phases || []).map((id, i) => ({ id, name: 'L' + (i + 1), color: ['#d9c8ff','#b46bff','#42cfff'][i % 3], mode: 'raw' }));
+            ]]]
+          unit: W
+          decimals: 0
+          height: 240
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: 6
+        variables:
+          title_key: last_30d
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.grid_import_today, key: 'grid_import', color: '#b46bff' }, { id: E.grid_export_today, key: 'grid_export', color: '#b89aff' }].filter((s) => s.id);
+            ]]]
+          days: 30
+      - type: custom:button-card
+        template: pl_bars
+        grid_options:
+          columns: 6
+        variables:
+          title_key: last_12m
+          series: |-
+            [[[
+            const E = variables.energy || {};
+            return [{ id: E.grid_import_today, key: 'grid_import', color: '#b46bff' }, { id: E.grid_export_today, key: 'grid_export', color: '#b89aff' }].filter((s) => s.id);
+            ]]]
+          months: 12
+    - type: grid
+      column_span: 3
+      cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:chart-box-outline
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Statistik
+            en: Statistics
       - type: custom:button-card
         template: pa_bezug_split
         grid_options:
@@ -836,89 +1001,17 @@ views:
         icon: mdi:calendar-clock
         tap_action:
           action: none
-    - type: grid
-      column_span: 4
-      cards:
-      - type: custom:button-card
-        template: pl_page
-        grid_options:
-          columns: full
-        variables:
-          page: energy_grid
-    - type: grid
-      column_span: 2
-      cards:
-      - type: custom:button-card
-        template: pl_chart
-        grid_options:
-          columns: full
-        variables:
-          title_key: power
-          series: |-
-            [[[
-            const E = variables.energy || {};
-            return [E.import_power ? { id: E.import_power, key: 'grid_import', color: '#b46bff' } : { id: E.grid_power, key: 'grid_import', color: '#b46bff', mode: 'pos' },
-              E.export_power ? { id: E.export_power, key: 'grid_export', color: '#b89aff', invert: true } : { id: E.grid_power, key: 'grid_export', color: '#b89aff', mode: 'neg', invert: true }].filter((s) => s.id);
-            ]]]
-          height: 240
-    - type: grid
-      column_span: 2
-      cards:
-      - type: custom:button-card
-        template: pl_chart
-        grid_options:
-          columns: full
-        variables:
-          title_key: phases
-          series: |-
-            [[[
-            const E = variables.energy || {};
-            return (E.phases || []).map((id, i) => ({ id, name: 'L' + (i + 1), color: ['#d9c8ff','#b46bff','#42cfff'][i % 3], mode: 'raw' }));
-            ]]]
-          unit: W
-          decimals: 0
-          height: 240
-    - type: grid
-      column_span: 2
-      cards:
-      - type: custom:button-card
-        template: pl_bars
-        grid_options:
-          columns: full
-        variables:
-          title_key: last_30d
-          series: |-
-            [[[
-            const E = variables.energy || {};
-            return [{ id: E.grid_import_today, key: 'grid_import', color: '#b46bff' }, { id: E.grid_export_today, key: 'grid_export', color: '#b89aff' }].filter((s) => s.id);
-            ]]]
-          days: 30
-    - type: grid
-      column_span: 2
-      cards:
-      - type: custom:button-card
-        template: pl_bars
-        grid_options:
-          columns: full
-        variables:
-          title_key: last_12m
-          series: |-
-            [[[
-            const E = variables.energy || {};
-            return [{ id: E.grid_import_today, key: 'grid_import', color: '#b46bff' }, { id: E.grid_export_today, key: 'grid_export', color: '#b89aff' }].filter((s) => s.id);
-            ]]]
-          months: 12
     subview: true
     back_path: /perihel-energie/uebersicht
   - title: Verbraucher
     path: verbraucher
     icon: mdi:power-plug
     type: sections
-    max_columns: 4
+    max_columns: 3
     theme: Perihel
     sections:
     - type: grid
-      column_span: 4
+      column_span: 3
       cards:
       - type: custom:button-card
         template: pl_navbar
@@ -962,18 +1055,24 @@ views:
         template: pl_problem
         grid_options:
           columns: full
+    - type: grid
+      column_span: 2
+      cards:
       - type: custom:button-card
-        template: pl_hero
+        template: pl_head
+        icon: mdi:home-lightning-bolt
         grid_options:
           columns: full
         variables:
-          page: energy_consumers
+          title:
+            de: Verbraucher live
+            en: Consumers live
       - type: custom:button-card
         template: pa_cons_anim
         grid_options:
           columns: full
     - type: grid
-      column_span: 4
+      column_span: 1
       cards:
       - type: custom:button-card
         template: pl_page
@@ -981,9 +1080,44 @@ views:
           columns: full
         variables:
           page: energy_consumers
+          from: 0
+          cols: 2
+          to: 3
     - type: grid
-      column_span: 4
+      column_span: 1
       cards:
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_consumers
+          from: 3
+          cols: 2
+          to: 6
+    - type: grid
+      column_span: 2
+      cards:
+      - type: custom:button-card
+        template: pl_page
+        grid_options:
+          columns: full
+        variables:
+          page: energy_consumers
+          from: 6
+          cols: 2
+    - type: grid
+      column_span: 3
+      cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:chart-line
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Auswertung
+            en: Analysis
       - type: custom:button-card
         template: pl_chart
         grid_options:
@@ -1002,11 +1136,11 @@ views:
     path: statistik
     icon: mdi:chart-bar
     type: sections
-    max_columns: 4
+    max_columns: 3
     theme: Perihel
     sections:
     - type: grid
-      column_span: 4
+      column_span: 3
       cards:
       - type: custom:button-card
         template: pl_navbar
@@ -1050,22 +1184,24 @@ views:
         template: pl_problem
         grid_options:
           columns: full
+    - type: grid
+      column_span: 2
+      cards:
       - type: custom:button-card
-        template: pl_hero
+        template: pl_head
+        icon: mdi:calendar-month
         grid_options:
           columns: full
         variables:
-          page: energy_stats
+          title:
+            de: Monat im Überblick
+            en: Month overview
       - type: custom:button-card
         template: pa_month_cal
         grid_options:
           columns: full
-      - type: custom:button-card
-        template: pa_rack_cost
-        grid_options:
-          columns: full
     - type: grid
-      column_span: 4
+      column_span: 1
       cards:
       - type: custom:button-card
         template: pl_page
@@ -1073,13 +1209,24 @@ views:
           columns: full
         variables:
           page: energy_stats
+          from: 0
+          cols: 2
     - type: grid
-      column_span: 4
+      column_span: 3
       cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:chart-bar
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Energiebilanz
+            en: Energy balance
       - type: custom:button-card
         template: pl_bars
         grid_options:
-          columns: full
+          columns: 6
         variables:
           title_key: last_30d
           series: |-
@@ -1090,13 +1237,10 @@ views:
             ]]]
           days: 30
           height: 260
-    - type: grid
-      column_span: 4
-      cards:
       - type: custom:button-card
         template: pl_bars
         grid_options:
-          columns: full
+          columns: 6
         variables:
           title_key: last_12m
           series: |-
@@ -1107,17 +1251,33 @@ views:
             ]]]
           months: 12
           height: 260
+    - type: grid
+      column_span: 3
+      cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:server-network
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Serverschrank
+            en: Server rack
+      - type: custom:button-card
+        template: pa_rack_cost
+        grid_options:
+          columns: full
     subview: true
     back_path: /perihel-energie/uebersicht
   - title: Kosten
     path: kosten
     icon: mdi:cash-multiple
     type: sections
-    max_columns: 4
+    max_columns: 3
     theme: Perihel
     sections:
     - type: grid
-      column_span: 4
+      column_span: 3
       cards:
       - type: custom:button-card
         template: pl_navbar
@@ -1161,26 +1321,56 @@ views:
         template: pl_problem
         grid_options:
           columns: full
+    - type: grid
+      column_span: 3
+      cards:
       - type: custom:button-card
-        template: pl_hero
+        template: pl_head
+        icon: mdi:cash-clock
         grid_options:
           columns: full
         variables:
-          page: energy_costs
+          title:
+            de: Kosten live
+            en: Costs live
       - type: custom:button-card
         template: pa_cost_live
         grid_options:
           columns: full
+    - type: grid
+      column_span: 3
+      cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:chart-areaspline
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Kosten im Verlauf
+            en: Costs over time
       - type: custom:button-card
         template: pa_cost_chart
         grid_options:
           columns: full
+    - type: grid
+      column_span: 3
+      cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:chart-donut
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Kosten je Verbraucher
+            en: Costs per consumer
       - type: custom:button-card
         template: pa_cost_split
         grid_options:
           columns: full
     - type: grid
-      column_span: 4
+      column_span: 3
       cards:
       - type: custom:button-card
         template: pl_page
@@ -1188,13 +1378,24 @@ views:
           columns: full
         variables:
           page: energy_costs
+          from: 0
+          cols: 2
     - type: grid
-      column_span: 2
+      column_span: 3
       cards:
+      - type: custom:button-card
+        template: pl_head
+        icon: mdi:receipt-text-outline
+        grid_options:
+          columns: full
+        variables:
+          title:
+            de: Abrechnung
+            en: Billing
       - type: custom:button-card
         template: pl_bars
         grid_options:
-          columns: full
+          columns: 6
         variables:
           title_key: last_30d
           series: |-
@@ -1205,13 +1406,10 @@ views:
           days: 30
           unit: €
           decimals: 2
-    - type: grid
-      column_span: 2
-      cards:
       - type: custom:button-card
         template: pl_bars
         grid_options:
-          columns: full
+          columns: 6
         variables:
           title_key: last_12m
           series: |-

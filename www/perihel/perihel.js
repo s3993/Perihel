@@ -86,6 +86,7 @@
       last_area: 'Letzte Fläche', range: 'Reichweite', charge_power: 'Ladeleistung', plugged: 'Kabel', lock_label: 'Schloss', locked: 'verriegelt', unlocked: 'offen', not_home: 'Unterwegs', location: 'Standort',
       tank: 'Tank', liters: 'Liter', value: 'Wert', refill_cost: 'Volltanken', oil_price: 'Heizölpreis', days_left: 'Reicht noch',
       sunrise: 'Sonnenaufgang', sunset: 'Sonnenuntergang', feels_like: 'Gefühlt', pressure: 'Luftdruck', precip: 'Niederschlag',
+      switched_off: 'ausgeschaltet', on_time: 'an', today_l: 'heute', total_l: 'gesamt', month_l: 'Monat',
       next_hours: 'Nächste Stunden', next_days: 'Nächste Tage', version: 'Version', language: 'Sprache', prices: 'Preise & Tarife',
       strings: 'Strings', forecast_tomorrow: 'Prognose morgen', peak: 'Spitze', of_peak: 'der Anlagenleistung', phases: 'Phasen',
       last_30d: 'Letzte 30 Tage', last_12m: 'Letzte 12 Monate', since_start: 'Seit Inbetriebnahme', per_day: 'pro Tag',
@@ -149,6 +150,7 @@
       last_area: 'Last area', range: 'Range', charge_power: 'Charging power', plugged: 'Cable', lock_label: 'Lock', locked: 'locked', unlocked: 'unlocked', not_home: 'Away', location: 'Location',
       tank: 'Tank', liters: 'litres', value: 'Value', refill_cost: 'Fill up', oil_price: 'Oil price', days_left: 'Lasts',
       sunrise: 'Sunrise', sunset: 'Sunset', feels_like: 'Feels like', pressure: 'Pressure', precip: 'Precipitation',
+      switched_off: 'switched off', on_time: 'on', today_l: 'today', total_l: 'total', month_l: 'Month',
       next_hours: 'Next hours', next_days: 'Next days', version: 'Version', language: 'Language', prices: 'Prices & tariffs',
       strings: 'Strings', forecast_tomorrow: 'Forecast tomorrow', peak: 'Peak', of_peak: 'of system power', phases: 'Phases',
       last_30d: 'Last 30 days', last_12m: 'Last 12 months', since_start: 'Since commissioning', per_day: 'per day',
@@ -170,7 +172,7 @@
   };
 
   const PH = {
-    version: '0.5.0',
+    version: '0.6.0',
     I18N,
     lang: pick,
     t: (key, lang) => { const l = pick(lang); return (I18N[l] && I18N[l][key]) ?? I18N.de[key] ?? key; },
@@ -394,27 +396,82 @@
       case 'plug': {
         const pid = it.power || it.entity;
         const w = n(pid);
-        act = w !== null && w > (it.threshold ?? 3);
-        val = w === null ? T('offline') : PH.fmt(w, w < 10 ? 1 : 0, L) + PH.unit(S[pid]?.attributes?.unit_of_measurement || 'W');
+        const sw = it.switch ? S[it.switch] : null;
+        const de2 = (v) => PH.fmt(v, 2, L);
+        act = sw && sw.state === 'off' ? false : (sw && /^(light|switch)\./.test(it.switch) && it.active === 'switch' ? sw.state === 'on' : w !== null && w > (it.threshold ?? 5));
+        val = w === null ? T('offline') : PH.fmt(w, 0, L) + PH.unit(S[pid]?.attributes?.unit_of_measurement || 'W');
+        const alarm = (it.alarms || []).find((x) => x && ['on', 'open', 'true', 'problem'].includes(String(S[x.id]?.state).toLowerCase()));
         const td = n(it.today);
-        const pr = PH.price(S, ctx.prices, 'power', null);
-        sub = td !== null ? T('today') + ' ' + PH.fmt(td, 2, L) + ' kWh' + (pr ? ' · ' + PH.fmt(td * pr, 2, L) + ' €' : '') : '';
+        const pr = PH.price(S, ctx.prices, 'power', 0.31);
+        const pre = !sw ? '' : sw.state === 'off' ? '⏻ ' + T('switched_off') + ' · ' : (it.locked ? '🔒 ' : '');
+        const tv = it.temp ? n(it.temp) : null;
+        const rt = it.runtime ? n(it.runtime) : null;
+        const rtm = rt === null ? null : Math.round(rt / (it.runtime_unit === 'min' ? 1 : 60));
+        if (alarm) { sub = esc(alarm.label); col = '#ff4b3a'; act = true; }
+        else if (td === null) sub = pre.replace(/ · $/, '');
+        else sub = pre + (tv !== null ? Math.round(tv) + ' °C · ' : '') + de2(td) + ' kWh' + (it.temp ? '' : ' · ' + de2(td * pr) + ' €') +
+          (rtm !== null ? ' · ' + (rtm < 60 ? rtm + ' min' : Math.floor(rtm / 60) + ' h ' + (rtm % 60) + ' min') + ' ' + T('on_time') : ' ' + T('today_l'));
+        if (it.sub && S[it.sub]) sub = PH.state(hass, S[it.sub], L) + ' · ' + sub;
         icon = it.icon || 'mdi:power-plug';
-        click = reg({ do: 'more', id: pid });
-        if (it.switch) {
-          const k = reg({ do: 'call', service: 'homeassistant.toggle', data: { entity_id: it.switch } });
-          extra = `<div class="bt"><span class="${S[it.switch]?.state === 'on' ? 'son' : ''}" ${on(k)}><ha-icon icon="mdi:power"></ha-icon></span></div>`;
+        click = it.tap === 'toggle' && it.switch ? reg({ do: 'call', service: 'homeassistant.toggle', data: { entity_id: it.switch } }) : reg({ do: 'more', id: it.switch || pid });
+        break;
+      }
+      case 'sum': {
+        const ids = it.entities || [];
+        const vals = ids.map(n).filter((v) => v !== null);
+        const u = it.unit ?? (S[ids[0]]?.attributes?.unit_of_measurement || '');
+        val = vals.length ? PH.fmt(vals.reduce((x, y) => x + y, 0) * (it.factor || 1), it.decimals ?? (/kwh|^kw$/i.test(u) ? 2 : 0), L) + (u ? PH.unit(esc(u)) : '') : T('offline');
+        act = it.active_if ? (it.active_if || []).some((e) => S[e]?.state === 'on') : vals.some((v) => v > 0);
+        const sm = (l) => (l || []).reduce((x, id) => x + (n(id) || 0), 0);
+        if (it.month || it.total) {
+          const pr = PH.price(S, ctx.prices, 'power', 0.31), m = sm(it.month), g = sm(it.total);
+          sub = [it.month ? T('month_l') + ' ' + PH.fmt(m, 2, L) + ' kWh · ' + PH.fmt(m * pr, 2, L) + ' €' : '', it.total ? T('total_l') + ' ' + PH.fmt(g, 2, L) + ' kWh' : ''].filter(Boolean).join(' · ');
         }
+        if (it.phases) sub = it.phases.map((id, i) => 'L' + (i + 1) + ' ' + Math.round(n(id) || 0) + ' W').join(' · ');
+        icon = it.icon || 'mdi:sigma';
+        click = reg({ do: 'more', id: ids[0] });
         break;
       }
       case 'appliance': {
-        const s = st?.state || '';
-        act = !!st && !ACTIVE_OFF.includes(s) && !/(ready|inactive|finished|off|standby|bereit|aus)/i.test(s);
-        const pr = it.progress ? n(it.progress) : null;
-        const end = it.end && S[it.end] && !BAD.includes(S[it.end].state) ? new Date(S[it.end].state) : null;
-        sub = [pr !== null && act ? PH.fmt(pr, 0, L) + ' %' : '', end && act && !isNaN(end) ? '→ ' + end.toLocaleTimeString(PH.loc(L), { hour: '2-digit', minute: '2-digit' }) : ''].filter(Boolean).join(' · ') || sub;
-        if (pr !== null && act) extra = `<div class="pg"><i style="width:${Math.max(0, Math.min(100, pr))}%"></i></div>`;
-        break;
+        const de = PH.loc(L) === 'de-DE';
+        const sv = (id) => (id ? S[id]?.state : undefined);
+        const raw = String(sv(it.entity) ?? 'unknown').toLowerCase().replace(/[_ ]/g, '');
+        const M = de ? { inactive: 'Aus', off: 'Aus', ready: 'Bereit', delayedstart: 'Startet später', run: 'Läuft', running: 'Läuft', pause: 'Pausiert', actionrequired: 'Aktion nötig', finished: 'Fertig', error: 'Fehler', aborting: 'Bricht ab', unavailable: 'nicht erreichbar', unknown: 'unbekannt' }
+          : { inactive: 'Off', off: 'Off', ready: 'Ready', delayedstart: 'Delayed start', run: 'Running', running: 'Running', pause: 'Paused', actionrequired: 'Action required', finished: 'Finished', error: 'Error', aborting: 'Aborting', unavailable: 'unavailable', unknown: 'unknown' };
+        const W = de ? { prog: 'Programm', rem: 'Restzeit', end: 'Fertig um', temp: 'Temperatur', pow: 'Leistung', today: 'Heute', door: 'Tür', plug: 'Steckdose aus', clock: ' Uhr' }
+          : { prog: 'Program', rem: 'Remaining', end: 'Done at', temp: 'Temperature', pow: 'Power', today: 'Today', door: 'Door', plug: 'Plug off', clock: '' };
+        const plugOff = it.plug && sv(it.plug) === 'off';
+        const label = plugOff ? W.plug : (M[raw] || sv(it.entity) || '–');
+        const running = ['run', 'running', 'delayedstart', 'pause'].includes(raw), done = raw === 'finished', err = ['error', 'actionrequired'].includes(raw);
+        const p = parseFloat(sv(it.progress));
+        const pc = running && !isNaN(p) ? Math.max(0, Math.min(100, p)) : done ? 100 : 0;
+        const end = new Date(sv(it.end));
+        const rem = running && !isNaN(end) ? Math.max(0, (end - Date.now()) / 60000) : null;
+        const dur = (m) => m === null ? '–' : (m < 60 ? Math.round(m) + ' min' : Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0') + ' min');
+        const doorRaw = String(sv(it.door) ?? '').toLowerCase();
+        const door = (de ? { open: 'offen', closed: 'zu', locked: 'verriegelt', on: 'offen', off: 'zu' } : { open: 'open', closed: 'closed', locked: 'locked', on: 'open', off: 'closed' })[doorRaw] || (doorRaw || '–');
+        const tv = parseFloat(sv(it.temp));
+        const warns = (it.warn || []).filter((x) => x && ['on', 'present', 'true'].includes(String(sv(x.id)).toLowerCase()));
+        const c = err ? '#ff4b3a' : done ? '#3dffb5' : (it.color || ctx.color || '#42cfff');
+        const R = 46, C = 2 * Math.PI * R, rows = [];
+        const prg = sv(it.program);
+        if (prg && !BAD.includes(prg)) rows.push([W.prog, esc(String(prg).replace(/^.*_program_/, '').replace(/_/g, ' '))]);
+        if (running) rows.push([W.rem, dur(rem)], [W.end, isNaN(end) ? '–' : end.toLocaleTimeString(PH.loc(L), { hour: '2-digit', minute: '2-digit' }) + W.clock]);
+        if (it.temp) rows.push([W.temp, isNaN(tv) ? '–' : Math.round(tv) + ' °C']);
+        const pw = parseFloat(sv(it.power));
+        if (it.power) rows.push([W.pow, isNaN(pw) ? '–' : pw >= 1000 ? PH.fmt(pw / 1000, 2, L) + ' kW' : Math.round(pw) + ' W']);
+        const en = parseFloat(sv(it.today));
+        if (it.today) rows.push([W.today, isNaN(en) ? '–' : PH.fmt(en, 2, L) + ' kWh · ' + PH.fmt(en * PH.price(S, ctx.prices, 'power', 0.31), 2, L) + ' €']);
+        if (it.door) rows.push([W.door, door]);
+        const ic = it.icon || PH.icon(st, {});
+        return `<div class="it full apx" ${on(reg({ do: 'more', id: it.entity }))}><div class="ap ${running ? 'run' : ''} ${done ? 'done' : ''} ${err ? 'err' : ''} ${doorRaw === 'open' || doorRaw === 'on' ? 'open' : ''}" style="--c:${c}">
+          <div class="rg"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" class="tr"/>
+            <circle cx="60" cy="60" r="${R}" class="pgr${pc > 0 ? '' : ' z'}" stroke-dasharray="${(C * pc / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="55" class="ob"/></svg>
+            <div class="aic"><ha-icon icon="${ic}"></ha-icon><b>${running && !isNaN(p) ? Math.round(pc) + ' %' : done ? '✓' : ''}</b></div></div>
+          <div class="atx"><div class="anm">${esc(name)}</div><div class="sl"><i></i>${esc(label)}</div>
+            ${rows.map(([k, v]) => `<div class="r"><span>${k}</span><b>${v}</b></div>`).join('')}
+            ${warns.map((x) => `<span class="wn"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(x.label)}</span>`).join('')}</div></div></div>`;
       }
       case 'battery': case 'level': {
         const v = n(it.entity);
@@ -455,6 +512,7 @@
     }
     if (!st && ty !== 'action' && ty !== 'person') { act = false; val = T('offline'); }
     if (it.sub_text) sub = esc(it.sub_text);
+    if (it.wide || cls === 'wide') cls += ' full';
     return `<div class="it ${cls} ${act ? 'on' : ''}" style="--c:${col}" ${on(click, click !== more ? more : null)}>
       <div class="ic"><ha-icon icon="${icon}"></ha-icon></div>
       <div class="tx"><span class="nm">${esc(name)}</span>${val ? `<span class="vl">${val}</span>` : ''}${sub ? `<span class="sb">${sub}</span>` : ''}</div>${extra}</div>`;
@@ -480,8 +538,9 @@
   PH.sections = (hass, V, page, self) => {
     const L = V.lang;
     const P = (V.pages || {})[page];
-    const secs = Array.isArray(P) ? P : (P && P.sections) || [];
-    const out = secs.map((sec) => {
+    let secs = Array.isArray(P) ? P : (P && P.sections) || [];
+    if (V.from != null || V.to != null) secs = secs.slice(Number(V.from) || 0, V.to == null || V.to === '' ? undefined : Number(V.to));
+    const out = secs.map((sec, si) => {
       if (!sec) return '';
       const ctx = { color: sec.color, prices: V.prices };
       let body = '';
@@ -491,10 +550,10 @@
         let items = [...(sec.auto ? PH.auto(hass, sec.auto, V) : []), ...(sec.items || [])];
         if (sec.limit) items = items.slice(0, sec.limit);
         if (!items.length) return '';
-        const wide = sec.wide ?? items.some((i) => ['room', 'media'].includes(typeOf(typeof i === 'string' ? { entity: i } : i, hass.states[(i && i.entity) || i])));
-        body = `<div class="gr ${wide ? 'w' : ''} ${sec.compact ? 'c' : ''}">${items.map((i) => PH.item(hass, i, L, ctx)).join('')}</div>`;
+        const cols = sec.columns || (sec.compact ? 3 : V.cols || 2);
+        body = `<div class="gr" style="--cols:${cols}">${items.map((i) => PH.item(hass, i, L, ctx)).join('')}</div>`;
       }
-      const title = sec.key ? PH.t(sec.key, L) : (sec.title || '');
+      const title = V.skip_title && si === 0 ? '' : sec.key ? PH.t(sec.key, L) : (sec.title || '');
       return `<section>${title ? `<div class="hd"><ha-icon icon="${sec.icon || 'mdi:shape-outline'}"></ha-icon><b>${esc(title)}</b><i></i></div>` : ''}${body}</section>`;
     }).filter(Boolean);
     return out.join('');
@@ -502,30 +561,30 @@
   PH.CSS_ITEMS = `
     .it, .bt span, [onpointerup], a { pointer-events: auto; }
     .pg0 { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #f2f6fb; display: flex; flex-direction: column; gap: 14px; }
-    section { display: flex; flex-direction: column; gap: 10px; }
+    section { display: flex; flex-direction: column; gap: 12px; }
+    .pg0 > section + section { margin-top: 4px; }
     .hd { display: flex; align-items: center; gap: 10px; padding: 6px 2px 0; }
     .hd ha-icon { --mdc-icon-size: 22px; color: #ffb547; filter: drop-shadow(0 0 6px rgba(255,138,31,.8)); }
     .hd b { font-size: 17px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
     .hd i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,138,31,.85), rgba(255,138,31,0)); box-shadow: 0 0 6px rgba(255,138,31,.6); }
-    .gr { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
-    .gr.w { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
-    .gr.c { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-    .it { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 14px; cursor: pointer; overflow: hidden; min-width: 0;
-          background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-          border: 1px solid rgba(255,138,31,.75); box-shadow: 0 0 16px rgba(255,120,20,.28), inset 0 0 18px rgba(255,120,20,.06), inset 0 1px 0 rgba(255,255,255,.06);
+    .gr { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 12px; }
+    .it.full { grid-column: 1 / -1; }
+    .it { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; cursor: pointer; overflow: hidden; min-width: 0;
+          background: linear-gradient(165deg, rgba(22,30,46,.55), rgba(6,10,20,.72)); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+          border: 1px solid rgba(255,138,31,.75); box-shadow: 0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07), inset 0 1px 0 rgba(255,255,255,.06);
           transition: transform .15s, box-shadow .2s; }
     .it:hover { transform: translateY(-1px); box-shadow: 0 0 22px rgba(255,120,20,.45), inset 0 0 18px rgba(255,120,20,.08); }
     .it:active { transform: scale(.98); }
     .it.warn { border-color: rgba(255,75,58,.85); box-shadow: 0 0 16px rgba(255,75,58,.35); }
-    .ic { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1;
+    .ic { flex: none; width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1;
           background: radial-gradient(circle at 35% 28%, rgba(70,95,130,.95), rgba(5,9,18,.95) 68%); border: 2px solid rgba(140,160,190,.35); box-shadow: 0 4px 10px rgba(0,0,0,.5); }
-    .ic ha-icon { --mdc-icon-size: 22px; color: #6b7a90; }
+    .ic ha-icon { --mdc-icon-size: 24px; color: #6b7a90; }
     .it.on .ic { border-color: var(--c); box-shadow: 0 0 14px var(--c), 0 4px 10px rgba(0,0,0,.5); }
     .it.on .ic ha-icon { color: var(--c); filter: drop-shadow(0 0 4px var(--c)); }
     .tx { display: flex; flex-direction: column; min-width: 0; flex: 1; position: relative; z-index: 1; }
-    .nm { font-size: 12.5px; color: #c9d6e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .vl { font-size: 19px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sb { font-size: 11.5px; font-weight: 600; color: #8fa3bf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nm { font-size: 13px; color: #c9d6e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vl { font-size: 22px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb { font-size: 12px; font-weight: 600; color: #8fa3bf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sb ha-icon, .vl ha-icon { --mdc-icon-size: 13px; vertical-align: -2px; margin-right: 2px; }
     .it.on .sb { color: var(--c); }
     .ph-u { font-size: 12px !important; }
@@ -545,7 +604,38 @@
            font-weight: 800; color: #0b1220; background: var(--c); box-shadow: 0 0 12px var(--c); opacity: .9; }
     .it.person:not(.on) .ini { background: rgba(140,160,190,.25); color: #c9d6e8; box-shadow: none; }
     .none { color: #8fa3bf; padding: 18px 4px; }
-    @media (max-width: 600px) { .gr, .gr.w, .gr.c { grid-template-columns: 1fr 1fr; gap: 8px; } .gr.w { grid-template-columns: 1fr; } .it { padding: 9px 10px; gap: 9px; } .ic { width: 36px; height: 36px; } .vl { font-size: 16px; } }
+    .it.apx { display: block; padding: 14px 16px; }
+    .ap { display: flex; align-items: center; gap: 16px; }
+    .rg { position: relative; flex: 0 0 112px; width: 112px; height: 112px; }
+    .rg svg { width: 100%; height: 100%; overflow: visible; }
+    .tr { fill: rgba(8,14,26,.85); stroke: rgba(140,160,190,.18); stroke-width: 9; }
+    .pgr { fill: none; stroke: var(--c); stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--c)); transition: stroke-dasharray 1s ease; }
+    .pgr.z { opacity: 0; }
+    .ob { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 4 9; opacity: .25; transform-box: fill-box; transform-origin: center; }
+    .ap.run .ob { opacity: .8; animation: apSpin 8s linear infinite; }
+    .ap.run .rg { animation: apPulse 2.4s ease-in-out infinite; border-radius: 50%; }
+    .aic { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .aic ha-icon { --mdc-icon-size: 34px; color: var(--c); filter: drop-shadow(0 0 6px var(--c)); }
+    .ap:not(.run):not(.done):not(.err) .aic ha-icon { color: #8fa3bf; filter: none; }
+    .aic b { font-size: 14px; font-weight: 700; }
+    .ap.run .aic ha-icon { animation: apBob 2s ease-in-out infinite; }
+    .ap.done .aic b { color: #3dffb5; font-size: 18px; }
+    .atx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .anm { font-size: 13px; color: #c9d6e8; }
+    .sl { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; }
+    .sl i { width: 10px; height: 10px; border-radius: 50%; background: #6b7a90; }
+    .ap.run .sl i, .ap.done .sl i, .ap.err .sl i { background: var(--c); box-shadow: 0 0 8px var(--c); animation: apBlink 1.6s ease-in-out infinite; }
+    .r { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-bottom: 1px dashed rgba(255,255,255,.12); padding-bottom: 3px; }
+    .r span { color: #c9d6e8; } .r b { font-weight: 600; white-space: nowrap; }
+    .ap.open .r:last-of-type b { color: #ffb547; }
+    .wn { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+          color: #ffc65a; border: 1px solid #ffaa14; background: rgba(110,60,5,.55); animation: apBlink 1.8s ease-in-out infinite; }
+    .wn ha-icon { --mdc-icon-size: 14px; }
+    @keyframes apSpin { to { transform: rotate(360deg); } }
+    @keyframes apPulse { 50% { box-shadow: 0 0 22px var(--c); } }
+    @keyframes apBob { 50% { transform: translateY(-3px); } }
+    @keyframes apBlink { 50% { opacity: .45; } }
+    @media (max-width: 600px) { .gr { gap: 8px; } .it { padding: 10px 11px; gap: 10px; } .ic { width: 40px; height: 40px; } .vl { font-size: 18px; } .rg { flex-basis: 90px; width: 90px; height: 90px; } }
   `;
 
   /* ---------------- Diagramme ---------------- */
