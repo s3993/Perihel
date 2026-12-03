@@ -38,6 +38,30 @@ for name in z.namelist():
                 shutil.copyfileobj(f, out)
             n += 1
 
+# Veraltete/fremde Dateien im Vorlagen-Ordner wegräumen: Home Assistant liest ALLE .yaml-Dateien
+# dort ein (auch in Unterordnern) – eine alte Kopie würde die neuen Vorlagen überschreiben.
+# Sie werden nicht gelöscht, sondern nach /config/perihel/_alt/ verschoben.
+neu = {n[len(root) + len("perihel/templates/"):] for n in z.namelist()
+       if n[len(root):].startswith("perihel/templates/") and not n.endswith("/")}
+tpl = os.path.join(CFG, "perihel/templates")
+alt = os.path.join(CFG, "perihel/_alt")
+weg = []
+for d, _, files in os.walk(tpl):
+    for f in files:
+        rel = os.path.relpath(os.path.join(d, f), tpl).replace(os.sep, "/")
+        if rel == "config.yaml" or rel in neu:
+            continue
+        ziel = os.path.join(alt, rel)
+        os.makedirs(os.path.dirname(ziel), exist_ok=True)
+        shutil.move(os.path.join(d, f), ziel)
+        weg.append(rel)
+for d, dirs, files in sorted(os.walk(tpl), reverse=True):  # leere Unterordner entfernen
+    if d != tpl and not os.listdir(d):
+        os.rmdir(d)
+
 js = open(os.path.join(CFG, "www/perihel/perihel.js"), encoding="utf-8").read()
 m = re.search(r"version: '([\d.]+)'", js)
-print(f"Perihel {m.group(1) if m else '?'} installiert ({n} Dateien). Bitte das Dashboard neu laden.")
+msg = f"Perihel {m.group(1) if m else '?'} installiert ({n} Dateien)."
+if weg:
+    msg += " Alte Dateien nach perihel/_alt/ verschoben: " + ", ".join(weg) + "."
+print(msg + " Bitte das Dashboard neu laden (Strg+F5).")

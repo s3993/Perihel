@@ -6,7 +6,10 @@ js = (root / 'www/perihel/perihel.js').read_text()
 ver = re.search(r"version: '([\d.]+)'", js).group(1)
 a = js.index('  const I18N = {'); b = js.index('  window.PH = PH;') + len('  window.PH = PH;')
 body = js[a:b]
-inner = "if (!(window.PH && window.PH.version >= '%s')) {\n  (() => {\n%s\n  })();\n}\nreturn true;" % (ver, body)
+guard = ("(() => { const P = window.PH; if (!P || !P.version) return false; "
+         "const a = String(P.version).split('.').map(Number), b = '%s'.split('.').map(Number); "
+         "for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); return true; })()") % ver
+inner = "if (!%s) {\n  (() => {\n%s\n  })();\n}\ntry { window.PH.bg(variables); } catch (e) { /* egal */ }\nreturn true;" % (guard, body)
 ind = '\n'.join(('      ' + l) if l.strip() else '' for l in ('[[[\n' + inner + '\n]]]').split('\n'))
 head = """# ============================================================================
 #  PERIHEL – Kern-Helfer (PH) direkt in jeder Karte verfügbar machen.

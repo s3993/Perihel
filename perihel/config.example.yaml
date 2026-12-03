@@ -24,6 +24,17 @@ perihel_config:
     weather_warnings: []
     # - binary_sensor.dwd_warning_1
 
+    # --- Hintergrund · Background -------------------------------------------
+    # preset: tag   = heller Morgenhimmel (Standard) · nacht = Sternenhimmel
+    # image:        eigenes Bild – Datei nach /config/www/ kopieren und hier mit /local/… eintragen,
+    #               z. B. /config/www/mein_haus.jpg  →  image: /local/mein_haus.jpg
+    # dim:          Abdunkeln 0 (gar nicht) … 0.9 (sehr dunkel); leer = automatisch passend
+    #               Tipp: bei hellen Fotos 0.4–0.6, damit Schrift gut lesbar bleibt.
+    background:
+      preset: tag
+      image: ''
+      dim: ''
+
     # --- Personen · People ------------------------------------------------
     # Mehrere Tracker pro Person sind möglich (App + WLAN/Router + Uhr …).
     # Several trackers per person are possible (app + Wi-Fi/router + watch …).

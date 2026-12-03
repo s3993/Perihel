@@ -90,7 +90,7 @@ Kein Suchen in hunderten Zeilen YAML.
 | Kopfbereich je Seite | rechnet die wichtigsten Kennzahlen automatisch aus (z. B. Ø Innentemperatur, offene Fenster, Lichter an, Reichweite …) |
 | Kacheln aus der Config | Räume mit Soll-Temperatur ±, Lampen/Schalter zum Antippen, Player mit Play/Weiter, Steckdosen mit Kosten, Geräte mit Fortschritt, Aktionen, Personen, Server online/offline |
 | Perihel-Diagramme | Verläufe direkt aus der HA-Historie und Balken aus der Langzeitstatistik – kein apexcharts nötig |
-| Theme „Perihel“ | Glas-Karten, Sternenhimmel-Hintergrund, passende Farben für HA-eigene Seiten |
+| Theme „Perihel“ | Glas-Karten, heller Morgenhimmel oder Sternenhimmel als Hintergrund – oder dein eigenes Bild, passende Farben für HA-eigene Seiten |
 | `perihel.js` | Sprachen DE/EN, Hilfsfunktionen, **Lite-Modus** für Echo Show & alte Tablets |
 
 ## Voraussetzungen
@@ -274,7 +274,11 @@ Danach das Dashboard neu laden (auf dem Echo Show am besten die Seite ganz neu �
 - **Kacheln:** antippen schaltet bzw. öffnet die Details; bei Schaltern öffnet ein langer Druck
   (Rechtsklick) die Details.
 - **Lite-Modus:** wird auf Echo Show automatisch aktiv. Erzwingen per URL `?lite=1`, aus mit `?lite=0`.
-- **Eigenes Hintergrundbild:** im Theme `lovelace-background` anpassen.
+- **Hintergrund:** in der `config.yaml` unter `background:` –
+  `preset: tag` (heller Morgenhimmel, Standard) oder `preset: nacht` (Sternenhimmel).
+  **Eigenes Bild:** Datei nach `/config/www/` kopieren (z. B. `/config/www/mein_haus.jpg`) und
+  `image: /local/mein_haus.jpg` eintragen. Mit `dim: 0 … 0.9` stellst du ein, wie stark es abgedunkelt wird
+  (bei hellen Fotos 0.4–0.6, damit die Schrift gut lesbar bleibt). Seite neu laden – fertig.
 
 ## Lizenz
 
@@ -329,5 +333,6 @@ All options are documented in `config.example.yaml`.
 
 `lang: auto` follows your HA profile language. Modules switch off with `enabled: false`.
 Lite mode (no animations/blur) turns on automatically on Echo Show; force with `?lite=1`.
+**Background:** set `background:` in `config.yaml` – `preset: tag` (bright dawn sky, default) or `nacht` (starry night), or your own picture: copy it to `/config/www/` and set `image: /local/your_picture.jpg`, `dim: 0 … 0.9`.
 
 MIT © Tobi · Let-IT-Worxx

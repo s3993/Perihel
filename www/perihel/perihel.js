@@ -170,7 +170,7 @@
   };
 
   const PH = {
-    version: '0.3.0',
+    version: '0.3.1',
     I18N,
     lang: pick,
     t: (key, lang) => { const l = pick(lang); return (I18N[l] && I18N[l][key]) ?? I18N.de[key] ?? key; },
@@ -713,6 +713,19 @@
     pouring: 'mdi:weather-pouring', snowy: 'mdi:weather-snowy', 'snowy-rainy': 'mdi:weather-snowy-rainy', fog: 'mdi:weather-fog', windy: 'mdi:weather-windy',
     'windy-variant': 'mdi:weather-windy-variant', lightning: 'mdi:weather-lightning', 'lightning-rainy': 'mdi:weather-lightning-rainy', hail: 'mdi:weather-hail', exceptional: 'mdi:alert' }[c] || 'mdi:weather-partly-cloudy');
 
+  /* Hintergrund aus der Config (background: preset | image | dim) – setzt --perihel-bg,
+     das Theme nutzt es für lovelace-background. */
+  PH.bg = (V) => {
+    const B = (V && V.background) || {};
+    const own = !!B.image;
+    const img = own ? B.image : (String(B.preset || 'tag').startsWith('n') ? '/local/perihel/perihel-bg-nacht.svg' : '/local/perihel/perihel-bg.svg');
+    const auto = own ? 0.45 : (img.includes('nacht') ? 0.45 : 0.15);
+    const d = Math.max(0, Math.min(0.95, B.dim === '' || B.dim == null || isNaN(Number(B.dim)) ? auto : Number(B.dim)));
+    const v = `linear-gradient(180deg, rgba(5,10,18,${(d * 0.75).toFixed(2)}), rgba(5,10,18,${d.toFixed(2)})) fixed, center / cover no-repeat fixed url("${img}"), #0b1220`;
+    if (PH._bg === v) return;
+    PH._bg = v;
+    try { document.documentElement.style.setProperty('--perihel-bg', v); } catch (e) { /* egal */ }
+  };
   window.PH = PH;
 
   /* ---------------- Lite-Modus + Scrollbalken ---------------- */
