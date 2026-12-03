@@ -85,7 +85,7 @@ pl_flow:
             const ex = DAY[id] || [];
             const dl = (lx, ly, an, fs) => ex.map(([a, b], i) => `<text class="d" x="${lx}" y="${ly + i * (fs + 5.5 * k)}" text-anchor="${an}" font-size="${fs}"><tspan class="dk">${a} </tspan><tspan class="dv" fill="${c}">${b}</tspan></text>`).join('');
             let lbl;
-            if (pos === 'in') lbl = `<text class="v" x="${x}" y="${y + r * .2}" text-anchor="middle" font-size="${r * .37}">${val}</text><text class="s" x="${x}" y="${y + r * .47}" text-anchor="middle" font-size="${r * .215}" fill="${c}">${sub}</text>${dl(x, y + r * .71, 'middle', r * .215)}`;
+            if (pos === 'in') lbl = `<text class="v" x="${x}" y="${y + r * .2}" text-anchor="middle" font-size="${r * .34}">${val}</text><text class="s" x="${x}" y="${y + r * .47}" text-anchor="middle" font-size="${r * .21}" fill="${c}">${sub}</text>${dl(x, y + r * .71, 'middle', r * .2)}`;
             else {
               const g = r + 16 * k, fs = 19.5 * k, eh = ex.length * (fs + 5.5 * k);
               const lx = pos === 'r' ? x + g : pos === 'l' ? x - g : x;
@@ -148,17 +148,17 @@ pl_flow:
             ${pills}
           </svg>`;
         };
-        const WIDE = { vb: '0 -22 760 582', k: 1, r: 42, rh: 66,
-          n: { pv: [380, 104, 't'], house: [380, 300, 'in'], bat: [108, 300, 'b'], grid: [652, 300, 'b'], car: [380, 494, 'r'] },
+        const WIDE = { vb: '0 -62 760 668', k: 1, r: 54, rh: 92,
+          n: { pv: [380, 104, 't'], house: [380, 300, 'in'], bat: [108, 300, 'b'], grid: [652, 300, 'b'], car: [380, 524, 'r'] },
           p: {
             pvBat:     { d: 'M380 104 C250 104 108 140 108 300', t: [195, 142] },
             pvGrid:    { d: 'M380 104 C510 104 652 140 652 300', t: [565, 142] },
-            pvHouse:   { d: 'M380 104 L380 300', t: [380, 190] },
-            batHouse:  { d: 'M108 300 L380 300', t: [232, 300] },
-            gridHouse: { d: 'M652 300 L380 300', t: [528, 300] },
-            houseCar:  { d: 'M380 300 L380 494', t: [380, 412] }
+            pvHouse:   { d: 'M380 104 L380 300', t: [380, 188] },
+            batHouse:  { d: 'M108 300 L380 300', t: [214, 300] },
+            gridHouse: { d: 'M652 300 L380 300', t: [546, 300] },
+            houseCar:  { d: 'M380 300 L380 524', t: [380, 446] }
           } };
-        const NARROW = { vb: '0 -92 420 820', k: 1.12, r: 40, rh: 62,
+        const NARROW = { vb: '0 -96 420 830', k: 1.12, r: 48, rh: 80,
           n: { pv: [92, 118, 't'], grid: [328, 118, 't'], house: [210, 320, 'in'], bat: [92, 522, 'b'], car: [328, 522, 'b'] },
           p: {
             pvBat:     { d: 'M92 118 C30 240 30 400 92 522', t: [50, 320] },
