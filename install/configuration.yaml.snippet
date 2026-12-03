@@ -5,6 +5,10 @@
 #  erreichst du über die Kacheln und die Navigationsleiste.
 #  Dashboards, die du nicht brauchst, kannst du einfach weglassen.
 # ============================================================================
+# Für die Update-Taste (siehe README → Aktualisieren) brauchst du Packages:
+homeassistant:
+  packages: !include_dir_named packages
+
 frontend:
   themes: !include_dir_merge_named themes
   extra_module_url:

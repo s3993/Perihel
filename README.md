@@ -242,6 +242,30 @@ Die Art der Kachel erkennt Perihel selbst (Licht, Raum, Player, Aktion, Wert …
 Möglichkeiten – Steckdosen mit Kosten, Geräte mit Fortschritt, Server online/offline,
 Preisumrechnung – stehen kommentiert in `config.example.yaml`.
 
+## Aktualisieren
+
+Perihel kann sich selbst die neueste Version von GitHub holen – per Skript „Perihel aktualisieren“.
+**Deine `config.yaml` wird dabei nie überschrieben**, nur die Dateien von Perihel selbst.
+
+**Einmalig einrichten:**
+1. `install/perihel_update.py` kopieren nach `/config/perihel_update.py`.
+2. `install/perihel_update.yaml` kopieren nach `/config/packages/perihel_update.yaml`
+   (den Ordner `packages` anlegen, falls es ihn noch nicht gibt).
+3. In der `configuration.yaml` müssen Packages eingeschaltet sein – steht schon im Snippet:
+   ```yaml
+   homeassistant:
+     packages: !include_dir_named packages
+   ```
+4. Home Assistant neu starten.
+
+**Aktualisieren:** Einstellungen → Automationen & Szenen → **Skripte → „Perihel aktualisieren“ → Ausführen**.
+Nach ein paar Sekunden erscheint eine Benachrichtigung mit der installierten Version.
+Danach das Dashboard neu laden (auf dem Echo Show am besten die Seite ganz neu öffnen).
+
+> Das Skript holt immer den aktuellen Stand von `main`. Eigene Änderungen an Dateien in
+> `perihel/dashboards/` oder `perihel/templates/` (außer `config.yaml`) werden dabei ersetzt –
+> eigene Einstellungen gehören deshalb immer in die `config.yaml`.
+
 ## Bedienung
 
 - **Sprache:** `lang: auto` nimmt die Sprache deines HA-Profils; `de` oder `en` erzwingt sie.
@@ -298,6 +322,10 @@ Bar charts use Home Assistant's long-term statistics (works with any sensor that
 **Pages:** every page has a header with key figures calculated from your config, followed by sections of tiles you define under
 `pages:` in `config.yaml` (rooms, lights, players, plugs, appliances, actions, people, servers …).
 All options are documented in `config.example.yaml`.
+
+**Updating:** copy `install/perihel_update.py` to `/config/` and `install/perihel_update.yaml` to `/config/packages/`
+(packages must be enabled, see snippet), restart HA, then run the script **"Perihel aktualisieren"**
+(Settings → Automations & scenes → Scripts). It downloads the latest version from GitHub and never touches your `config.yaml`.
 
 `lang: auto` follows your HA profile language. Modules switch off with `enabled: false`.
 Lite mode (no animations/blur) turns on automatically on Echo Show; force with `?lite=1`.

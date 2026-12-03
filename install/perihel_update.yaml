@@ -1,0 +1,21 @@
+# ============================================================================
+#  Perihel – Update von GitHub
+#  Startet /config/perihel_update.py und zeigt danach eine Benachrichtigung.
+#  Aufruf: Einstellungen → Automationen & Szenen → Skripte → „Perihel aktualisieren“
+# ============================================================================
+shell_command:
+  perihel_update: python3 /config/perihel_update.py
+
+script:
+  perihel_update:
+    alias: Perihel aktualisieren
+    icon: mdi:cloud-download
+    sequence:
+      - action: shell_command.perihel_update
+        response_variable: r
+      - action: frontend.reload_themes
+      - action: persistent_notification.create
+        data:
+          title: Perihel
+          message: >-
+            {{ r.stdout if r.returncode == 0 else 'Update fehlgeschlagen: ' ~ (r.stderr or r.stdout) }}
