@@ -200,7 +200,7 @@ views:
           ui: |-
             [[[
               const S = (k) => PH.st(states, 'K'.replace('K', k));
-              const id = (d, k) => d + '.' + ((variables.ev || {}).prefix || 'ev') + '_' + k;
+              const id = (d, k) => d + '.' + PH.evPrefix(variables.ev) + '_' + k;
               const st = (d, k) => PH.st(states, id(d, k));
               const on = (k) => st('binary_sensor', k)?.state === 'on';
               const num = (d, k) => { const v = parseFloat(st(d, k)?.state); return isNaN(v) ? null : v; };
