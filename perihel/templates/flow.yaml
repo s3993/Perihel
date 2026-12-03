@@ -83,15 +83,15 @@ pl_flow:
             const [x, y, pos] = N[id], hs = id === 'house', r = hs ? L.rh : L.r, c = C[id];
             const iz = hs ? r * .72 : r * 1.1, ty = hs ? y - r * .38 : y;
             const ex = DAY[id] || [];
-            const dl = (lx, ly, an, fs) => ex.map(([a, b], i) => `<text class="d" x="${lx}" y="${ly + i * (fs + 3.5 * k)}" text-anchor="${an}" font-size="${fs}"><tspan class="dk">${a} </tspan><tspan class="dv" fill="${c}">${b}</tspan></text>`).join('');
+            const dl = (lx, ly, an, fs) => ex.map(([a, b], i) => `<text class="d" x="${lx}" y="${ly + i * (fs + 5 * k)}" text-anchor="${an}" font-size="${fs}"><tspan class="dk">${a} </tspan><tspan class="dv" fill="${c}">${b}</tspan></text>`).join('');
             let lbl;
-            if (pos === 'in') lbl = `<text class="v" x="${x}" y="${y + r * .26}" text-anchor="middle" font-size="${19 * k}">${val}</text><text class="s" x="${x}" y="${y + r * .26 + 15 * k}" text-anchor="middle" font-size="${11 * k}" fill="${c}">${sub}</text>${dl(x, y + r * .26 + 30 * k, 'middle', 11 * k)}`;
+            if (pos === 'in') lbl = `<text class="v" x="${x}" y="${y + r * .12}" text-anchor="middle" font-size="${22 * k}">${val}</text><text class="s" x="${x}" y="${y + r * .12 + 18 * k}" text-anchor="middle" font-size="${14 * k}" fill="${c}">${sub}</text>${dl(x, y + r * .12 + 35 * k, 'middle', 14 * k)}`;
             else {
-              const g = r + 16 * k, fs = 11.5 * k, eh = ex.length * (fs + 3.5 * k);
+              const g = r + 16 * k, fs = 16 * k, eh = ex.length * (fs + 5 * k);
               const lx = pos === 'r' ? x + g : pos === 'l' ? x - g : x;
-              const ly = pos === 't' ? y - g - 20 * k - eh : pos === 'b' ? y + g + 14 * k : y - 3 * k - eh / 2;
+              const ly = pos === 't' ? y - g - 28 * k - eh : pos === 'b' ? y + g + 14 * k : y - 3 * k - eh / 2;
               const an = pos === 'r' ? 'start' : pos === 'l' ? 'end' : 'middle';
-              lbl = `<text class="v" x="${lx}" y="${ly}" text-anchor="${an}" font-size="${18 * k}">${val}</text><text class="s" x="${lx}" y="${ly + 17 * k}" text-anchor="${an}" font-size="${12 * k}" fill="${c}">${sub}</text>${dl(lx, ly + 33 * k, an, fs)}`;
+              lbl = `<text class="v" x="${lx}" y="${ly}" text-anchor="${an}" font-size="${23 * k}">${val}</text><text class="s" x="${lx}" y="${ly + 23 * k}" text-anchor="${an}" font-size="${17 * k}" fill="${c}">${sub}</text>${dl(lx, ly + 45 * k, an, fs)}`;
             }
             const gr = r + 9 * k;
             const gauge = frac === null || frac === undefined ? '' : `<circle cx="${x}" cy="${y}" r="${gr}" fill="none" stroke="${c}" stroke-opacity=".16" stroke-width="${4 * k}"/><path d="${arc(x, y, gr, frac)}" fill="none" stroke="${c}" stroke-width="${4 * k}" stroke-linecap="round"/><path d="${arc(x, y, gr, frac)}" fill="none" stroke="${c}" stroke-opacity=".28" stroke-width="${10 * k}" stroke-linecap="round"/>`;
@@ -238,15 +238,15 @@ pl_flow:
     .nd .v { fill: #fff; font-weight: 700; paint-order: stroke; stroke:
     rgba(4,8,16,.85); stroke-width: 3px; stroke-linejoin: round; }
 
-    .nd .s { font-weight: 600; paint-order: stroke; stroke: rgba(4,8,16,.85);
+    .nd .s { font-weight: 700; paint-order: stroke; stroke: rgba(4,8,16,.85);
     stroke-width: 3px; stroke-linejoin: round; }
 
     .nd .d { paint-order: stroke; stroke: rgba(4,8,16,.85); stroke-width: 3px;
     stroke-linejoin: round; }
 
-    .nd .d .dk { fill: #9fb0c8; font-weight: 500; }
+    .nd .d .dk { fill: #d3deec; font-weight: 600; }
 
-    .nd .d .dv { font-weight: 700; fill-opacity: .9; }
+    .nd .d .dv { font-weight: 800; }
 
     .nd.pv.on .ray { animation: lfSpin 10s linear infinite; }
 
