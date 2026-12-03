@@ -83,15 +83,15 @@ pl_flow:
             const [x, y, pos] = N[id], hs = id === 'house', r = hs ? L.rh : L.r, c = C[id];
             const iz = hs ? r * .72 : r * 1.1, ty = hs ? y - r * .38 : y;
             const ex = DAY[id] || [];
-            const dl = (lx, ly, an, fs) => ex.map(([a, b], i) => `<text class="d" x="${lx}" y="${ly + i * (fs + 5 * k)}" text-anchor="${an}" font-size="${fs}"><tspan class="dk">${a} </tspan><tspan class="dv" fill="${c}">${b}</tspan></text>`).join('');
+            const dl = (lx, ly, an, fs) => ex.map(([a, b], i) => `<text class="d" x="${lx}" y="${ly + i * (fs + 5.5 * k)}" text-anchor="${an}" font-size="${fs}"><tspan class="dk">${a} </tspan><tspan class="dv" fill="${c}">${b}</tspan></text>`).join('');
             let lbl;
-            if (pos === 'in') lbl = `<text class="v" x="${x}" y="${y + r * .12}" text-anchor="middle" font-size="${22 * k}">${val}</text><text class="s" x="${x}" y="${y + r * .12 + 18 * k}" text-anchor="middle" font-size="${14 * k}" fill="${c}">${sub}</text>${dl(x, y + r * .12 + 35 * k, 'middle', 14 * k)}`;
+            if (pos === 'in') lbl = `<text class="v" x="${x}" y="${y + r * .2}" text-anchor="middle" font-size="${r * .37}">${val}</text><text class="s" x="${x}" y="${y + r * .47}" text-anchor="middle" font-size="${r * .215}" fill="${c}">${sub}</text>${dl(x, y + r * .71, 'middle', r * .215)}`;
             else {
-              const g = r + 16 * k, fs = 16 * k, eh = ex.length * (fs + 5 * k);
+              const g = r + 16 * k, fs = 19.5 * k, eh = ex.length * (fs + 5.5 * k);
               const lx = pos === 'r' ? x + g : pos === 'l' ? x - g : x;
-              const ly = pos === 't' ? y - g - 28 * k - eh : pos === 'b' ? y + g + 14 * k : y - 3 * k - eh / 2;
+              const ly = pos === 't' ? y - g - 34 * k - eh : pos === 'b' ? y + g + 14 * k : y - 3 * k - eh / 2;
               const an = pos === 'r' ? 'start' : pos === 'l' ? 'end' : 'middle';
-              lbl = `<text class="v" x="${lx}" y="${ly}" text-anchor="${an}" font-size="${23 * k}">${val}</text><text class="s" x="${lx}" y="${ly + 23 * k}" text-anchor="${an}" font-size="${17 * k}" fill="${c}">${sub}</text>${dl(lx, ly + 45 * k, an, fs)}`;
+              lbl = `<text class="v" x="${lx}" y="${ly}" text-anchor="${an}" font-size="${28 * k}">${val}</text><text class="s" x="${lx}" y="${ly + 27 * k}" text-anchor="${an}" font-size="${21 * k}" fill="${c}">${sub}</text>${dl(lx, ly + 53 * k, an, fs)}`;
             }
             const gr = r + 9 * k;
             const gauge = frac === null || frac === undefined ? '' : `<circle cx="${x}" cy="${y}" r="${gr}" fill="none" stroke="${c}" stroke-opacity=".16" stroke-width="${4 * k}"/><path d="${arc(x, y, gr, frac)}" fill="none" stroke="${c}" stroke-width="${4 * k}" stroke-linecap="round"/><path d="${arc(x, y, gr, frac)}" fill="none" stroke="${c}" stroke-opacity=".28" stroke-width="${10 * k}" stroke-linecap="round"/>`;
@@ -158,7 +158,7 @@ pl_flow:
             gridHouse: { d: 'M652 300 L380 300', t: [528, 300] },
             houseCar:  { d: 'M380 300 L380 494', t: [380, 412] }
           } };
-        const NARROW = { vb: '0 -26 420 700', k: 1.12, r: 40, rh: 62,
+        const NARROW = { vb: '0 -92 420 820', k: 1.12, r: 40, rh: 62,
           n: { pv: [92, 118, 't'], grid: [328, 118, 't'], house: [210, 320, 'in'], bat: [92, 522, 'b'], car: [328, 522, 'b'] },
           p: {
             pvBat:     { d: 'M92 118 C30 240 30 400 92 522', t: [50, 320] },
