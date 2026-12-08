@@ -219,8 +219,8 @@ pl_header:
           <div class="hd">
             <div class="logo" ${home ? `onpointerup="if(event.button===0){history.pushState(null,'','${home}');window.dispatchEvent(new CustomEvent('location-changed'))}"` : ''}>
               <div class="bl">
-                <img class="ph" src="/local/perihel/perihel-logo.svg?v=1" alt="Perihel">
-                <a class="by" href="https://www.let-it-worxx.de" target="_blank" rel="noopener" title="www.let-it-worxx.de" onpointerup="if(event.button===0){event.stopPropagation();window.open('https://www.let-it-worxx.de','_blank','noopener')}"><span>by</span><img class="lw" src="/local/perihel/letitworxx-logo.svg?v=1" alt="Let-IT-Worxx"></a>
+                <img class="ph" src="/perihel_static/perihel-logo.svg?v=1" alt="Perihel">
+                <a class="by" href="https://www.let-it-worxx.de" target="_blank" rel="noopener" title="www.let-it-worxx.de" onpointerup="if(event.button===0){event.stopPropagation();window.open('https://www.let-it-worxx.de','_blank','noopener')}"><span>by</span><img class="lw" src="/perihel_static/letitworxx-logo.svg?v=1" alt="Let-IT-Worxx"></a>
               </div>
             </div>
             <div class="mid">

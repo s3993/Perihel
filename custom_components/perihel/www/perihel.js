@@ -14,7 +14,7 @@
  *   automatisch erkannt oder per URL  ?lite=1 | ?lite=0 | ?lite=auto
  *   schaltet CSS-Animationen, Übergänge und Glas-Unschärfe ab.
  *
- * Ressource: /local/perihel/perihel.js  (JavaScript-Modul)
+ * Ressource: /perihel_static/perihel.js  (JavaScript-Modul)
  */
 (() => {
   if (window.PH && window.PH.full) return;
@@ -172,7 +172,7 @@
   };
 
   const PH = {
-    version: '0.6.0',
+    version: '1.0.0',
     I18N,
     lang: pick,
     t: (key, lang) => { const l = pick(lang); return (I18N[l] && I18N[l][key]) ?? I18N.de[key] ?? key; },
@@ -811,7 +811,7 @@
   PH.bg = (V) => {
     const B = (V && V.background) || {};
     const own = !!B.image;
-    const img = own ? B.image : (String(B.preset || 'tag').startsWith('n') ? '/local/perihel/perihel-bg-nacht.svg' : '/local/perihel/perihel-bg.svg') + '?v=' + PH.version;
+    const img = own ? B.image : (String(B.preset || 'tag').startsWith('n') ? '/perihel_static/perihel-bg-nacht.svg' : '/perihel_static/perihel-bg.svg') + '?v=' + PH.version;
     const auto = own ? 0.45 : (img.includes('nacht') ? 0.45 : 0.15);
     const d = Math.max(0, Math.min(0.95, B.dim === '' || B.dim == null || isNaN(Number(B.dim)) ? auto : Number(B.dim)));
     const v = `linear-gradient(180deg, rgba(5,10,18,${(d * 0.75).toFixed(2)}), rgba(5,10,18,${d.toFixed(2)})) fixed, center / cover no-repeat fixed url("${img}"), #0b1220`;

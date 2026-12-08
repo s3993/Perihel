@@ -19,7 +19,7 @@ Perihel:
   ha-card-box-shadow: '0 0 16px rgba(255,120,20,.32), inset 0 0 18px rgba(255,120,20,.07)'
   # Hintergrund aller Dashboards. Eigenes Bild am einfachsten in der config.yaml unter
   # background: eintragen – Perihel setzt dann --perihel-bg. Hier steht nur der Notfall-Standard.
-  lovelace-background: 'var(--perihel-bg, linear-gradient(180deg, rgba(5,10,18,.11), rgba(5,10,18,.15)) fixed, center / cover no-repeat fixed url("/local/perihel/perihel-bg.svg"), #0b1220)'
+  lovelace-background: 'var(--perihel-bg, linear-gradient(180deg, rgba(5,10,18,.11), rgba(5,10,18,.15)) fixed, center / cover no-repeat fixed url("/perihel_static/perihel-bg.svg"), #0b1220)'
   # Kopfzeile & Seitenleiste
   app-header-background-color: 'rgba(5,10,18,.85)'
   app-header-text-color: '#f2f6fb'

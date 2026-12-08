@@ -26,7 +26,7 @@ pl_navbar:
         const items = (variables.items || []).map((it) => ({ ...it, to: it.path || D[it.link] || '' })).filter((it) => it.to);
         const home = D.start || '';
         return `<div class="nb">
-          ${home ? `<a class="eml" href="${home}" onpointerup="${go(home)}">` : ''}<img class="em" src="/local/perihel/perihel-emblem.svg?v=1" alt="Perihel">${home ? '</a>' : ''}
+          ${home ? `<a class="eml" href="${home}" onpointerup="${go(home)}">` : ''}<img class="em" src="/perihel_static/perihel-emblem.svg?v=1" alt="Perihel">${home ? '</a>' : ''}
           <div class="pills ${variables.compact ? 'cp' : ''}">${items.map((it) => `<a class="pl ${it.key === variables.cur ? 'on' : ''}" href="${it.to}" onpointerup="${go(it.to)}" title="${PH.t(it.key, L)}"><ha-icon icon="${it.icon}"></ha-icon><b>${PH.t(it.key, L)}</b></a>`).join('')}</div>
         </div>`;
       ]]]

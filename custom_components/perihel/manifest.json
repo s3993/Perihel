@@ -1,0 +1,14 @@
+{
+  "domain": "perihel",
+  "name": "Perihel",
+  "codeowners": ["@s3993"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "lovelace"],
+  "documentation": "https://github.com/s3993/Perihel",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/s3993/Perihel/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

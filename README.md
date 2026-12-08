@@ -1,4 +1,4 @@
-<p align="center"><img src="www/perihel/perihel-banner.svg" alt="Perihel" width="720"></p>
+<p align="center"><img src="custom_components/perihel/www/perihel-banner.svg" alt="Perihel" width="720"></p>
 
 <p align="center"><b>Glass Dashboards für Home Assistant</b> · by Let-IT-Worxx</p>
 
@@ -8,8 +8,9 @@
 animierte Energieflüsse, Begrüßung mit Anwesenheit, Hinweis-Chips, Link-Kacheln für jeden
 Bereich deines Hauses – auf Deutsch und Englisch.
 
-Alles, was zu **deinem** Haus gehört, steht in **einer einzigen Datei**: `config.yaml`.
-Kein Suchen in hunderten Zeilen YAML.
+Perihel ist eine **HACS-Integration**: Sie legt alle Dashboards und das Theme selbst an. Deine Sensoren
+trägst du in der Oberfläche ein (**Einstellungen → Geräte & Dienste → Perihel → Konfigurieren**) –
+oder wie bisher in einer einzigen Datei, der `config.yaml`. Updates kommen über HACS.
 
 > 🇬🇧 English below.
 
@@ -80,7 +81,7 @@ Kein Suchen in hunderten Zeilen YAML.
   <img src="docs/screenshots/heizung-mobile.jpg" alt="Heizung mobil" width="260">
 </p>
 
-## Was drin ist (v0.6)
+## Was drin ist (v1.0)
 
 | Teil | Inhalt |
 |---|---|
@@ -97,26 +98,34 @@ Kein Suchen in hunderten Zeilen YAML.
 
 ## Voraussetzungen
 
-Über HACS → Frontend installieren:
-- [button-card](https://github.com/custom-cards/button-card) (getestet mit 4.x bis 7.x)
-- [layout-card](https://github.com/thomasloven/lovelace-layout-card)
-- [Bubble Card](https://github.com/Clooos/Bubble-Card) (für die Detail-Popups)
+- Home Assistant **2024.11** oder neuer und [HACS](https://hacs.xyz)
+- Über HACS → Frontend: [button-card](https://github.com/custom-cards/button-card) (getestet mit 4.x bis 7.x),
+  [layout-card](https://github.com/thomasloven/lovelace-layout-card) und [Bubble Card](https://github.com/Clooos/Bubble-Card) (für die Detail-Popups)
 
 ## Installation
 
-1. **Dateien kopieren** (z. B. mit dem File-Editor oder Samba):
-   - `www/perihel/` → `/config/www/perihel/`
-   - `perihel/` → `/config/perihel/`
-   - `themes/perihel.yaml` → `/config/themes/perihel.yaml`
-2. **Config anlegen:** `perihel/config.example.yaml` kopieren nach
-   `/config/perihel/templates/config.yaml` und deine Entitäten eintragen.
-   Tipp: Entwicklerwerkzeuge → Zustände zeigt alle Entitäts-IDs.
-3. **Helfer anlegen** – siehe nächster Abschnitt.
-4. **configuration.yaml ergänzen** – siehe `install/configuration.yaml.snippet`.
-   Hast du schon einen `frontend:`- oder `lovelace:`-Block, nur die fehlenden Zeilen ergänzen.
-   Dashboards, die du nicht brauchst, lässt du einfach weg.
-5. **Home Assistant neu starten.** In der Seitenleiste erscheinen „Perihel“ und „Energie“ –
-   alle anderen Seiten erreichst du über die Kacheln und die Navigationsleiste.
+1. **HACS → ⋮ (oben rechts) → Benutzerdefinierte Repositories** → `https://github.com/s3993/Perihel`, Typ **Integration** → Hinzufügen.
+2. In HACS nach **Perihel** suchen → **Herunterladen** → Home Assistant **neu starten**.
+3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Perihel.**
+   Perihel legt jetzt die Dashboards an – „Perihel“ und „Energie“ erscheinen in der Seitenleiste.
+4. **Einstellungen → Geräte & Dienste → Perihel → Konfigurieren** und deine Sensoren eintragen
+   (Allgemein & Hintergrund, Personen, Energie, Preise, E-Auto, Heizöl, Zisterne, Heizung, Lampen, Küche, Medien,
+   Saugroboter, Netzwerk, Batterien, Kacheln je Seite). Jeder Bereich wird beim Absenden sofort gespeichert,
+   die Dashboards laden sich von selbst neu. Zum Schluss **„✔ Fertig“**.
+5. **Helfer für die Preise anlegen** – siehe nächster Abschnitt.
+
+Die Einstellungen landen in `/config/perihel/templates/config.yaml` (Sicherung der vorherigen Version:
+`/config/perihel/config.yaml.bak`). Feinheiten wie mehrere Abschnitte pro Seite, Kachel-Optionen
+(Preise, Faktoren, Warnschwellen) oder Verbrauchergruppen kannst du dort weiterhin von Hand eintragen –
+die Oberfläche lässt sie beim Speichern stehen. Alle Schlüssel mit Erklärung: `/config/perihel/config.example.yaml`.
+
+### Umstieg von der alten Installation (Dateien + configuration.yaml)
+
+Deine `config.yaml` bleibt, wo sie ist, und wird übernommen. Vor dem Einrichten der Integration aus der
+`configuration.yaml` entfernen: die `perihel-…`-Einträge unter `lovelace: dashboards:` und
+`/local/perihel/perihel.js` unter `frontend: extra_module_url:`. Löschen kannst du außerdem
+`/config/www/perihel/`, `/config/themes/perihel.yaml`, `/config/perihel_update.py` und
+`/config/packages/perihel_update.yaml`. Danach Home Assistant neu starten.
 
 ## Helfer anlegen
 
@@ -266,27 +275,9 @@ Beispiele für alle Schlüssel stehen kommentiert in `config.example.yaml`.
 
 ## Aktualisieren
 
-Perihel kann sich selbst die neueste Version von GitHub holen – per Skript „Perihel aktualisieren“.
-**Deine `config.yaml` wird dabei nie überschrieben**, nur die Dateien von Perihel selbst.
-
-**Einmalig einrichten:**
-1. `install/perihel_update.py` kopieren nach `/config/perihel_update.py`.
-2. `install/perihel_update.yaml` kopieren nach `/config/packages/perihel_update.yaml`
-   (den Ordner `packages` anlegen, falls es ihn noch nicht gibt).
-3. In der `configuration.yaml` müssen Packages eingeschaltet sein – steht schon im Snippet:
-   ```yaml
-   homeassistant:
-     packages: !include_dir_named packages
-   ```
-4. Home Assistant neu starten.
-
-**Aktualisieren:** Einstellungen → Automationen & Szenen → **Skripte → „Perihel aktualisieren“ → Ausführen**.
-Nach ein paar Sekunden erscheint eine Benachrichtigung mit der installierten Version.
-Danach das Dashboard neu laden (auf dem Echo Show am besten die Seite ganz neu öffnen).
-
-> Das Skript holt immer den aktuellen Stand von `main`. Eigene Änderungen an Dateien in
-> `perihel/dashboards/` oder `perihel/templates/` (außer `config.yaml`) werden dabei ersetzt –
-> eigene Einstellungen gehören deshalb immer in die `config.yaml`.
+HACS meldet neue Versionen von selbst (Einstellungen → Aktualisierungen). Aktualisieren → Home Assistant neu starten – fertig.
+**Deine `config.yaml` wird dabei nie überschrieben.** Eigene Änderungen an anderen Dateien unter `/config/perihel/`
+werden ersetzt; nicht mehr benötigte Dateien wandern nach `/config/perihel/_alt/`.
 
 ## Bedienung
 
@@ -296,7 +287,8 @@ Danach das Dashboard neu laden (auf dem Echo Show am besten die Seite ganz neu �
 - **Kacheln:** antippen schaltet bzw. öffnet die Details; bei Schaltern öffnet ein langer Druck
   (Rechtsklick) die Details.
 - **Lite-Modus:** wird auf Echo Show automatisch aktiv. Erzwingen per URL `?lite=1`, aus mit `?lite=0`.
-- **Hintergrund:** in der `config.yaml` unter `background:` –
+- **Seitenleiste:** welche Dashboards links erscheinen, stellst du unter Konfigurieren → Allgemein ein.
+- **Hintergrund:** unter Konfigurieren → Allgemein oder in der `config.yaml` unter `background:` –
   `preset: tag` (heller Morgenhimmel, Standard) oder `preset: nacht` (Sternenhimmel).
   **Eigenes Bild:** Datei nach `/config/www/` kopieren (z. B. `/config/www/mein_haus.jpg`) und
   `image: /local/mein_haus.jpg` eintragen. Mit `dim: 0 … 0.9` stellst du ein, wie stark es abgedunkelt wird
@@ -312,7 +304,8 @@ MIT © Tobi · Let-IT-Worxx
 
 **Perihel** is a complete dark-glass dashboard package with orange accents: animated energy flow,
 greeting with presence, alert chips and link tiles for every area of your home – in English and German.
-Everything about **your** home lives in **one file**: `config.yaml`.
+Perihel is a **HACS integration**: it creates all dashboards and the theme by itself. Enter your sensors in the UI
+(**Settings → Devices & services → Perihel → Configure**) or in a single file, `config.yaml`. Updates come through HACS.
 
 <p align="center"><img src="docs/screenshots/start-en.jpg" alt="Perihel start page" width="100%"></p>
 <p align="center"><img src="docs/screenshots/energie-en.jpg" alt="Perihel energy overview" width="100%"></p>
@@ -321,14 +314,16 @@ Everything about **your** home lives in **one file**: `config.yaml`.
 14 more dashboards: heating, thermostats & tech, lights, kitchen, media, presence, batteries,
 network, EV, robot vacuum, heating oil, garden, weather, settings. Screenshots of all pages are in the German section above.
 
-**Requirements:** button-card, layout-card and Bubble Card (HACS → Frontend).
+**Requirements:** Home Assistant 2024.11+, HACS, and button-card, layout-card and Bubble Card (HACS → Frontend).
 
 **Install:**
-1. Copy `www/perihel/` → `/config/www/perihel/`, `perihel/` → `/config/perihel/`, `themes/perihel.yaml` → `/config/themes/`.
-2. Copy `perihel/config.example.yaml` to `/config/perihel/templates/config.yaml` and enter your entities.
-3. Create the helpers (below).
-4. Add `install/configuration.yaml.snippet` to your `configuration.yaml` (merge with existing `frontend:`/`lovelace:` blocks; leave out dashboards you don't need).
-5. Restart Home Assistant – "Perihel" and "Energie" appear in the sidebar, all other pages are reached via tiles and the navigation bar.
+1. HACS → ⋮ → Custom repositories → `https://github.com/s3993/Perihel`, type **Integration**.
+2. Download **Perihel** in HACS and restart Home Assistant.
+3. Settings → Devices & services → Add integration → **Perihel**. "Perihel" and "Energie" appear in the sidebar.
+4. Settings → Devices & services → Perihel → **Configure** and enter your sensors. Each section is saved immediately; finish with "✔ Done".
+
+Settings are stored in `/config/perihel/templates/config.yaml` (fine-tuning like several sections per page or tile options can still be done by hand there – the UI keeps them).
+Coming from the old file-based installation: remove the `perihel-…` dashboards and `/local/perihel/perihel.js` from `configuration.yaml` first; your `config.yaml` is kept.
 
 **Helpers:** Perihel calculates costs with your prices. Create these under
 **Settings → Devices & services → Helpers → Create helper → Number** (display mode *input field*)
@@ -353,9 +348,7 @@ All options are documented in `config.example.yaml`.
 (`energy:`, `oil:`, `cistern:`, `heating:`, `prices:`, `ev:`) and hide themselves until their entities are set. Consumer groups are built automatically from
 `pages → energy_consumers` unless you set `energy.consumer_groups`. Their labels are currently German.
 
-**Updating:** copy `install/perihel_update.py` to `/config/` and `install/perihel_update.yaml` to `/config/packages/`
-(packages must be enabled, see snippet), restart HA, then run the script **"Perihel aktualisieren"**
-(Settings → Automations & scenes → Scripts). It downloads the latest version from GitHub and never touches your `config.yaml`.
+**Updating:** HACS shows new versions; update and restart Home Assistant. Your `config.yaml` is never overwritten.
 
 `lang: auto` follows your HA profile language. Modules switch off with `enabled: false`.
 Lite mode (no animations/blur) turns on automatically on Echo Show; force with `?lite=1`.

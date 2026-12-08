@@ -4,7 +4,7 @@ Die Startseite und die Energie-Übersicht sind von Hand gebaut und bleiben unver
 import pathlib, yaml
 
 root = pathlib.Path(__file__).resolve().parent.parent
-out = root / 'perihel/dashboards'
+out = root / 'custom_components/perihel/bundle/dashboards'
 
 class Lit(str): pass
 yaml.add_representer(Lit, lambda d, s: d.represent_scalar('tag:yaml.org,2002:str', s, style='|'))

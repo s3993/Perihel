@@ -1,0 +1,492 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Perihel",
+        "description": "Perihel creates its dashboards and theme by itself. Afterwards enter your sensors under **Configure**. Requires button-card (HACS)."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Perihel is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Perihel",
+        "description": "What do you want to set up? Each section is saved immediately; finish with “Done”. Changes are saved to /config/perihel/templates/config.yaml (backup: /config/perihel/config.yaml.bak).",
+        "menu_options": {
+          "general": "General & background",
+          "people": "People",
+          "energy": "Energy",
+          "prices": "Prices",
+          "ev": "EV & wallbox",
+          "oil": "Heating oil",
+          "cistern": "Cistern",
+          "heating": "Heating",
+          "lights": "Lights",
+          "kitchen": "Kitchen",
+          "media": "Media",
+          "vacuum": "Vacuum",
+          "network": "Network",
+          "batteries": "Batteries",
+          "windows": "Windows",
+          "printer": "Printer",
+          "pages": "Tiles per page",
+          "finish": "✔ Done"
+        }
+      },
+      "general": {
+        "title": "General & background",
+        "data": {
+          "lang": "Language",
+          "timezone": "Time zone",
+          "weather": "Weather entity",
+          "weather_warnings": "Weather warnings",
+          "background_preset": "Background",
+          "background_image": "Own background image (/local/…)",
+          "background_dim": "Dim (0 … 0.9, empty = automatic)",
+          "sidebar": "Show in sidebar"
+        },
+        "data_description": {
+          "background_image": "Copy the file to /config/www/, e.g. /config/www/house.jpg → /local/house.jpg"
+        }
+      },
+      "people": {
+        "title": "People",
+        "description": "Several trackers per person are possible (app, Wi-Fi/router, watch). Empty name = remove person.",
+        "data": {
+          "p1_name": "Person 1 – name",
+          "p1_color": "Person 1 – colour (#rrggbb)",
+          "p1_trackers": "Person 1 – trackers",
+          "p2_name": "Person 2 – name",
+          "p2_color": "Person 2 – colour (#rrggbb)",
+          "p2_trackers": "Person 2 – trackers",
+          "p3_name": "Person 3 – name",
+          "p3_color": "Person 3 – colour (#rrggbb)",
+          "p3_trackers": "Person 3 – trackers",
+          "p4_name": "Person 4 – name",
+          "p4_color": "Person 4 – colour (#rrggbb)",
+          "p4_trackers": "Person 4 – trackers",
+          "p5_name": "Person 5 – name",
+          "p5_color": "Person 5 – colour (#rrggbb)",
+          "p5_trackers": "Person 5 – trackers",
+          "p6_name": "Person 6 – name",
+          "p6_color": "Person 6 – colour (#rrggbb)",
+          "p6_trackers": "Person 6 – trackers"
+        }
+      },
+      "energy": {
+        "title": "Energy",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "pv_power": "Pv power",
+          "house_power": "House power",
+          "grid_power": "Grid power",
+          "battery_power": "Battery power",
+          "battery_charge_power": "Battery charge power",
+          "battery_discharge_power": "Battery discharge power",
+          "battery_soc": "Battery soc",
+          "battery_energy": "Battery energy",
+          "battery_capacity": "Battery capacity",
+          "battery_reserve": "Battery reserve",
+          "battery_min_soc": "Battery min soc",
+          "battery_backup_mode": "Battery backup mode",
+          "inverter_name": "Inverter name",
+          "pv_today": "Pv today",
+          "consumption_today": "Consumption today",
+          "grid_import_today": "Grid import today",
+          "grid_export_today": "Grid export today",
+          "battery_charged_today": "Battery charged today",
+          "pv_peak_kw": "Pv peak kw",
+          "grid_threshold_w": "Grid threshold w",
+          "problem": "Problem",
+          "problem_messages": "Problem messages",
+          "consumption_total": "Consumption total",
+          "grid_import_total": "Grid import total",
+          "grid_export_total": "Grid export total",
+          "house_today": "House today",
+          "battery_discharged_today": "Battery discharged today",
+          "consumption_includes_export": "Consumption includes export",
+          "direct_today": "Direct today",
+          "direct_includes_export": "Direct includes export",
+          "battery_from_pv_today": "Battery from pv today",
+          "pv_total": "Pv total",
+          "import_power": "Import power",
+          "export_power": "Export power",
+          "backup_power": "Backup power",
+          "phases": "Phases",
+          "strings": "Strings",
+          "forecast_today": "Forecast today",
+          "forecast_remaining": "Forecast remaining",
+          "forecast_tomorrow": "Forecast tomorrow",
+          "forecast_power_now": "Forecast power now",
+          "co2_kg_per_kwh": "Co2 kg per kwh",
+          "rack_group": "Rack group"
+        },
+        "data_description": {
+          "pv_power": "PV-Leistung",
+          "house_power": "Hausverbrauch",
+          "grid_power": "Netz: + Bezug / − Einspeisung",
+          "battery_power": "Akku: + Entladen / − Laden (oder die zwei folgenden)",
+          "battery_soc": "Akku-Ladestand %",
+          "battery_energy": "gespeicherte kWh (optional)",
+          "battery_capacity": "Kapazität kWh (optional)",
+          "battery_reserve": "Backup-Reserve % (number.…, optional – Akku-Animation zeigt die Reservezone)",
+          "battery_min_soc": "Minimaler Ladestand % (optional)",
+          "battery_backup_mode": "Backup-Modus (select.…, optional)",
+          "inverter_name": "Beschriftung des Wechselrichters in der PV-Animation (leer = \"WR\")",
+          "pv_today": "kWh heute",
+          "consumption_today": "kWh heute",
+          "pv_peak_kw": "Anlagen-Spitzenleistung kWp",
+          "grid_threshold_w": "darunter gilt das Netz als \"neutral\"",
+          "problem": "binary_sensor für Störungen (Attribute: stufe, meldungen)",
+          "problem_messages": "Text der Störungsmeldungen (optional)",
+          "consumption_total": "Hausverbrauch gesamt kWh (Zähler)",
+          "grid_import_total": "Netzbezug gesamt kWh (Zähler)",
+          "grid_export_total": "Einspeisung gesamt kWh (Zähler)",
+          "house_today": "Hausverbrauch heute kWh (optional, genauer)",
+          "consumption_includes_export": "true, wenn consumption_today die Einspeisung enthält (z. B. Sungrow)",
+          "direct_today": "Direktverbrauch aus PV heute kWh",
+          "direct_includes_export": "true bei Sungrow",
+          "battery_from_pv_today": "Akku aus PV geladen heute kWh",
+          "pv_total": "PV gesamt kWh (für CO₂-Bilanz)",
+          "import_power": "Netzbezug W (nur positiv), optional",
+          "export_power": "Einspeisung W (nur positiv), optional",
+          "phases": "Leistung je Phase L1, L2, L3",
+          "strings": "Leistung je PV-String / MPPT",
+          "forecast_today": "Solcast/Forecast.Solar: kWh heute",
+          "forecast_remaining": "kWh Rest heute",
+          "forecast_tomorrow": "kWh morgen",
+          "forecast_power_now": "W jetzt",
+          "co2_kg_per_kwh": "vermiedene CO₂-Emission je kWh Solarstrom",
+          "rack_group": "Gruppe für die Server-Kostenkarte auf der Statistik-Seite"
+        }
+      },
+      "prices": {
+        "title": "Prices",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "power": "Power",
+          "feed_in": "Feed in",
+          "oil": "Oil",
+          "water": "Water"
+        },
+        "data_description": {
+          "power": "€/kWh",
+          "feed_in": "€/kWh",
+          "oil": "€/L",
+          "water": "€/m³"
+        }
+      },
+      "ev": {
+        "title": "EV & wallbox",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "enabled": "Enabled",
+          "name": "Name",
+          "prefix": "Prefix",
+          "image": "Image",
+          "battery_kwh": "Battery kwh",
+          "consumption_kwh_100km": "Consumption kwh 100km",
+          "charge_efficiency": "Charge efficiency",
+          "max_km_per_hour": "Max km per hour",
+          "wallbox_max_kw": "Wallbox max kw",
+          "phase_max_w": "Phase max w",
+          "house_max_w": "House max w",
+          "soc": "Soc",
+          "soc_alt": "Soc alt",
+          "range": "Range",
+          "charger_power": "Charger power",
+          "energy_today": "Energy today",
+          "charging": "Charging",
+          "plugged": "Plugged",
+          "ignition": "Ignition",
+          "lock": "Lock",
+          "location": "Location",
+          "time_to_charge": "Time to charge",
+          "precondition": "Precondition",
+          "trunk_lock": "Trunk lock",
+          "trunk": "Trunk",
+          "odometer": "Odometer",
+          "last_update": "Last update",
+          "last_location_update": "Last location update",
+          "service_km": "Service km",
+          "service_days": "Service days",
+          "battery_12v": "Battery 12v",
+          "charging_rate": "Charging rate",
+          "consumption": "Consumption",
+          "consumption_reset": "Consumption reset",
+          "charge_level_pref": "Charge level pref",
+          "limit": "Limit",
+          "limit_active": "Limit active",
+          "charge_mode": "Charge mode",
+          "full_charge": "Full charge",
+          "btn_update": "Btn update",
+          "btn_locate": "Btn locate",
+          "btn_lights": "Btn lights",
+          "btn_deep_refresh": "Btn deep refresh",
+          "btn_charge_now": "Btn charge now",
+          "wb_energy_total": "Wb energy total",
+          "wb_energy_month": "Wb energy month",
+          "wb_energy_year": "Wb energy year",
+          "wb_sessions": "Wb sessions",
+          "wb_session_start": "Wb session start",
+          "wb_last_energy": "Wb last energy",
+          "wb_last_end": "Wb last end",
+          "wb_last_duration": "Wb last duration",
+          "wb_mode": "Wb mode",
+          "wb_grid_draw": "Wb grid draw",
+          "wb_phase_1": "Wb phase 1",
+          "wb_phase_2": "Wb phase 2",
+          "wb_phase_3": "Wb phase 3"
+        },
+        "data_description": {
+          "name": "leer = \"E-Auto\" / \"EV\"",
+          "prefix": "Namensanfang der Fahrzeug-Entitäten",
+          "image": "Foto deines Autos (/local/… = /config/www/…), leer = Grafik",
+          "battery_kwh": "Akku-Kapazität kWh",
+          "consumption_kwh_100km": "Standard-Verbrauch",
+          "charge_efficiency": "Ladewirkungsgrad",
+          "max_km_per_hour": "max. km Reichweite pro Ladestunde (Anzeige)",
+          "wallbox_max_kw": "max. Wallbox-Leistung",
+          "phase_max_w": "max. Leistung je Phase",
+          "house_max_w": "max. Hausanschluss (Anzeige)",
+          "soc": "Ladestand %",
+          "soc_alt": "zweiter Ladestand-Sensor (der höhere gewinnt)",
+          "range": "Reichweite km",
+          "charger_power": "Wallbox-Leistung (W)",
+          "energy_today": "kWh heute geladen",
+          "charging": "binary_sensor lädt",
+          "plugged": "binary_sensor Kabel steckt",
+          "ignition": "binary_sensor Zündung",
+          "lock": "lock-Entität Türen",
+          "location": "device_tracker Standort",
+          "time_to_charge": "Minuten bis voll",
+          "precondition": "switch Vorklimatisierung",
+          "trunk_lock": "switch Kofferraum-Verriegelung",
+          "trunk": "binary_sensor Kofferraum offen",
+          "odometer": "Kilometerstand",
+          "last_update": "Zeitpunkt letzte Fahrzeugdaten",
+          "last_location_update": "Zeitpunkt letzter Standort",
+          "service_km": "km bis zur Inspektion",
+          "service_days": "Tage bis zur Inspektion",
+          "battery_12v": "12-V-Batterie",
+          "charging_rate": "Ladegeschwindigkeit",
+          "consumption": "Verbrauch kWh/100 km",
+          "consumption_reset": "input_button Verbrauch neu starten",
+          "charge_level_pref": "select Ladestufe",
+          "limit": "input_number Ladelimit %",
+          "limit_active": "input_boolean Ladelimit aktiv",
+          "charge_mode": "input_select Lademodus",
+          "full_charge": "input_boolean einmal voll laden",
+          "btn_update": "button Daten aktualisieren",
+          "btn_locate": "button Standort abrufen",
+          "btn_lights": "button Lichthupe",
+          "btn_deep_refresh": "button Tiefen-Aktualisierung",
+          "btn_charge_now": "button Jetzt laden",
+          "wb_energy_total": "Wallbox Energie gesamt (kWh-Zähler)",
+          "wb_energy_month": "Wallbox Energie Monat",
+          "wb_energy_year": "Wallbox Energie Jahr",
+          "wb_sessions": "Anzahl Ladevorgänge",
+          "wb_session_start": "Start der aktuellen Ladung",
+          "wb_last_energy": "letzte Ladung kWh",
+          "wb_last_end": "letzte Ladung Ende",
+          "wb_last_duration": "letzte Ladung Dauer",
+          "wb_mode": "select Wallbox-Lademodus",
+          "wb_grid_draw": "select Wallbox-Netzbezug",
+          "wb_phase_1": "Wallbox Leistung L1",
+          "wb_phase_2": "Wallbox Leistung L2",
+          "wb_phase_3": "Wallbox Leistung L3"
+        }
+      },
+      "oil": {
+        "title": "Heating oil",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "enabled": "Enabled",
+          "percent": "Percent",
+          "liters": "Liters",
+          "capacity": "Capacity",
+          "days_left": "Days left",
+          "low": "Low",
+          "unusual": "Unusual",
+          "level": "Level",
+          "level_factor": "Level factor",
+          "level_unit": "Level unit",
+          "use_24h": "Use 24h",
+          "use_7d": "Use 7d",
+          "use_30d": "Use 30d",
+          "use_day": "Use day"
+        },
+        "data_description": {
+          "capacity": "Tankgröße in L (0 = aus Prozent und Litern berechnet)",
+          "low": "binary_sensor \"knapp\"",
+          "unusual": "binary_sensor \"ungewöhnlicher Verbrauch\"",
+          "level": "Füllhöhe (optional, für die Tank-Animation)",
+          "level_factor": "Füllhöhe umrechnen (z. B. 100 für m → cm)",
+          "use_24h": "Verbrauch 24 h / 7 Tage / 30 Tage / Ø pro Tag in L (für die Heizkessel-Animation)"
+        }
+      },
+      "cistern": {
+        "title": "Cistern",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "enabled": "Enabled",
+          "percent": "Percent",
+          "level": "Level",
+          "level_factor": "Level factor",
+          "level_unit": "Level unit",
+          "liters": "Liters",
+          "low": "Low"
+        },
+        "data_description": {
+          "level": "Füllhöhe (optional)"
+        }
+      },
+      "heating": {
+        "title": "Heating",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "enabled": "Enabled",
+          "temperatures": "Temperatures",
+          "valves": "Valves"
+        },
+        "data_description": {
+          "temperatures": "Raumtemperaturen für den Mittelwert",
+          "valves": "Ventil-Öffnung in %"
+        }
+      },
+      "lights": {
+        "title": "Lights",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "enabled": "Enabled",
+          "entities": "Entities",
+          "subtitle": "Subtitle"
+        },
+        "data_description": {
+          "subtitle": "z. B. \"Wohnzimmer · Küche · Flure\""
+        }
+      },
+      "kitchen": {
+        "title": "Kitchen",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "enabled": "Enabled",
+          "appliances": "Appliances",
+          "appliance_names": "Appliance names",
+          "power": "Power",
+          "freezer_temp": "Freezer temp",
+          "freezer_door": "Freezer door",
+          "freezer_warm": "Freezer warm",
+          "room_temp": "Room temp"
+        },
+        "data_description": {
+          "appliances": "Betriebszustand-Sensoren (Spülmaschine, Backofen …)",
+          "appliance_names": "passende Anzeigenamen",
+          "power": "Steckdose der Spülmaschine (W)"
+        }
+      },
+      "media": {
+        "title": "Media",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "enabled": "Enabled",
+          "players": "Players",
+          "subtitle": "Subtitle"
+        },
+        "data_description": {}
+      },
+      "vacuum": {
+        "title": "Vacuum",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "enabled": "Enabled",
+          "name": "Name",
+          "entity": "Entity",
+          "battery": "Battery",
+          "status": "Status",
+          "area": "Area"
+        },
+        "data_description": {
+          "name": "leer = \"Saugroboter\"",
+          "status": "optional: übersetzter Status-Sensor",
+          "area": "zuletzt gereinigte Fläche m²"
+        }
+      },
+      "network": {
+        "title": "Network",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "enabled": "Enabled",
+          "wan": "Wan",
+          "download": "Download",
+          "upload": "Upload"
+        },
+        "data_description": {
+          "wan": "Internet an/aus",
+          "download": "kB/s"
+        }
+      },
+      "batteries": {
+        "title": "Batteries",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "enabled": "Enabled",
+          "pattern": "Pattern",
+          "exclude": "Exclude"
+        },
+        "data_description": {
+          "pattern": "Sensoren, deren ID so endet, zählen als Gerätebatterie:",
+          "exclude": "... außer diese (Regex auf die ID ohne \"sensor.\"):"
+        }
+      },
+      "windows": {
+        "title": "Windows",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "match": "Match"
+        },
+        "data_description": {
+          "match": "Fenster werden automatisch gefunden: binary_sensors, deren ID das Wort enthält"
+        }
+      },
+      "printer": {
+        "title": "Printer",
+        "description": "Empty fields hide the related display.",
+        "data": {
+          "toner": "Toner"
+        },
+        "data_description": {
+          "toner": "Toner-Sensoren in %"
+        }
+      },
+      "pages": {
+        "title": "Tiles per page",
+        "description": "Which entities appear as tiles on which page. The tile kind is detected automatically. Existing sections and tile options are kept; new entities go into the last section.",
+        "data": {
+          "heating": "Heating",
+          "sensors": "Sensors",
+          "lights": "Lights",
+          "kitchen": "Kitchen",
+          "media": "Media",
+          "presence": "Presence",
+          "batteries": "Batteries",
+          "network": "Network",
+          "vacuum": "Vacuum",
+          "ev": "EV",
+          "oil": "Heating oil",
+          "garden": "Garden",
+          "settings": "Settings",
+          "energy_pv": "Energy · Solar",
+          "energy_grid": "Energy · Grid",
+          "energy_consumers": "Energy · Consumers",
+          "energy_storage": "Energy · Storage",
+          "energy_stats": "Energy · Statistics",
+          "energy_costs": "Energy · Costs"
+        }
+      }
+    }
+  }
+}

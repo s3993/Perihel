@@ -1,0 +1,1668 @@
+{
+ "general": [
+  {
+   "key": "lang",
+   "path": [
+    "lang"
+   ],
+   "k": "select",
+   "options": [
+    "auto",
+    "de",
+    "en"
+   ]
+  },
+  {
+   "key": "timezone",
+   "path": [
+    "timezone"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "weather",
+   "path": [
+    "weather"
+   ],
+   "k": "entity",
+   "domain": [
+    "weather"
+   ]
+  },
+  {
+   "key": "weather_warnings",
+   "path": [
+    "weather_warnings"
+   ],
+   "k": "entities",
+   "domain": [
+    "binary_sensor"
+   ]
+  },
+  {
+   "key": "background_preset",
+   "path": [
+    "background",
+    "preset"
+   ],
+   "k": "select",
+   "options": [
+    "tag",
+    "nacht"
+   ]
+  },
+  {
+   "key": "background_image",
+   "path": [
+    "background",
+    "image"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "background_dim",
+   "path": [
+    "background",
+    "dim"
+   ],
+   "k": "text"
+  }
+ ],
+ "energy": [
+  {
+   "key": "pv_power",
+   "path": [
+    "energy",
+    "pv_power"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "house_power",
+   "path": [
+    "energy",
+    "house_power"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "grid_power",
+   "path": [
+    "energy",
+    "grid_power"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "battery_power",
+   "path": [
+    "energy",
+    "battery_power"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "battery_charge_power",
+   "path": [
+    "energy",
+    "battery_charge_power"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "battery_discharge_power",
+   "path": [
+    "energy",
+    "battery_discharge_power"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "battery_soc",
+   "path": [
+    "energy",
+    "battery_soc"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "battery_energy",
+   "path": [
+    "energy",
+    "battery_energy"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "battery_capacity",
+   "path": [
+    "energy",
+    "battery_capacity"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "battery_reserve",
+   "path": [
+    "energy",
+    "battery_reserve"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "battery_min_soc",
+   "path": [
+    "energy",
+    "battery_min_soc"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "battery_backup_mode",
+   "path": [
+    "energy",
+    "battery_backup_mode"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "inverter_name",
+   "path": [
+    "energy",
+    "inverter_name"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "pv_today",
+   "path": [
+    "energy",
+    "pv_today"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "consumption_today",
+   "path": [
+    "energy",
+    "consumption_today"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "grid_import_today",
+   "path": [
+    "energy",
+    "grid_import_today"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "grid_export_today",
+   "path": [
+    "energy",
+    "grid_export_today"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "battery_charged_today",
+   "path": [
+    "energy",
+    "battery_charged_today"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "pv_peak_kw",
+   "path": [
+    "energy",
+    "pv_peak_kw"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "grid_threshold_w",
+   "path": [
+    "energy",
+    "grid_threshold_w"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "problem",
+   "path": [
+    "energy",
+    "problem"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "problem_messages",
+   "path": [
+    "energy",
+    "problem_messages"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "consumption_total",
+   "path": [
+    "energy",
+    "consumption_total"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "grid_import_total",
+   "path": [
+    "energy",
+    "grid_import_total"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "grid_export_total",
+   "path": [
+    "energy",
+    "grid_export_total"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "house_today",
+   "path": [
+    "energy",
+    "house_today"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "battery_discharged_today",
+   "path": [
+    "energy",
+    "battery_discharged_today"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "consumption_includes_export",
+   "path": [
+    "energy",
+    "consumption_includes_export"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "direct_today",
+   "path": [
+    "energy",
+    "direct_today"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "direct_includes_export",
+   "path": [
+    "energy",
+    "direct_includes_export"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "battery_from_pv_today",
+   "path": [
+    "energy",
+    "battery_from_pv_today"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "pv_total",
+   "path": [
+    "energy",
+    "pv_total"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "import_power",
+   "path": [
+    "energy",
+    "import_power"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "export_power",
+   "path": [
+    "energy",
+    "export_power"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "backup_power",
+   "path": [
+    "energy",
+    "backup_power"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "phases",
+   "path": [
+    "energy",
+    "phases"
+   ],
+   "k": "entities",
+   "domain": []
+  },
+  {
+   "key": "strings",
+   "path": [
+    "energy",
+    "strings"
+   ],
+   "k": "entities",
+   "domain": []
+  },
+  {
+   "key": "forecast_today",
+   "path": [
+    "energy",
+    "forecast_today"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "forecast_remaining",
+   "path": [
+    "energy",
+    "forecast_remaining"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "forecast_tomorrow",
+   "path": [
+    "energy",
+    "forecast_tomorrow"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "forecast_power_now",
+   "path": [
+    "energy",
+    "forecast_power_now"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "co2_kg_per_kwh",
+   "path": [
+    "energy",
+    "co2_kg_per_kwh"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "rack_group",
+   "path": [
+    "energy",
+    "rack_group"
+   ],
+   "k": "text"
+  }
+ ],
+ "prices": [
+  {
+   "key": "power",
+   "path": [
+    "prices",
+    "power"
+   ],
+   "k": "entity",
+   "domain": [
+    "input_number"
+   ]
+  },
+  {
+   "key": "feed_in",
+   "path": [
+    "prices",
+    "feed_in"
+   ],
+   "k": "entity",
+   "domain": [
+    "input_number"
+   ]
+  },
+  {
+   "key": "oil",
+   "path": [
+    "prices",
+    "oil"
+   ],
+   "k": "entity",
+   "domain": [
+    "input_number"
+   ]
+  },
+  {
+   "key": "water",
+   "path": [
+    "prices",
+    "water"
+   ],
+   "k": "entity",
+   "domain": [
+    "input_number"
+   ]
+  }
+ ],
+ "ev": [
+  {
+   "key": "enabled",
+   "path": [
+    "ev",
+    "enabled"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "name",
+   "path": [
+    "ev",
+    "name"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "prefix",
+   "path": [
+    "ev",
+    "prefix"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "image",
+   "path": [
+    "ev",
+    "image"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "battery_kwh",
+   "path": [
+    "ev",
+    "battery_kwh"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "consumption_kwh_100km",
+   "path": [
+    "ev",
+    "consumption_kwh_100km"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "charge_efficiency",
+   "path": [
+    "ev",
+    "charge_efficiency"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "max_km_per_hour",
+   "path": [
+    "ev",
+    "max_km_per_hour"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "wallbox_max_kw",
+   "path": [
+    "ev",
+    "wallbox_max_kw"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "phase_max_w",
+   "path": [
+    "ev",
+    "phase_max_w"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "house_max_w",
+   "path": [
+    "ev",
+    "house_max_w"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "soc",
+   "path": [
+    "ev",
+    "soc"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "soc_alt",
+   "path": [
+    "ev",
+    "soc_alt"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "range",
+   "path": [
+    "ev",
+    "range"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "charger_power",
+   "path": [
+    "ev",
+    "charger_power"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "energy_today",
+   "path": [
+    "ev",
+    "energy_today"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "charging",
+   "path": [
+    "ev",
+    "charging"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "plugged",
+   "path": [
+    "ev",
+    "plugged"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "ignition",
+   "path": [
+    "ev",
+    "ignition"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "lock",
+   "path": [
+    "ev",
+    "lock"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "location",
+   "path": [
+    "ev",
+    "location"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "time_to_charge",
+   "path": [
+    "ev",
+    "time_to_charge"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "precondition",
+   "path": [
+    "ev",
+    "precondition"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "trunk_lock",
+   "path": [
+    "ev",
+    "trunk_lock"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "trunk",
+   "path": [
+    "ev",
+    "trunk"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "odometer",
+   "path": [
+    "ev",
+    "odometer"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "last_update",
+   "path": [
+    "ev",
+    "last_update"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "last_location_update",
+   "path": [
+    "ev",
+    "last_location_update"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "service_km",
+   "path": [
+    "ev",
+    "service_km"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "service_days",
+   "path": [
+    "ev",
+    "service_days"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "battery_12v",
+   "path": [
+    "ev",
+    "battery_12v"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "charging_rate",
+   "path": [
+    "ev",
+    "charging_rate"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "consumption",
+   "path": [
+    "ev",
+    "consumption"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "consumption_reset",
+   "path": [
+    "ev",
+    "consumption_reset"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "charge_level_pref",
+   "path": [
+    "ev",
+    "charge_level_pref"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "limit",
+   "path": [
+    "ev",
+    "limit"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "limit_active",
+   "path": [
+    "ev",
+    "limit_active"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "charge_mode",
+   "path": [
+    "ev",
+    "charge_mode"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "full_charge",
+   "path": [
+    "ev",
+    "full_charge"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "btn_update",
+   "path": [
+    "ev",
+    "btn_update"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "btn_locate",
+   "path": [
+    "ev",
+    "btn_locate"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "btn_lights",
+   "path": [
+    "ev",
+    "btn_lights"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "btn_deep_refresh",
+   "path": [
+    "ev",
+    "btn_deep_refresh"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "btn_charge_now",
+   "path": [
+    "ev",
+    "btn_charge_now"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_energy_total",
+   "path": [
+    "ev",
+    "wb_energy_total"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_energy_month",
+   "path": [
+    "ev",
+    "wb_energy_month"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_energy_year",
+   "path": [
+    "ev",
+    "wb_energy_year"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_sessions",
+   "path": [
+    "ev",
+    "wb_sessions"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_session_start",
+   "path": [
+    "ev",
+    "wb_session_start"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_last_energy",
+   "path": [
+    "ev",
+    "wb_last_energy"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_last_end",
+   "path": [
+    "ev",
+    "wb_last_end"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_last_duration",
+   "path": [
+    "ev",
+    "wb_last_duration"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_mode",
+   "path": [
+    "ev",
+    "wb_mode"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_grid_draw",
+   "path": [
+    "ev",
+    "wb_grid_draw"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_phase_1",
+   "path": [
+    "ev",
+    "wb_phase_1"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_phase_2",
+   "path": [
+    "ev",
+    "wb_phase_2"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "wb_phase_3",
+   "path": [
+    "ev",
+    "wb_phase_3"
+   ],
+   "k": "entity",
+   "domain": []
+  }
+ ],
+ "oil": [
+  {
+   "key": "enabled",
+   "path": [
+    "oil",
+    "enabled"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "percent",
+   "path": [
+    "oil",
+    "percent"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "liters",
+   "path": [
+    "oil",
+    "liters"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "capacity",
+   "path": [
+    "oil",
+    "capacity"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "days_left",
+   "path": [
+    "oil",
+    "days_left"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "low",
+   "path": [
+    "oil",
+    "low"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "unusual",
+   "path": [
+    "oil",
+    "unusual"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "level",
+   "path": [
+    "oil",
+    "level"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "level_factor",
+   "path": [
+    "oil",
+    "level_factor"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "level_unit",
+   "path": [
+    "oil",
+    "level_unit"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "use_24h",
+   "path": [
+    "oil",
+    "use_24h"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "use_7d",
+   "path": [
+    "oil",
+    "use_7d"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "use_30d",
+   "path": [
+    "oil",
+    "use_30d"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "use_day",
+   "path": [
+    "oil",
+    "use_day"
+   ],
+   "k": "entity",
+   "domain": []
+  }
+ ],
+ "cistern": [
+  {
+   "key": "enabled",
+   "path": [
+    "cistern",
+    "enabled"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "percent",
+   "path": [
+    "cistern",
+    "percent"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "level",
+   "path": [
+    "cistern",
+    "level"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "level_factor",
+   "path": [
+    "cistern",
+    "level_factor"
+   ],
+   "k": "number"
+  },
+  {
+   "key": "level_unit",
+   "path": [
+    "cistern",
+    "level_unit"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "liters",
+   "path": [
+    "cistern",
+    "liters"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "low",
+   "path": [
+    "cistern",
+    "low"
+   ],
+   "k": "entity",
+   "domain": []
+  }
+ ],
+ "heating": [
+  {
+   "key": "enabled",
+   "path": [
+    "heating",
+    "enabled"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "temperatures",
+   "path": [
+    "heating",
+    "temperatures"
+   ],
+   "k": "entities",
+   "domain": []
+  },
+  {
+   "key": "valves",
+   "path": [
+    "heating",
+    "valves"
+   ],
+   "k": "entities",
+   "domain": []
+  }
+ ],
+ "lights": [
+  {
+   "key": "enabled",
+   "path": [
+    "lights",
+    "enabled"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "entities",
+   "path": [
+    "lights",
+    "entities"
+   ],
+   "k": "entities",
+   "domain": []
+  },
+  {
+   "key": "subtitle",
+   "path": [
+    "lights",
+    "subtitle"
+   ],
+   "k": "text"
+  }
+ ],
+ "kitchen": [
+  {
+   "key": "enabled",
+   "path": [
+    "kitchen",
+    "enabled"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "appliances",
+   "path": [
+    "kitchen",
+    "appliances"
+   ],
+   "k": "entities",
+   "domain": []
+  },
+  {
+   "key": "appliance_names",
+   "path": [
+    "kitchen",
+    "appliance_names"
+   ],
+   "k": "texts"
+  },
+  {
+   "key": "power",
+   "path": [
+    "kitchen",
+    "power"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "freezer_temp",
+   "path": [
+    "kitchen",
+    "freezer_temp"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "freezer_door",
+   "path": [
+    "kitchen",
+    "freezer_door"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "freezer_warm",
+   "path": [
+    "kitchen",
+    "freezer_warm"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "room_temp",
+   "path": [
+    "kitchen",
+    "room_temp"
+   ],
+   "k": "entity",
+   "domain": []
+  }
+ ],
+ "media": [
+  {
+   "key": "enabled",
+   "path": [
+    "media",
+    "enabled"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "players",
+   "path": [
+    "media",
+    "players"
+   ],
+   "k": "entities",
+   "domain": []
+  },
+  {
+   "key": "subtitle",
+   "path": [
+    "media",
+    "subtitle"
+   ],
+   "k": "text"
+  }
+ ],
+ "vacuum": [
+  {
+   "key": "enabled",
+   "path": [
+    "vacuum",
+    "enabled"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "name",
+   "path": [
+    "vacuum",
+    "name"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "entity",
+   "path": [
+    "vacuum",
+    "entity"
+   ],
+   "k": "entity",
+   "domain": [
+    "vacuum"
+   ]
+  },
+  {
+   "key": "battery",
+   "path": [
+    "vacuum",
+    "battery"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "status",
+   "path": [
+    "vacuum",
+    "status"
+   ],
+   "k": "entity",
+   "domain": []
+  },
+  {
+   "key": "area",
+   "path": [
+    "vacuum",
+    "area"
+   ],
+   "k": "entity",
+   "domain": []
+  }
+ ],
+ "network": [
+  {
+   "key": "enabled",
+   "path": [
+    "network",
+    "enabled"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "wan",
+   "path": [
+    "network",
+    "wan"
+   ],
+   "k": "entity",
+   "domain": [
+    "binary_sensor"
+   ]
+  },
+  {
+   "key": "download",
+   "path": [
+    "network",
+    "download"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  },
+  {
+   "key": "upload",
+   "path": [
+    "network",
+    "upload"
+   ],
+   "k": "entity",
+   "domain": [
+    "sensor"
+   ]
+  }
+ ],
+ "batteries": [
+  {
+   "key": "enabled",
+   "path": [
+    "batteries",
+    "enabled"
+   ],
+   "k": "bool"
+  },
+  {
+   "key": "pattern",
+   "path": [
+    "batteries",
+    "pattern"
+   ],
+   "k": "text"
+  },
+  {
+   "key": "exclude",
+   "path": [
+    "batteries",
+    "exclude"
+   ],
+   "k": "text"
+  }
+ ],
+ "windows": [
+  {
+   "key": "match",
+   "path": [
+    "windows",
+    "match"
+   ],
+   "k": "text"
+  }
+ ],
+ "printer": [
+  {
+   "key": "toner",
+   "path": [
+    "printer",
+    "toner"
+   ],
+   "k": "entities",
+   "domain": []
+  }
+ ],
+ "pages": [
+  {
+   "key": "heating",
+   "path": [
+    "pages",
+    "heating"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "sensors",
+   "path": [
+    "pages",
+    "sensors"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "lights",
+   "path": [
+    "pages",
+    "lights"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "kitchen",
+   "path": [
+    "pages",
+    "kitchen"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "media",
+   "path": [
+    "pages",
+    "media"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "presence",
+   "path": [
+    "pages",
+    "presence"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "batteries",
+   "path": [
+    "pages",
+    "batteries"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "network",
+   "path": [
+    "pages",
+    "network"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "vacuum",
+   "path": [
+    "pages",
+    "vacuum"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "ev",
+   "path": [
+    "pages",
+    "ev"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "oil",
+   "path": [
+    "pages",
+    "oil"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "garden",
+   "path": [
+    "pages",
+    "garden"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "settings",
+   "path": [
+    "pages",
+    "settings"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "energy_pv",
+   "path": [
+    "pages",
+    "energy_pv"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "energy_grid",
+   "path": [
+    "pages",
+    "energy_grid"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "energy_consumers",
+   "path": [
+    "pages",
+    "energy_consumers"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "energy_storage",
+   "path": [
+    "pages",
+    "energy_storage"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "energy_stats",
+   "path": [
+    "pages",
+    "energy_stats"
+   ],
+   "k": "page"
+  },
+  {
+   "key": "energy_costs",
+   "path": [
+    "pages",
+    "energy_costs"
+   ],
+   "k": "page"
+  }
+ ]
+}
