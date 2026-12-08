@@ -1,18 +1,39 @@
 <p align="center"><img src="custom_components/perihel/www/perihel-banner.svg" alt="Perihel" width="720"></p>
 
-<p align="center"><b>Glass Dashboards für Home Assistant</b> · by Let-IT-Worxx</p>
+<p align="center"><b>Glass Dashboards für Home Assistant</b> · by <a href="https://www.let-it-worxx.de">Let-IT-Worxx</a></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/HACS-Integration-41BDF5" alt="HACS Integration">
+  <img src="https://img.shields.io/badge/Home%20Assistant-2024.11%2B-blue" alt="Home Assistant 2024.11+">
+  <img src="https://img.shields.io/badge/Sprachen-DE%20%C2%B7%20EN-orange" alt="Deutsch und Englisch">
+</p>
 
 ---
 
-**Perihel** ist ein komplettes Dashboard-Paket im dunklen Glas-Look mit Orange-Akzenten:
-animierte Energieflüsse, Begrüßung mit Anwesenheit, Hinweis-Chips, Link-Kacheln für jeden
-Bereich deines Hauses – auf Deutsch und Englisch.
+**Perihel** ist ein komplettes Dashboard-Paket für Home Assistant im dunklen Glas-Look mit Orange-Akzenten:
+animierter Energiefluss, Akku, PV, Netz, Verbraucher, Kosten, E-Auto, Heizung, Heizöl, Wetter und mehr –
+auf Deutsch und Englisch.
 
-Perihel ist eine **HACS-Integration**: Sie legt alle Dashboards und das Theme selbst an. Deine Sensoren
-trägst du in der Oberfläche ein (**Einstellungen → Geräte & Dienste → Perihel → Konfigurieren**) –
-oder wie bisher in einer einzigen Datei, der `config.yaml`. Updates kommen über HACS.
+Perihel ist eine **HACS-Integration**. Sie richtet alle 16 Dashboards, das Theme und alles Nötige
+selbst ein. Deine Sensoren wählst du bequem in der Oberfläche aus – YAML ist nicht nötig.
 
-> 🇬🇧 English below.
+> 🇬🇧 English version below.
+
+## Inhalt
+
+- [Vorschau](#vorschau)
+- [Voraussetzungen](#voraussetzungen)
+- [Installation](#installation)
+- [Einrichten](#einrichten)
+- [Die Einstellungen im Überblick](#die-einstellungen-im-überblick)
+- [Preise und Helfer](#preise-und-helfer)
+- [Für Fortgeschrittene: die config.yaml](#für-fortgeschrittene-die-configyaml)
+- [Bedienung](#bedienung)
+- [Aktualisieren](#aktualisieren)
+- [Umstieg von der alten Installation](#umstieg-von-der-alten-installation)
+- [Entfernen](#entfernen)
+- [Fehlersuche](#fehlersuche)
+- [English](#-english)
 
 ## Vorschau
 
@@ -81,70 +102,97 @@ oder wie bisher in einer einzigen Datei, der `config.yaml`. Updates kommen über
   <img src="docs/screenshots/heizung-mobile.jpg" alt="Heizung mobil" width="260">
 </p>
 
-## Was drin ist (v1.0)
-
-| Teil | Inhalt |
-|---|---|
-| Startseite | Kopfzeile, Hinweis-Chips, Störungsbanner, Energiefluss (PV, Akku, Netz, Haus, E-Auto), 14 Bereichs-Kacheln |
-| Energie | Übersicht, Photovoltaik, Speicher, Netz, Verbraucher, Statistik (30 Tage / 12 Monate), Kosten |
-| E-Auto | Übersicht (Wallbox live, Fahrzeug-Draufsicht mit Türen/Fenstern/Reifen, Aktionen, Ladelimit, Karte), Laden (Verlauf, letzte Ladung, Gesamt) und Statistik (Kilometer, Laden & Kosten pro Monat mit Vorjahresvergleich) – alles über `ev:` in der Config |
-| 13 weitere Dashboards | Heizung, Thermostate & Technik, Lampen, Küche, Medien, Anwesenheit, Batterien, Netzwerk, Saugroboter, Heizöl, Garten, Wetter, Einstellungen |
-| Animierte Karten | Akku mit Flüssigkeit und Backup-Reserve, PV-Module mit Sonne und Strings, Strommast mit Phasen, Verbraucher-Haus mit Gruppen, Kosten live/Verlauf/Aufteilung, Monatskalender, Server-Kosten, Öltank und Zisterne, Heizungs-Haus mit Räumen, Heizkessel, Thermostate, Wetter jetzt/Stunden/Tage, Netzwerk-Geräte, Einstellungen – jede Karte blendet sich aus, solange ihre Entitäten fehlen |
-| Aufteilung | wie die Let-IT-Worxx-Originale: drei Spalten, animierte Karte links, Abschnitte rechts daneben und darunter, Verlauf unten |
-| Kacheln aus der Config | Großgeräte mit Fortschrittsring, Restzeit, Fertig-um, Leistung, Kosten und Tür, Steckdosen mit kWh/€ heute (Schloss, Laufzeit, Temperatur-Alarm), Summen-Kacheln, Räume mit Soll-Temperatur ±, Lampen/Schalter zum Antippen, Player mit Play/Weiter, Steckdosen mit Kosten, Geräte mit Fortschritt, Aktionen, Personen, Server online/offline |
-| Perihel-Diagramme | Verläufe direkt aus der HA-Historie und Balken aus der Langzeitstatistik – kein apexcharts nötig |
-| Theme „Perihel“ | Glas-Karten, heller Morgenhimmel oder Sternenhimmel als Hintergrund – oder dein eigenes Bild, passende Farben für HA-eigene Seiten |
-| `perihel.js` | Sprachen DE/EN, Hilfsfunktionen, **Lite-Modus** für Echo Show & alte Tablets |
-
 ## Voraussetzungen
 
-- Home Assistant **2024.11** oder neuer und [HACS](https://hacs.xyz)
-- Über HACS → Frontend: [button-card](https://github.com/custom-cards/button-card) (getestet mit 4.x bis 7.x),
-  [layout-card](https://github.com/thomasloven/lovelace-layout-card) und [Bubble Card](https://github.com/Clooos/Bubble-Card) (für die Detail-Popups)
+| Was | Wofür |
+|---|---|
+| **Home Assistant 2024.11** oder neuer | |
+| **[HACS](https://hacs.xyz)** | Installation und Updates |
+| **[button-card](https://github.com/custom-cards/button-card)** (HACS → Frontend) | alle Perihel-Karten – **Pflicht** (getestet mit 4.x bis 7.x) |
+| [layout-card](https://github.com/thomasloven/lovelace-layout-card) (HACS → Frontend) | einige Seitenlayouts |
+| [Bubble Card](https://github.com/Clooos/Bubble-Card) (HACS → Frontend) | Detail-Popups |
+
+Fehlt die button-card, zeigt Perihel nach dem Start eine Benachrichtigung.
 
 ## Installation
 
-1. **HACS → ⋮ (oben rechts) → Benutzerdefinierte Repositories** → `https://github.com/s3993/Perihel`, Typ **Integration** → Hinzufügen.
-2. In HACS nach **Perihel** suchen → **Herunterladen** → Home Assistant **neu starten**.
-3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Perihel.**
-   Perihel legt jetzt die Dashboards an – „Perihel“ und „Energie“ erscheinen in der Seitenleiste.
-4. **Einstellungen → Geräte & Dienste → Perihel → Konfigurieren** und deine Sensoren eintragen
-   (Allgemein & Hintergrund, Personen, Energie, Preise, E-Auto, Heizöl, Zisterne, Heizung, Lampen, Küche, Medien,
-   Saugroboter, Netzwerk, Batterien, Kacheln je Seite). Jeder Bereich wird beim Absenden sofort gespeichert,
-   die Dashboards laden sich von selbst neu. Zum Schluss **„✔ Fertig“**.
-5. **Helfer für die Preise anlegen** – siehe nächster Abschnitt.
+1. **HACS** öffnen → oben rechts **⋮ → Benutzerdefinierte Repositories**.
+2. Repository: `https://github.com/s3993/Perihel` · Typ: **Integration** → **Hinzufügen**.
+3. In HACS nach **Perihel** suchen → **Herunterladen**.
+4. **Home Assistant neu starten** (Einstellungen → System → ⋮ → Neu starten).
+5. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → **Perihel** suchen → **Absenden**.
 
-Die Einstellungen landen in `/config/perihel/templates/config.yaml` (Sicherung der vorherigen Version:
-`/config/perihel/config.yaml.bak`). Feinheiten wie mehrere Abschnitte pro Seite, Kachel-Optionen
-(Preise, Faktoren, Warnschwellen) oder Verbrauchergruppen kannst du dort weiterhin von Hand eintragen –
-die Oberfläche lässt sie beim Speichern stehen. Alle Schlüssel mit Erklärung: `/config/perihel/config.example.yaml`.
+Fertig: In der Seitenleiste erscheinen **„Perihel“** und **„Energie“**. Alle anderen Seiten erreichst du über
+die Kacheln und die Navigationsleiste – welche Dashboards zusätzlich links stehen sollen, stellst du in den
+Einstellungen ein.
 
-### Umstieg von der alten Installation (Dateien + configuration.yaml)
+> Direkt nach der Installation sind die Dashboards noch leer, weil Perihel deine Sensoren noch nicht kennt.
+> Das erledigst du im nächsten Schritt.
 
-Deine `config.yaml` bleibt, wo sie ist, und wird übernommen. Vor dem Einrichten der Integration aus der
-`configuration.yaml` entfernen: die `perihel-…`-Einträge unter `lovelace: dashboards:` und
-`/local/perihel/perihel.js` unter `frontend: extra_module_url:`. Löschen kannst du außerdem
-`/config/www/perihel/`, `/config/themes/perihel.yaml`, `/config/perihel_update.py` und
-`/config/packages/perihel_update.yaml`. Danach Home Assistant neu starten.
+## Einrichten
 
-## Helfer anlegen
+**Einstellungen → Geräte & Dienste → Perihel → Konfigurieren**
 
-Perihel rechnet Kosten, Ersparnis und Vergütung mit deinen Preisen. Dafür brauchst du ein paar
-**Helfer**, die du einmal anlegst und dann jederzeit im Dashboard „Einstellungen“ ändern kannst.
+Es öffnet sich ein Menü mit allen Bereichen. Du wählst einen Bereich, trägst deine Sensoren ein und klickst
+**Absenden** – der Bereich ist sofort gespeichert, du landest wieder im Menü und die Dashboards laden sich von
+selbst neu. Wenn du durch bist: **„✔ Fertig“**.
 
-| Helfer | Entitäts-ID (Vorschlag) | Einstellungen | Wofür | Nötig? |
-|---|---|---|---|---|
-| Strompreis | `input_number.strompreis` | 0 – 1, Schritt 0,001, Einheit `€/kWh` | Stromkosten, Ersparnis durch PV, Steckdosen-Kosten | empfohlen¹ |
-| Einspeisevergütung | `input_number.einspeiseverguetung` | 0 – 0,5, Schritt 0,0001, Einheit `€/kWh` | Vergütung, Vorteil gesamt | empfohlen¹ |
-| Heizölpreis | `input_number.heizoelpreis` | 0 – 3, Schritt 0,01, Einheit `€/L` | Wert des Tankinhalts, Volltanken | nur mit Öltank |
-| Wasserpreis | `input_number.wasserpreis` | 0 – 10, Schritt 0,01, Einheit `€/m³` | Wert des Zisternenvorrats | nur mit Zisterne |
+Tipps:
+- In jedem Feld kannst du tippen, um zu suchen – z. B. „pv“ oder „akku“.
+- **Leere Felder blenden die passende Anzeige aus.** Du musst also nicht alles ausfüllen – fang mit Energie an
+  und ergänze den Rest nach und nach.
+- Jedes Feld hat eine kurze Erklärung darunter. Welche Entität die richtige ist, siehst du unter
+  **Entwicklerwerkzeuge → Zustände**.
+- Ganze Bereiche (Heizöl, Zisterne, Heizung, Lampen …) schaltest du mit **„Bereich anzeigen“** ein oder aus.
+
+## Die Einstellungen im Überblick
+
+| Bereich | Was du dort einstellst |
+|---|---|
+| **Allgemein & Hintergrund** | Sprache (automatisch / Deutsch / Englisch), Wetter-Entität, Unwetterwarnungen, Hintergrund (heller Morgenhimmel, Sternenhimmel oder eigenes Foto), Abdunkeln, **welche Dashboards in der Seitenleiste stehen** |
+| **Personen** | bis zu 6 Personen mit Name, Farbe und einem oder mehreren Trackern (Handy-App, WLAN/Router, Uhr). Perihel nimmt den zuletzt aktualisierten Tracker, Router-Tracker haben Vorrang. Leerer Name = Person entfernen |
+| **Energie** | PV-Leistung, Hausverbrauch, Netz, Akku (Leistung, Ladestand, Kapazität, Backup-Reserve), Tages- und Gesamtzähler, Phasen L1–L3, PV-Strings, Solarprognose, Störungsmelder |
+| **Preise** | Strompreis, Einspeisevergütung, Heizöl- und Wasserpreis (siehe [Preise und Helfer](#preise-und-helfer)) |
+| **E-Auto & Wallbox** | Ladestand, Reichweite, Ladeleistung, Stecker, Schloss, Standort, Ladelimit, Wallbox-Zähler, Phasen, Knöpfe (Aktualisieren, Orten, Laden starten …) |
+| **Heizöl** | Füllstand %, Inhalt, Tankgröße, Füllhöhe, Verbrauch 24 h / 7 / 30 Tage, Warnung „knapp“ |
+| **Zisterne** | Füllstand, Füllhöhe, Inhalt, Warnung |
+| **Heizung** | Raumtemperaturen und Ventil-Öffnungen für Heizungs-Haus, Heizkessel und Thermostate |
+| **Lampen · Küche · Medien** | Lampen, Großgeräte (Spülmaschine, Backofen …), Gefrierschrank, Media-Player |
+| **Saugroboter · Netzwerk · Batterien · Fenster · Drucker** | Roboter, Internet-Status und Bandbreite, Erkennung von Gerätebatterien und Fenstern, Toner |
+| **Kacheln je Seite** | welche Entitäten auf welcher Seite als Kachel erscheinen (Heizung, Lampen, Küche, Medien, Anwesenheit, Netzwerk, Energie-Unterseiten …). Die Art der Kachel erkennt Perihel selbst: Licht und Schalter zum Antippen, Räume mit Soll-Temperatur, Player mit Play/Weiter, Steckdosen mit kWh und €, Geräte mit Fortschrittsring, Server online/offline |
+
+### Animierte Karten
+
+Die animierten Karten erscheinen von selbst, sobald ihre Sensoren eingetragen sind:
+
+| Karte | Braucht | Optional |
+|---|---|---|
+| Akku | `energy.battery_soc` | `battery_energy`, `battery_capacity`, `battery_reserve`, `battery_min_soc`, `battery_backup_mode` |
+| PV | `energy.pv_power` | `strings` (bis 3), `forecast_power_now`, `forecast_today`, `inverter_name` |
+| Netz | `energy.grid_power` | `phases`, Monats-/Jahreskacheln über `grid_import_total` / `grid_export_total` und `ev.wb_energy_total` |
+| Verbraucher, Kosten, Server-Kosten | `energy.house_power` bzw. `consumption_total` | `consumer_groups` – leer = automatisch aus `pages → energy_consumers` (jeder Abschnitt eine Gruppe, jede Steckdose ein Gerät) |
+| Öltank / Zisterne | `oil.percent` / `cistern.percent` | `liters`, `level`, `level_factor`, `low` |
+| Heizkessel | `oil.use_24h` oder `oil.percent` | `use_7d`, `use_30d`, `use_day`, `heating.valves` |
+| Heizungs-Haus | Räume mit `climate`-Entität unter `pages → heating` | `heating.rooms` mit `floor: eg` / `og` |
+| Thermostate | `heating.valves` | `heating.thermostats` mit Namen und Temperatur |
+| Wetter | `weather` | Solarprognose aus `energy.forecast_today` / `forecast_tomorrow` |
+
+## Preise und Helfer
+
+Perihel rechnet Kosten, Ersparnis und Vergütung mit deinen Preisen. Dafür legst du einmal ein paar **Helfer** an
+und wählst sie unter **Konfigurieren → Preise** aus. Ändern kannst du die Preise danach jederzeit im Dashboard
+„Einstellungen“.
+
+| Helfer | Vorschlag für den Namen | Einstellungen | Nötig? |
+|---|---|---|---|
+| Strompreis | `Strompreis` | 0 – 1, Schritt 0,001, Einheit `€/kWh` | empfohlen¹ |
+| Einspeisevergütung | `Einspeiseverguetung` | 0 – 0,5, Schritt 0,0001, Einheit `€/kWh` | empfohlen¹ |
+| Heizölpreis | `Heizoelpreis` | 0 – 3, Schritt 0,01, Einheit `€/L` | nur mit Öltank |
+| Wasserpreis | `Wasserpreis` | 0 – 10, Schritt 0,01, Einheit `€/m³` | nur mit Zisterne |
 
 ¹ Ohne diese Helfer rechnet Perihel mit 0,30 €/kWh Strompreis und 0,08 €/kWh Vergütung.
 
-Die Entitäts-IDs trägst du in deiner `config.yaml` unter `prices:` ein. Andere Namen sind kein
-Problem – Hauptsache, die ID in der Config stimmt.
-
-### So legst du einen Helfer an (in der Oberfläche)
+#### So legst du einen Helfer an (in der Oberfläche)
 
 1. **Einstellungen → Geräte & Dienste → Helfer** öffnen.
 2. Unten rechts **„Helfer erstellen“** → **„Zahlenwert“** (englisch *Number*) wählen.
@@ -153,7 +201,7 @@ Problem – Hauptsache, die ID in der Config stimmt.
    Als Anzeigemodus **„Eingabefeld“** wählen (genauer als ein Schieberegler).
 5. **Erstellen** – dann den Helfer anklicken und deinen aktuellen Preis eintragen.
 
-### Oder per YAML (in die configuration.yaml)
+#### Oder per YAML (in die configuration.yaml)
 
 ```yaml
 input_number:
@@ -191,7 +239,7 @@ input_number:
 
 Danach **Entwicklerwerkzeuge → YAML → Eingabe-Zahlen neu laden** (oder HA neu starten).
 
-### Tageszähler, falls dein Wechselrichter keine liefert
+#### Tageszähler, falls dein Wechselrichter keine liefert
 
 Die Energie-Seiten brauchen Tageswerte in kWh (PV heute, Netzbezug heute, Einspeisung heute …).
 Die meisten Wechselrichter-Integrationen bringen diese mit. Fehlen sie, legst du sie als Helfer an:
@@ -207,7 +255,7 @@ Für die Balkendiagramme (Statistik, Kosten, letzte 30 Tage) nutzt Perihel die
 **Langzeitstatistik** von Home Assistant. Das klappt mit allen Zählern, die eine
 `state_class` haben – Verbrauchszähler und Wechselrichter-Zähler haben sie automatisch.
 
-### Optional: Störungsbanner der Solaranlage
+#### Optional: Störungsbanner der Solaranlage
 
 Das Banner erscheint, wenn der in `energy.problem` eingetragene `binary_sensor` an ist.
 Er kann die Attribute `stufe` (`hinweis` oder `fehler`) und `meldungen` (Liste) haben.
@@ -224,11 +272,22 @@ template:
           meldungen: "{{ [states('sensor.wechselrichter_status')] }}"
 ```
 
-## Seiten einrichten
+## Für Fortgeschrittene: die config.yaml
 
-Jede Seite zeigt oben einen Kopfbereich mit Kennzahlen – der kommt automatisch aus den Modulen
-deiner Config. Darunter stehen **Abschnitte mit Kacheln**, die du in der `config.yaml` unter
-`pages:` festlegst:
+Alles, was du in der Oberfläche einstellst, speichert Perihel in **`/config/perihel/templates/config.yaml`**.
+Du kannst diese Datei auch direkt bearbeiten (z. B. mit dem File Editor oder Studio Code Server) – beide Wege
+funktionieren nebeneinander.
+
+Nur in der Datei gehen:
+- **mehrere Abschnitte pro Seite** mit eigener Überschrift und eigenem Symbol,
+- **Kachel-Optionen** wie Name, Symbol, Farbe, Preisumrechnung (`price: power`), Faktor, Einheit, Warnschwellen,
+  Steckdosen mit Schloss/Laufzeit/Temperatur-Alarm, Summen-Kacheln (`type: sum`), breite Kacheln (`wide: true`),
+- **Verbrauchergruppen** (`energy.consumer_groups`), **Räume fürs Heizungs-Haus** (`heating.rooms`) und
+  **Thermostate mit Namen** (`heating.thermostats`).
+
+Die Oberfläche lässt all das beim Speichern stehen. Neu ausgewählte Kacheln kommen in den letzten Abschnitt der Seite.
+
+Beispiel:
 
 ```yaml
 pages:
@@ -241,117 +300,132 @@ pages:
           temp: sensor.wohnzimmer_temperatur
           valves: [sensor.wohnzimmer_ventil]
           windows: [binary_sensor.wohnzimmer_fenster]
-  lights:
-    - title: Wohnzimmer
-      icon: mdi:sofa
-      items: [light.decke, light.stehlampe]   # antippen = an/aus
-  presence:
-    - { title: Familie, icon: mdi:account-group, auto: people }
+  energy_consumers:
+    - title: Küche
+      icon: mdi:silverware-fork-knife
+      items:
+        - { entity: sensor.spuelmaschine_status, type: appliance, name: Geschirrspüler,
+            progress: sensor.spuelmaschine_fortschritt, end: sensor.spuelmaschine_ende,
+            power: sensor.steckdose_spueler_leistung, today: sensor.steckdose_spueler_heute, door: binary_sensor.spuelmaschine_tuer }
+        - { entity: sensor.kaffee_leistung, type: plug, name: Kaffeemaschine, today: sensor.kaffee_heute, switch: switch.kaffee }
 ```
 
-Die Art der Kachel erkennt Perihel selbst (Licht, Raum, Player, Aktion, Wert …). Alle
-Möglichkeiten – Steckdosen mit Kosten, Geräte mit Fortschritt, Server online/offline,
-Preisumrechnung – stehen kommentiert in `config.example.yaml`.
+Alle Schlüssel mit Erklärung stehen in **`/config/perihel/config.example.yaml`**.
 
-### Animierte Karten
-
-Die animierten Karten (Akku, PV, Netz, Verbraucher, Kosten, Statistik, Öltank, Zisterne, Heizung,
-Thermostate, Wetter, Netzwerk, Einstellungen) nehmen ihre Werte aus den Blöcken `energy:`, `oil:`,
-`cistern:`, `heating:`, `prices:` und `ev:`. Was nicht eingetragen ist, blendet die jeweilige Karte aus.
-
-| Karte | Braucht | Optional |
-|---|---|---|
-| Akku | `energy.battery_soc` | `battery_energy`, `battery_capacity`, `battery_reserve`, `battery_min_soc`, `battery_backup_mode` |
-| PV | `energy.pv_power` | `strings` (bis 3), `forecast_power_now`, `forecast_today`, `inverter_name` |
-| Netz | `energy.grid_power` | `phases`, Monats-/Jahreskacheln über `grid_import_total` / `grid_export_total` und `ev.wb_energy_total` |
-| Verbraucher, Kosten, Server-Kosten | `energy.house_power` bzw. `consumption_total` | `consumer_groups` – leer = automatisch aus `pages → energy_consumers` (jeder Abschnitt eine Gruppe, jede Steckdose ein Gerät) |
-| Öltank / Zisterne | `oil.percent` / `cistern.percent` | `liters`, `level`, `level_factor`, `low` |
-| Heizkessel | `oil.use_24h` oder `oil.percent` | `use_7d`, `use_30d`, `use_day`, `heating.valves` |
-| Heizungs-Haus | Räume mit `climate`-Entität unter `pages → heating` | `heating.rooms` mit `floor: eg` / `og` |
-| Thermostate | `heating.valves` | `heating.thermostats` mit Namen und Temperatur |
-| Wetter | `weather` | Solarprognose aus `energy.forecast_today` / `forecast_tomorrow` |
-
-Beispiele für alle Schlüssel stehen kommentiert in `config.example.yaml`.
-
-## Aktualisieren
-
-HACS meldet neue Versionen von selbst (Einstellungen → Aktualisierungen). Aktualisieren → Home Assistant neu starten – fertig.
-**Deine `config.yaml` wird dabei nie überschrieben.** Eigene Änderungen an anderen Dateien unter `/config/perihel/`
-werden ersetzt; nicht mehr benötigte Dateien wandern nach `/config/perihel/_alt/`.
+Gut zu wissen:
+- Beim Speichern über die Oberfläche wird die Datei neu geschrieben – **Kommentare darin gehen verloren**.
+  Die vorherige Fassung liegt jeweils als `/config/perihel/config.yaml.bak`.
+- Nach einer Änderung von Hand im Dashboard **⋮ → Aktualisieren** wählen (Home Assistant merkt sich die
+  Dashboards sonst eine Weile).
 
 ## Bedienung
 
-- **Sprache:** `lang: auto` nimmt die Sprache deines HA-Profils; `de` oder `en` erzwingt sie.
-- **Module abschalten:** `enabled: false` – die Kachel verschwindet.
-- **Kachel-Ziele:** unter `dashboards:` – leerer Wert blendet die Kachel aus.
-- **Kacheln:** antippen schaltet bzw. öffnet die Details; bei Schaltern öffnet ein langer Druck
-  (Rechtsklick) die Details.
-- **Lite-Modus:** wird auf Echo Show automatisch aktiv. Erzwingen per URL `?lite=1`, aus mit `?lite=0`.
-- **Seitenleiste:** welche Dashboards links erscheinen, stellst du unter Konfigurieren → Allgemein ein.
-- **Hintergrund:** unter Konfigurieren → Allgemein oder in der `config.yaml` unter `background:` –
-  `preset: tag` (heller Morgenhimmel, Standard) oder `preset: nacht` (Sternenhimmel).
-  **Eigenes Bild:** Datei nach `/config/www/` kopieren (z. B. `/config/www/mein_haus.jpg`) und
-  `image: /local/mein_haus.jpg` eintragen. Mit `dim: 0 … 0.9` stellst du ein, wie stark es abgedunkelt wird
-  (bei hellen Fotos 0.4–0.6, damit die Schrift gut lesbar bleibt). Seite neu laden – fertig.
+- **Kacheln antippen** schaltet bzw. öffnet die Details. Bei Schaltern öffnet langes Drücken (Rechtsklick) die Details.
+- **Navigationsleiste** oben auf jeder Seite – das Perihel-Logo führt zur Startseite.
+- **Sprache:** „automatisch“ nimmt die Sprache deines HA-Profils.
+- **Hintergrund:** unter Konfigurieren → Allgemein. Eigenes Foto: Datei nach `/config/www/` kopieren
+  (z. B. `/config/www/mein_haus.jpg`) und als `/local/mein_haus.jpg` eintragen. „Abdunkeln“ 0 … 0.9 –
+  bei hellen Fotos 0.4–0.6, damit die Schrift gut lesbar bleibt.
+- **Lite-Modus** für Echo Show und ältere Tablets (ohne Animationen und Unschärfe): schaltet sich auf dem Echo Show
+  selbst ein. Erzwingen mit `?lite=1` am Ende der Adresse, ausschalten mit `?lite=0`.
+- **Theme:** Die Dashboards nutzen automatisch das Theme „Perihel“. Wer es auch für die übrigen HA-Seiten möchte:
+  Profil → Design → „Perihel“.
+
+## Aktualisieren
+
+HACS meldet neue Versionen von selbst unter **Einstellungen → Aktualisierungen**.
+**Aktualisieren → Home Assistant neu starten** – fertig.
+
+- **Deine Einstellungen (`config.yaml`) werden nie überschrieben.**
+- Die übrigen Dateien unter `/config/perihel/` gehören Perihel und werden bei jedem Start auf den neuen Stand gebracht.
+  Nicht mehr benötigte Dateien wandern nach `/config/perihel/_alt/` und können gelöscht werden.
+
+## Umstieg von der alten Installation
+
+Wer Perihel früher von Hand (Dateien + `configuration.yaml`) installiert hat:
+
+1. In der **`configuration.yaml`** entfernen:
+   - unter `lovelace: dashboards:` alle Einträge `perihel-…`,
+   - unter `frontend: extra_module_url:` die Zeile `/local/perihel/perihel.js`.
+2. Löschen: `/config/www/perihel/`, `/config/themes/perihel.yaml`, `/config/perihel_update.py`,
+   `/config/packages/perihel_update.yaml`.
+3. **Deine `/config/perihel/templates/config.yaml` bleibt** – die Integration übernimmt sie.
+4. Perihel über HACS installieren wie oben beschrieben.
+
+Sind die alten Dashboard-Einträge noch da, meldet Perihel das per Benachrichtigung und überspringt diese Seiten.
+
+## Entfernen
+
+1. **Einstellungen → Geräte & Dienste → Perihel → ⋮ → Löschen** – Dashboards und Theme verschwinden.
+2. In **HACS → Perihel → ⋮ → Entfernen**.
+3. Optional den Ordner `/config/perihel/` löschen (enthält deine Einstellungen).
+4. Home Assistant neu starten.
+
+## Fehlersuche
+
+| Problem | Lösung |
+|---|---|
+| Karten zeigen „Custom element doesn't exist: button-card“ | button-card über HACS → Frontend installieren und die Seite neu laden (Strg+F5) |
+| Benachrichtigung „Diese Dashboard-Adressen gibt es schon“ | alte `perihel-…`-Einträge aus der `configuration.yaml` entfernen (siehe [Umstieg](#umstieg-von-der-alten-installation)) und neu starten |
+| Eine Karte fehlt | ihre Sensoren sind noch nicht eingetragen oder der Bereich ist ausgeschaltet – Konfigurieren öffnen |
+| Werte sind „nicht verfügbar“ | Entität unter Entwicklerwerkzeuge → Zustände prüfen; falsche Entität in der Oberfläche neu auswählen |
+| Änderung erscheint nicht | im Dashboard ⋮ → Aktualisieren, im Browser Strg+F5; auf dem Echo Show die Seite neu öffnen |
+| Kosten stimmen nicht | Preise unter Konfigurieren → Preise prüfen; Tageszähler müssen kWh liefern |
+| Balkendiagramme bleiben leer | der Sensor braucht eine `state_class` (Langzeitstatistik) – siehe [Tageszähler](#tageszähler-falls-dein-wechselrichter-keine-liefert) |
+
+Fehler und Wünsche gern als [Issue auf GitHub](https://github.com/s3993/Perihel/issues).
 
 ## Lizenz
 
-MIT © Tobi · Let-IT-Worxx
+MIT © Tobi · [Let-IT-Worxx](https://www.let-it-worxx.de)
 
 ---
 
 ## 🇬🇧 English
 
-**Perihel** is a complete dark-glass dashboard package with orange accents: animated energy flow,
-greeting with presence, alert chips and link tiles for every area of your home – in English and German.
-Perihel is a **HACS integration**: it creates all dashboards and the theme by itself. Enter your sensors in the UI
-(**Settings → Devices & services → Perihel → Configure**) or in a single file, `config.yaml`. Updates come through HACS.
+**Perihel** is a complete dark-glass dashboard package for Home Assistant with orange accents: animated energy flow,
+battery, solar, grid, consumers, costs, EV, heating, heating oil, weather and more – in English and German.
+It is a **HACS integration** that sets up all 16 dashboards, the theme and everything else by itself. You pick your
+sensors in the UI – no YAML needed.
 
 <p align="center"><img src="docs/screenshots/start-en.jpg" alt="Perihel start page" width="100%"></p>
 <p align="center"><img src="docs/screenshots/energie-en.jpg" alt="Perihel energy overview" width="100%"></p>
 
-**Included:** home page, energy (overview, solar, storage, grid, consumers, statistics, costs) and
-14 more dashboards: heating, thermostats & tech, lights, kitchen, media, presence, batteries,
-network, EV, robot vacuum, heating oil, garden, weather, settings. Screenshots of all pages are in the German section above.
+### Requirements
+Home Assistant 2024.11+, [HACS](https://hacs.xyz), and from HACS → Frontend: **button-card** (required),
+layout-card and Bubble Card.
 
-**Requirements:** Home Assistant 2024.11+, HACS, and button-card, layout-card and Bubble Card (HACS → Frontend).
+### Installation
+1. HACS → **⋮ → Custom repositories** → `https://github.com/s3993/Perihel`, type **Integration** → Add.
+2. Search for **Perihel** in HACS → **Download**.
+3. **Restart** Home Assistant.
+4. **Settings → Devices & services → Add integration → Perihel.** "Perihel" and "Energie" appear in the sidebar.
 
-**Install:**
-1. HACS → ⋮ → Custom repositories → `https://github.com/s3993/Perihel`, type **Integration**.
-2. Download **Perihel** in HACS and restart Home Assistant.
-3. Settings → Devices & services → Add integration → **Perihel**. "Perihel" and "Energie" appear in the sidebar.
-4. Settings → Devices & services → Perihel → **Configure** and enter your sensors. Each section is saved immediately; finish with "✔ Done".
+### Setup
+**Settings → Devices & services → Perihel → Configure.** A menu lists all sections (General & background, People,
+Energy, Prices, EV & wallbox, Heating oil, Cistern, Heating, Lights, Kitchen, Media, Vacuum, Network, Batteries,
+Windows, Printer, Tiles per page). Pick your entities and press **Submit** – each section is saved immediately and the
+dashboards reload by themselves. Finish with **"✔ Done"**. Empty fields simply hide the related display.
 
-Settings are stored in `/config/perihel/templates/config.yaml` (fine-tuning like several sections per page or tile options can still be done by hand there – the UI keeps them).
-Coming from the old file-based installation: remove the `perihel-…` dashboards and `/local/perihel/perihel.js` from `configuration.yaml` first; your `config.yaml` is kept.
+**Prices:** create number helpers (Settings → Devices & services → Helpers → Create helper → Number, display mode
+*input field*) for power price (€/kWh), feed-in tariff (€/kWh) and optionally heating oil (€/L) and water (€/m³),
+then select them under Configure → Prices. Without them Perihel uses 0.30 €/kWh and 0.08 €/kWh.
 
-**Helpers:** Perihel calculates costs with your prices. Create these under
-**Settings → Devices & services → Helpers → Create helper → Number** (display mode *input field*)
-and put their IDs under `prices:` in your config:
+### Advanced
+Everything is stored in `/config/perihel/templates/config.yaml`, which you can also edit by hand – for several
+sections per page, tile options (name, icon, price conversion, factor, warnings, `type: sum`, `wide: true`), consumer
+groups, heating rooms and named thermostats. The UI keeps these when saving (comments are lost; a backup is written
+to `/config/perihel/config.yaml.bak`). All keys are documented in `/config/perihel/config.example.yaml`.
 
-| Helper | Suggested ID | Settings | Needed? |
-|---|---|---|---|
-| Power price | `input_number.strompreis` | 0 – 1, step 0.001, `€/kWh` | recommended (default 0.30) |
-| Feed-in tariff | `input_number.einspeiseverguetung` | 0 – 0.5, step 0.0001, `€/kWh` | recommended (default 0.08) |
-| Heating oil price | `input_number.heizoelpreis` | 0 – 3, step 0.01, `€/L` | only with oil tank |
-| Water price | `input_number.wasserpreis` | 0 – 10, step 0.01, `€/m³` | only with cistern |
+### Updating
+HACS shows new versions under Settings → Updates. Update and restart Home Assistant. Your `config.yaml` is never overwritten.
 
-The YAML version is shown in the German section. If your inverter has no daily kWh counters, create an
-**Integral (Riemann sum)** helper (W → kWh total) and a **Utility meter** helper with a **daily** reset cycle.
-Bar charts use Home Assistant's long-term statistics (works with any sensor that has a `state_class`).
+### Coming from the old manual installation
+Remove the `perihel-…` dashboards and `/local/perihel/perihel.js` from `configuration.yaml`, delete `/config/www/perihel/`,
+`/config/themes/perihel.yaml`, `/config/perihel_update.py` and `/config/packages/perihel_update.yaml`, keep your
+`config.yaml`, then install via HACS.
 
-**Pages:** every page has a header with key figures calculated from your config, followed by sections of tiles you define under
-`pages:` in `config.yaml` (rooms, lights, players, plugs, appliances, actions, people, servers …).
-All options are documented in `config.example.yaml`.
+### Removing
+Settings → Devices & services → Perihel → ⋮ → Delete, then remove it in HACS, optionally delete `/config/perihel/`, restart.
 
-**Animated cards** (battery, solar, grid, consumers, costs, calendar, oil tank, cistern, heating house, boiler, thermostats, weather, network, settings) read the same config blocks
-(`energy:`, `oil:`, `cistern:`, `heating:`, `prices:`, `ev:`) and hide themselves until their entities are set. Consumer groups are built automatically from
-`pages → energy_consumers` unless you set `energy.consumer_groups`. Their labels are currently German.
-
-**Updating:** HACS shows new versions; update and restart Home Assistant. Your `config.yaml` is never overwritten.
-
-`lang: auto` follows your HA profile language. Modules switch off with `enabled: false`.
-Lite mode (no animations/blur) turns on automatically on Echo Show; force with `?lite=1`.
-**Background:** set `background:` in `config.yaml` – `preset: tag` (bright dawn sky, default) or `nacht` (starry night), or your own picture: copy it to `/config/www/` and set `image: /local/your_picture.jpg`, `dim: 0 … 0.9`.
-
-MIT © Tobi · Let-IT-Worxx
+MIT © Tobi · [Let-IT-Worxx](https://www.let-it-worxx.de)
